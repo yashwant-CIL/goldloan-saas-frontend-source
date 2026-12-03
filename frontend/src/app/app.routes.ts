@@ -30,7 +30,11 @@ import { PlatformAdminComponent } from './features/platform-admin/platform-admin
 import { TenantAdminComponent } from './features/tenant-admin/tenant-admin.component';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  // Previous default route (redirected root URL to login page):
+  // { path: '', pathMatch: 'full', redirectTo: 'login' },
+
+  // Temporary login bypass (redirect root URL directly to dashboard for design work):
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: TenantRegistrationComponent },
   { path: 'register/status', component: RegistrationStatusComponent },
@@ -1237,5 +1241,9 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'login' },
+  // Previous wildcard fallback (redirected unknown URLs to login page):
+  // { path: '**', redirectTo: 'login' },
+
+  // Temporary login bypass (redirect unknown URLs to dashboard for design work):
+  { path: '**', redirectTo: 'dashboard' },
 ];

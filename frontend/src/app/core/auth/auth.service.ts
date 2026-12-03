@@ -678,30 +678,56 @@ export class AuthService {
     }
   }
 
+  // Previous session loader (returned null when no stored login session existed):
+  // private loadSession(): StoredAuthSession | null {
+  //   try {
+  //     const raw = localStorage.getItem(STORAGE_KEY);
+  //     if (!raw) return null;
+  //     const parsed = JSON.parse(raw) as StoredAuthSession;
+  //     if (parsed.expiresAt && Date.now() > parsed.expiresAt && !parsed.refreshToken) {
+  //       localStorage.removeItem(STORAGE_KEY);
+  //       return null;
+  //     }
+  //     if (isUuidLike(parsed.displayName) || isUuidLike(parsed.username)) {
+  //       const resolved = resolveHumanDisplayName({
+  //         memberDisplayName: parsed.displayName,
+  //         memberUsername: parsed.username,
+  //         accessToken: parsed.accessToken,
+  //         email: parsed.email,
+  //       });
+  //       parsed.displayName = resolved;
+  //       if (isUuidLike(parsed.username)) {
+  //         parsed.username = resolved;
+  //       }
+  //     }
+  //     return parsed;
+  //   } catch {
+  //     return null;
+  //   }
+  // }
+
+  // Temporary login bypass (provides a mock authenticated session so all design pages & sidebar routes are accessible):
   private loadSession(): StoredAuthSession | null {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as StoredAuthSession;
-      if (parsed.expiresAt && Date.now() > parsed.expiresAt && !parsed.refreshToken) {
-        localStorage.removeItem(STORAGE_KEY);
-        return null;
-      }
-      if (isUuidLike(parsed.displayName) || isUuidLike(parsed.username)) {
-        const resolved = resolveHumanDisplayName({
-          memberDisplayName: parsed.displayName,
-          memberUsername: parsed.username,
-          accessToken: parsed.accessToken,
-          email: parsed.email,
-        });
-        parsed.displayName = resolved;
-        if (isUuidLike(parsed.username)) {
-          parsed.username = resolved;
-        }
-      }
-      return parsed;
-    } catch {
-      return null;
-    }
+    return {
+      accessToken: 'dev-bypass-token',
+      tenantId: getAppEnv().defaultTenantId,
+      username: 'dev.designer',
+      displayName: 'Design Preview User',
+      email: 'dev@mulyank.local',
+      tenantName: 'Mulyank NBFC (Design Mode)',
+      tenantCode: 'DEV',
+      roles: ['TENANT_SUPER_ADMIN', 'TENANT_ADMIN'],
+      permissions: ['*'],
+      canAccess: ['*'],
+      responsibilities: [
+        { responsibility_code: 'ADMIN_CONSOLE', display_name: 'Admin Console' },
+        { responsibility_code: 'BRANCH_MANAGER', display_name: 'Branch Manager' },
+        { responsibility_code: 'MAKER', display_name: 'Maker' },
+        { responsibility_code: 'EVALUATOR', display_name: 'Evaluator' },
+        { responsibility_code: 'CHECKER', display_name: 'Checker' },
+        { responsibility_code: 'RECOVERY_MANAGER', display_name: 'Recovery Manager' },
+        { responsibility_code: 'RECOVERY_OFFICER', display_name: 'Recovery Officer' },
+      ],
+    };
   }
 }
