@@ -110,13 +110,25 @@ export const routes: Routes = [
             (m) => m.AdminUserManagementComponent
           ),
       },
+      // Previous Roles & Page Permissions route (kept intact without deleting role-matrix.component.ts):
+      // {
+      //   path: 'admin-console/roles',
+      //   canActivate: [roleGuard],
+      //   data: { access: 'dashboard' },
+      //   loadComponent: () =>
+      //     import('./features/tenant-admin/role-matrix/role-matrix.component').then(
+      //       (m) => m.RoleMatrixComponent
+      //     ),
+      // },
+
+      // New Roles & Responsibilities page (using AccessPermissionSetupComponent):
       {
         path: 'admin-console/roles',
         canActivate: [roleGuard],
         data: { access: 'dashboard' },
         loadComponent: () =>
-          import('./features/tenant-admin/role-matrix/role-matrix.component').then(
-            (m) => m.RoleMatrixComponent
+          import('../features/staff-management/access-permission-setup/access-permission-setup.component').then(
+            (m) => m.AccessPermissionSetupComponent
           ),
       },
       {
