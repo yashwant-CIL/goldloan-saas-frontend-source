@@ -1,0 +1,227 @@
+/* ==========================================================================
+ * Tenant Management System — Light-Only Design Tokens & Utilities
+ * Import in src/styles.scss via: @use './styles/tms-tokens';
+ * ========================================================================== */
+
+:root {
+  --canvas: #f7f8fa;
+  --surface: #ffffff;
+  --subtle: #f3f4f6;
+  --muted-surface: #f9fafb;
+  --line: #e5e7eb;
+  --line-strong: #d1d5db;
+  --fg: #111827;
+  --fg-muted: #4b5563;
+  --fg-subtle: #6b7280;
+  --brand: #2f5bea;
+  --brand-hover: #2449c9;
+  --brand-soft: #eef2fe;
+  --brand-fg: #2448c7;
+  --ok: #16a34a;
+  --ok-soft: #f0fdf4;
+  --ok-fg: #15803d;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --warn-fg: #b45309;
+  --trial: #2563eb;
+  --trial-soft: #eff6ff;
+  --trial-fg: #1d4ed8;
+  --susp: #ea580c;
+  --susp-soft: #fff7ed;
+  --susp-fg: #c2410c;
+  --off: #6b7280;
+  --off-soft: #f3f4f6;
+  --off-fg: #4b5563;
+  --bad: #dc2626;
+  --bad-soft: #fef2f2;
+  --bad-fg: #b91c1c;
+  --violet: #7c3aed;
+  --violet-soft: #f5f3ff;
+  --violet-fg: #6d28d9;
+  --yel: #ca8a04;
+  --yel-soft: #fefce8;
+  --yel-fg: #854d0e;
+  --chart-1: #2f5bea;
+  --chart-2: #93a9f5;
+  --chart-3: #c9d4fa;
+  --chart-grid: #eef0f3;
+  --shadow-hover: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 12px rgb(16 24 40 / 0.06);
+  --shadow-pop: 0 4px 6px -2px rgb(16 24 40 / 0.05), 0 12px 24px -4px rgb(16 24 40 / 0.12);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-muted-surface: var(--muted-surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-fg: var(--ok-fg);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-fg: var(--warn-fg);
+  --color-trial: var(--trial);
+  --color-trial-soft: var(--trial-soft);
+  --color-trial-fg: var(--trial-fg);
+  --color-susp: var(--susp);
+  --color-susp-soft: var(--susp-soft);
+  --color-susp-fg: var(--susp-fg);
+  --color-off: var(--off);
+  --color-off-soft: var(--off-soft);
+  --color-off-fg: var(--off-fg);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-fg: var(--bad-fg);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-fg: var(--violet-fg);
+  --color-yel: var(--yel);
+  --color-yel-soft: var(--yel-soft);
+  --color-yel-fg: var(--yel-fg);
+  --shadow-hover: var(--shadow-hover);
+  --shadow-pop: var(--shadow-pop);
+}
+
+@layer base {
+  .tms-root *,
+  .tms-root ::before,
+  .tms-root ::after {
+    border-color: var(--line);
+  }
+  .tms-root :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .tms-root button {
+    cursor: pointer;
+  }
+  .tms-root button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@keyframes tms-shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--subtle) 0%, var(--line) 50%, var(--subtle) 100%);
+  background-size: 800px 100%;
+  animation: tms-shimmer 1.4s linear infinite;
+}
+
+@keyframes tms-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pop-in {
+  animation: tms-pop-in 140ms ease-out;
+}
+
+@keyframes tms-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.slide-in {
+  animation: tms-slide-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Tenant table: sticky cells need opaque, state-aware fills */
+.tt th {
+  background: var(--muted-surface);
+}
+.tt td {
+  background: var(--surface);
+}
+.tt tbody tr:hover > td,
+.tt tbody tr[data-hover='true'] > td {
+  background: var(--muted-surface);
+}
+.tt tbody tr[data-selected='true'] > td {
+  background: linear-gradient(var(--brand-soft), var(--brand-soft)), var(--surface);
+}
+.tt tbody tr[data-selected='true']:hover > td {
+  background: linear-gradient(var(--brand-soft), var(--brand-soft)), var(--muted-surface);
+}
+.tt tbody tr:focus {
+  outline: none;
+}
+.tt tbody tr:focus-visible > td,
+.tt tbody tr[data-focus='true'] > td {
+  box-shadow:
+    inset 0 2px 0 var(--brand),
+    inset 0 -2px 0 var(--brand);
+}
+.tt tbody tr:focus-visible > td:first-child,
+.tt tbody tr[data-focus='true'] > td:first-child {
+  box-shadow:
+    inset 2px 2px 0 var(--brand),
+    inset 0 -2px 0 var(--brand);
+}
+.tt tbody tr:focus-visible > td:last-child,
+.tt tbody tr[data-focus='true'] > td:last-child {
+  box-shadow:
+    inset -2px 2px 0 var(--brand),
+    inset 0 -2px 0 var(--brand);
+}
+.tt .stick-edge {
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.tt .stick-right {
+  box-shadow: inset 1px 0 0 var(--line);
+}
+.tt.scrolled .stick-edge {
+  box-shadow:
+    inset -1px 0 0 var(--line),
+    8px 0 12px -8px rgb(16 24 40 / 0.18);
+}
+.tt.dim tbody {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-in,
+  .skeleton,
+  .pop-in {
+    animation: none;
+  }
+}

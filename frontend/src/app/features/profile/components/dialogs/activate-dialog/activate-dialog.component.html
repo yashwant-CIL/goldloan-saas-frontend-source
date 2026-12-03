@@ -1,0 +1,90 @@
+<app-dialog
+  [title]="verb() + ' tenant'"
+  icon="play"
+  tone="ok"
+  [width]="580"
+  (closed)="closed.emit()"
+>
+  <span dialogDescription class="inline-flex flex-wrap items-center gap-1.5">
+    <span class="font-medium text-fg">{{ tenant().display_name }}</span>
+    <span class="font-mono text-xs text-fg-subtle">{{ tenant().tenant_code }}</span>
+  </span>
+
+  <div class="flex flex-col gap-5">
+    <section aria-label="Pre-activation checks">
+      <h3 class="text-xs font-semibold tracking-wide text-fg-subtle uppercase">Pre-checks</h3>
+      <ul class="mt-2 divide-y divide-line rounded-lg border border-line">
+        @for (c of checks(); track c.id) {
+          <li class="flex items-start gap-3 px-3.5 py-3">
+            @if (c.level === 'pass') {
+              <app-icon name="circle-check" [size]="18" class="mt-0.5 shrink-0 text-ok" />
+            } @else if (c.level === 'warn') {
+              <app-icon name="triangle-alert" [size]="18" class="mt-0.5 shrink-0 text-warn" />
+            } @else {
+              <app-icon name="circle-x" [size]="18" class="mt-0.5 shrink-0 text-bad" />
+            }
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 text-[13px] font-semibold text-fg">
+                {{ c.title }}
+                <span [class]="badgeClass(c.level)">
+                  {{ c.level === 'pass' ? 'Passed' : c.level === 'warn' ? 'Warning' : 'Blocked' }}
+                </span>
+              </div>
+              <p class="mt-0.5 text-[13px] leading-5 text-fg-muted">{{ c.detail }}</p>
+            </div>
+            @if (c.level !== 'pass' && c.goto; as tab) {
+              <button
+                type="button"
+                (click)="reviewTab(tab)"
+                class="shrink-0 text-xs font-medium text-brand-fg hover:underline"
+              >
+                Review
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (failCount() === 0) {
+      <app-inline-note tone="ok">
+        {{
+          reactivate()
+            ? 'Sign-in and API access resume immediately. Existing sessions must sign in again.'
+            : 'The tenant moves to Active and runtime is enabled. Go-live is recorded as now.'
+        }}
+      </app-inline-note>
+    } @else {
+      <app-inline-note tone="bad">
+        Activation is blocked until every failed check is resolved.
+      </app-inline-note>
+    }
+
+    <label class="flex cursor-pointer items-center gap-2.5 text-[13px] text-fg">
+      <input
+        type="checkbox"
+        [checked]="notify()"
+        (change)="toggleNotify($event)"
+        class="size-4 cursor-pointer rounded accent-[var(--brand)]"
+      />
+      Email the authorised signatory and nodal officer
+    </label>
+  </div>
+
+  <ng-container dialogFooter>
+    @if (failCount() > 0) {
+      <span class="mr-auto text-xs text-fg-subtle">
+        Resolve {{ failCount() }} {{ failCount() === 1 ? 'check' : 'checks' }} to continue.
+      </span>
+    }
+    <app-button (clicked)="closed.emit()">Cancel</app-button>
+    <app-button
+      variant="primary"
+      icon="play"
+      [disabled]="failCount() > 0"
+      (clicked)="confirmed.emit(notify())"
+    >
+      {{ verb() }} tenant
+    </app-button>
+  </ng-container>
+</app-dialog>

@@ -1,0 +1,12 @@
+<span
+  [attr.role]="label() ? 'img' : null"
+  [attr.aria-label]="label()"
+  [attr.aria-hidden]="label() ? null : 'true'"
+  [style.width]="sizePx()"
+  [style.height]="sizePx()"
+  [style.fontSize]="fontSizePx()"
+  [style.--h]="effectiveHue()"
+  class="inline-flex shrink-0 items-center justify-center rounded-full bg-[hsl(var(--h)_70%_93%)] font-semibold text-[hsl(var(--h)_45%_32%)] ring-2 ring-surface"
+>
+  {{ initials() }}
+</span>

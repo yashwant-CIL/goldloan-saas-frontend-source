@@ -1,0 +1,29 @@
+<app-dialog
+  title="Remove contact"
+  icon="trash-2"
+  tone="bad"
+  [width]="480"
+  (closed)="closed.emit()"
+>
+  <span dialogDescription class="font-medium text-fg">{{ contact().contact_display_name }}</span>
+
+  <div class="flex flex-col gap-3 text-[13px] leading-5 text-fg-muted">
+    <p>
+      This removes the {{ roleText() }} contact from the profile. The change is recorded in the
+      audit log on {{ todayFormatted }}.
+    </p>
+    @if (contact().is_primary) {
+      <app-inline-note tone="warn">
+        This is the primary contact. Mark another contact as primary afterwards so notices still
+        reach someone.
+      </app-inline-note>
+    }
+  </div>
+
+  <ng-container dialogFooter>
+    <app-button (clicked)="closed.emit()">Cancel</app-button>
+    <app-button variant="destructive" icon="trash-2" (clicked)="confirmed.emit()">
+      Remove contact
+    </app-button>
+  </ng-container>
+</app-dialog>

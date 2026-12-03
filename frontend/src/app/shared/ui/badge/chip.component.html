@@ -1,0 +1,6 @@
+<span [class]="classes()">
+  @if (icon(); as iconName) {
+    <app-icon [name]="iconName" [size]="12" [strokeWidth]="2.25" />
+  }
+  <ng-content />
+</span>

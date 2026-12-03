@@ -1,0 +1,294 @@
+<div #rootRef class="tms-root @container flex flex-col gap-4 pb-8 text-fg">
+  @if (localViewState() === 'loading') {
+    <div aria-busy="true" aria-label="Loading tenant profile" class="flex flex-col gap-4">
+      <app-skeleton extraClass="h-4 w-72" />
+      <div class="flex items-start gap-4">
+        <app-skeleton extraClass="size-16 rounded-[14px]" />
+        <div class="flex flex-1 flex-col gap-2.5">
+          <app-skeleton extraClass="h-7 w-80 max-w-full" />
+          <app-skeleton extraClass="h-4 w-48" />
+        </div>
+        <app-skeleton extraClass="hidden h-9 w-72 @3xl:block" />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        @for (w of loadingBadgeWidths; track w) {
+          <app-skeleton extraClass="h-6 rounded-full" [widthPx]="w" />
+        }
+      </div>
+      <div class="rounded-xl border border-line bg-surface p-5">
+        <app-skeleton extraClass="h-4 w-36" />
+        <div class="mt-5 grid grid-cols-5 gap-2">
+          @for (i of loadingStepCols; track i) {
+            <div class="flex flex-col items-center gap-2">
+              <app-skeleton extraClass="size-8 rounded-full" />
+              <app-skeleton extraClass="h-3 w-14" />
+            </div>
+          }
+        </div>
+      </div>
+      <div class="flex gap-6 border-b border-line pb-3">
+        @for (w of loadingTabWidths; track $index) {
+          <app-skeleton extraClass="h-4" [widthPx]="w" />
+        }
+      </div>
+      <div class="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div class="flex flex-col gap-4">
+          @for (rows of loadingCardCounts; track $index) {
+            <div class="rounded-xl border border-line bg-surface p-5">
+              <app-skeleton extraClass="h-4 w-40" />
+              <div class="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 @md:grid-cols-2 @2xl:grid-cols-3">
+                @for (_ of rows; track $index) {
+                  <div class="flex flex-col gap-2">
+                    <app-skeleton extraClass="h-3 w-20" />
+                    <app-skeleton extraClass="h-4 w-32" />
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <div class="flex flex-col gap-4">
+          @for (rows of loadingSideCounts; track $index) {
+            <div class="rounded-xl border border-line bg-surface p-5">
+              <app-skeleton extraClass="h-4 w-28" />
+              <div class="mt-4 flex flex-col gap-4">
+                @for (_ of rows; track $index) {
+                  <app-skeleton extraClass="h-4 w-full" />
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  } @else if (localViewState() === 'error') {
+    <div class="flex flex-col gap-4">
+      <div
+        role="alert"
+        class="flex flex-col items-center rounded-xl border border-line bg-surface px-6 py-20 text-center"
+      >
+        <span
+          class="flex size-12 items-center justify-center rounded-full bg-bad-soft text-bad-fg"
+        >
+          <app-icon name="circle-alert" [size]="24" />
+        </span>
+        <h1 class="mt-4 text-lg font-semibold text-fg">Couldn’t load this tenant profile</h1>
+        <p class="mt-1.5 max-w-[460px] text-[13px] leading-5 text-fg-muted">
+          The tenant service didn’t respond (HTTP 503). Nothing was changed. Try again, or contact
+          platform support with request id <span class="font-mono text-xs">req_7f3a91c2</span>.
+        </p>
+        <div class="mt-5 flex flex-wrap justify-center gap-2">
+          <app-button variant="primary" icon="rotate-ccw" (clicked)="retryLoad()">Retry</app-button>
+          <app-button (clicked)="onBackToList()">Back to tenant list</app-button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <app-compact-bar
+      [tenant]="state.tenant()"
+      [readOnly]="state.readOnly()"
+      [mobile]="mobile()"
+      [visible]="scrolled()"
+      (action)="onHeaderAction($event)"
+    />
+
+    <div #headerWrapRef>
+      <app-profile-header
+        [tenant]="state.tenant()"
+        [readOnly]="state.readOnly()"
+        [mobile]="mobile()"
+        (backToList)="onBackToList()"
+        (action)="onHeaderAction($event)"
+      />
+    </div>
+
+    @if (state.tenant().tenant_status === 'SUSPENDED') {
+      <app-suspension-banner
+        [tenant]="state.tenant()"
+        [readOnly]="state.readOnly()"
+        (reactivate)="state.dialog.set({ kind: 'activate', reactivate: true })"
+      />
+    }
+
+    <app-onboarding-stepper [tenant]="state.tenant()" />
+
+    <!-- Previous sticky top offset (assumed 56px top bar inside same scroll container):
+    <div
+      class="sticky top-14 z-20 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur @3xl/shell:-mx-8 @3xl/shell:px-8"
+    > -->
+    <!-- Adjusted sticky top-0 for MainLayoutComponent where <header> sits above <main>: -->
+    <div
+      class="sticky top-0 z-20 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur md:-mx-6 md:px-6 @3xl/shell:-mx-8 @3xl/shell:px-8"
+    >
+      <app-profile-tabs
+        [tabs]="tabs()"
+        [value]="state.activeTab()"
+        [pills]="mobile()"
+        (valueChange)="onTabChange($event)"
+      />
+    </div>
+
+    <div
+      role="tabpanel"
+      [id]="'panel-' + state.activeTab()"
+      [attr.aria-labelledby]="'tab-' + state.activeTab()"
+      tabindex="0"
+      class="min-w-0 rounded-xl outline-offset-4"
+    >
+      @switch (state.activeTab()) {
+        @case ('overview') {
+          <app-overview-tab
+            [tenant]="state.tenant()"
+            [activity]="state.activity()"
+            (saved)="onSaveTenant($event)"
+            (openAudit)="onHeaderAction('audit')"
+          />
+        }
+        @case ('legal') {
+          <app-legal-tab
+            [legal]="state.legal()"
+            (saved)="onSaveLegal($event)"
+            (verify)="state.dialog.set({ kind: 'verify', type: 'entity' })"
+          />
+        }
+        @case ('registrations') {
+          <app-registrations-tab
+            [regs]="state.registrations()"
+            [initialFilter]="regFilter()"
+            (add)="state.slide.set({ kind: 'reg' })"
+            (edit)="state.slide.set({ kind: 'reg', id: $event.id })"
+            (verify)="state.dialog.set({ kind: 'verify', type: 'reg', id: $event.id })"
+            (history)="onRegHistory($event)"
+          />
+        }
+        @case ('addresses') {
+          <app-addresses-tab
+            [addrs]="state.addresses()"
+            (add)="state.slide.set({ kind: 'addr' })"
+            (edit)="state.slide.set({ kind: 'addr', id: $event.id })"
+            (verify)="state.dialog.set({ kind: 'verify', type: 'addr', id: $event.id })"
+          />
+        }
+        @case ('contacts') {
+          <app-contacts-tab
+            [contacts]="state.contacts()"
+            (add)="state.slide.set({ kind: 'contact' })"
+            (edit)="state.slide.set({ kind: 'contact', id: $event.id })"
+            (remove)="state.dialog.set({ kind: 'remove', id: $event.id })"
+          />
+        }
+        @case ('access') {
+          <app-access-tab
+            [admin]="state.admin()"
+            (changePassword)="state.dialog.set({ kind: 'password', mode: 'change' })"
+            (sendReset)="state.dialog.set({ kind: 'password', mode: 'reset' })"
+          />
+        }
+        @case ('declaration') {
+          <app-declaration-tab [decl]="state.declaration()" [defaultOpen]="declOpen()" />
+        }
+      }
+    </div>
+  }
+
+  @if (state.dialog(); as d) {
+    @switch (d.kind) {
+      @case ('suspend') {
+        <app-suspend-dialog
+          [tenant]="state.tenant()"
+          (closed)="state.dialog.set(null)"
+          (confirmed)="onSuspendConfirm($event)"
+        />
+      }
+      @case ('activate') {
+        <app-activate-dialog
+          [tenant]="state.tenant()"
+          [legal]="state.legal()"
+          [regs]="state.registrations()"
+          [reactivate]="!!d.reactivate"
+          (closed)="state.dialog.set(null)"
+          (navigateTab)="onTabChange($event)"
+          (confirmed)="onActivateConfirm(!!d.reactivate)"
+        />
+      }
+      @case ('decision') {
+        <app-decision-dialog
+          [kind]="d.decision"
+          [tenant]="state.tenant()"
+          (closed)="state.dialog.set(null)"
+          (confirmed)="onDecisionConfirm(d.decision)"
+        />
+      }
+      @case ('verify') {
+        <app-verify-dialog
+          [title]="verifyTitle()"
+          [subjectLabel]="verifySubjectLabel()"
+          [subjectSub]="verifySubjectSub()"
+          [hint]="verifyHint()"
+          (closed)="state.dialog.set(null)"
+          (confirmed)="onVerifyConfirm($event)"
+        />
+      }
+      @case ('reveal') {
+        <app-reveal-dialog
+          [label]="d.label"
+          (closed)="state.dialog.set(null)"
+          (confirmed)="state.confirmReveal(d.id)"
+        />
+      }
+      @case ('password') {
+        <app-password-dialog
+          [adminEmail]="state.admin().email_masked"
+          [initialMode]="d.mode"
+          (closed)="state.dialog.set(null)"
+          (confirmed)="onPasswordConfirm($event)"
+        />
+      }
+      @case ('remove') {
+        @if (state.removeContactTarget(); as target) {
+          <app-remove-contact-dialog
+            [contact]="target"
+            (closed)="state.dialog.set(null)"
+            (confirmed)="state.removeContact(d.id)"
+          />
+        }
+      }
+    }
+  }
+
+  @if (state.slide(); as sl) {
+    @switch (sl.kind) {
+      @case ('reg') {
+        <app-registration-form
+          [existing]="!!state.slideReg()"
+          [numberLocked]="regNumberLocked()"
+          [presetErrors]="!!sl.presetErrors"
+          [initial]="regSlideInitial()"
+          (closed)="state.slide.set(null)"
+          (saved)="onSaveReg($event)"
+        />
+      }
+      @case ('addr') {
+        <app-address-form
+          [existing]="!!state.slideAddr()"
+          [initial]="addrSlideInitial()"
+          (closed)="state.slide.set(null)"
+          (saved)="onSaveAddr($event)"
+        />
+      }
+      @case ('contact') {
+        <app-contact-form
+          [existing]="!!state.slideContact()"
+          [piiLocked]="contactPiiLocked()"
+          [initial]="contactSlideInitial()"
+          (closed)="state.slide.set(null)"
+          (saved)="onSaveContact($event)"
+        />
+      }
+    }
+  }
+
+  @if (includeToastContainer()) {
+    <app-toast-container />
+  }
+</div>

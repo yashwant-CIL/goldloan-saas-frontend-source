@@ -1,0 +1,158 @@
+<section aria-label="Onboarding status" class="@container/card rounded-xl border border-line bg-surface">
+  <div class="flex flex-col @3xl/card:flex-row">
+    <div class="min-w-0 flex-1 p-5">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-[15px] font-semibold tracking-tight">Onboarding status</h2>
+        <app-enum-value name="onboarding_status" [value]="status()" />
+      </div>
+
+      <ol aria-label="Onboarding steps" class="mt-5 grid grid-cols-5">
+        @for (s of steps(); track s.key; let last = $last) {
+          <li
+            [attr.aria-current]="
+              s.state === 'current' || s.state === 'changes' || s.state === 'rejected' ? 'step' : null
+            "
+            class="relative flex flex-col items-center text-center"
+          >
+            @if (!last) {
+              <span
+                aria-hidden="true"
+                [class]="
+                  s.lineOn
+                    ? 'absolute top-4 left-1/2 h-0.5 w-full -translate-y-1/2 bg-brand'
+                    : 'absolute top-4 left-1/2 h-0.5 w-full -translate-y-1/2 bg-line'
+                "
+              ></span>
+            }
+            <span [class]="s.circleClass">
+              @if (s.state === 'done') {
+                <app-icon name="check" [size]="16" [strokeWidth]="3" />
+              } @else if (s.state === 'rejected') {
+                <app-icon name="x" [size]="16" [strokeWidth]="3" />
+              } @else if (s.state === 'changes') {
+                <app-icon name="triangle-alert" [size]="15" />
+              } @else if (s.state === 'current') {
+                <span aria-hidden="true" class="size-2.5 rounded-full bg-brand"></span>
+              } @else {
+                {{ s.index + 1 }}
+              }
+            </span>
+            <span [class]="s.labelClass">{{ s.label }}</span>
+            <span class="tnum mt-0.5 min-h-4 text-[11px] text-fg-subtle">
+              @if (s.state === 'current' || s.state === 'changes' || s.state === 'rejected') {
+                <span class="font-medium text-fg-muted">Current</span>
+              } @else {
+                {{ s.stampShort }}
+              }
+            </span>
+            <span class="sr-only">{{ s.srState }}</span>
+          </li>
+        }
+      </ol>
+
+      <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <span class="mr-1 text-xs font-medium text-fg-subtle">Branch states</span>
+
+        <app-tooltip
+          content="Reviewer asked for changes. The tenant resubmits from Draft."
+          side="top"
+        >
+          @if (changes()) {
+            <app-badge tone="warn" icon="triangle-alert">Changes required</app-badge>
+          } @else {
+            <span
+              class="inline-flex h-6 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-2 text-xs font-medium text-fg-subtle"
+            >
+              <app-icon name="triangle-alert" [size]="12" [strokeWidth]="2.5" />
+              Changes required
+            </span>
+          }
+        </app-tooltip>
+
+        <app-tooltip
+          content="Onboarding was rejected and the tenant is closed to new activity."
+          side="top"
+        >
+          @if (rejected()) {
+            <app-badge tone="bad" icon="x">Rejected</app-badge>
+          } @else {
+            <span
+              class="inline-flex h-6 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-2 text-xs font-medium text-fg-subtle"
+            >
+              <app-icon name="x" [size]="12" [strokeWidth]="2.5" />
+              Rejected
+            </span>
+          }
+        </app-tooltip>
+      </div>
+    </div>
+
+    <div
+      class="grid shrink-0 grid-cols-2 gap-x-6 gap-y-5 border-t border-line bg-muted-surface p-5 @3xl/card:w-[300px] @3xl/card:grid-cols-1 @3xl/card:rounded-r-xl @3xl/card:border-t-0 @3xl/card:border-l"
+    >
+      <div class="col-span-2 @3xl/card:col-span-1">
+        <div class="flex items-baseline justify-between">
+          <span class="text-xs font-medium text-fg-subtle">Onboarding progress</span>
+          <span class="tnum text-xl font-semibold text-fg">{{ pct() }}%</span>
+        </div>
+        <div class="mt-2">
+          <app-progress-bar
+            [value]="pct()"
+            [max]="100"
+            [tone]="progressTone()"
+            label="Onboarding progress"
+          />
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs font-medium text-fg-subtle">Target go-live date</div>
+        <div class="mt-1 text-sm font-medium text-fg">
+          @if (tenant().target_go_live_date; as tDate) {
+            <app-tooltip [content]="tDate | relTime" side="top">
+              <time [attr.datetime]="tDate" class="tnum">{{ targetFormatted() }}</time>
+            </app-tooltip>
+          } @else {
+            —
+          }
+        </div>
+        @if (!isLive() && targetDays() !== null) {
+          <div class="mt-0.5 text-xs text-fg-subtle">
+            {{ targetDays()! >= 0 ? 'In ' + targetDays() + ' days' : -targetDays()! + ' days overdue' }}
+          </div>
+        }
+      </div>
+
+      <div>
+        <div class="text-xs font-medium text-fg-subtle">Actual go-live date</div>
+        @if (isLive()) {
+          <div class="mt-1 flex items-start gap-1.5 text-sm font-medium text-fg">
+            <app-icon name="circle-check" [size]="16" class="mt-0.5 shrink-0 text-ok" />
+            <span>
+              <span class="sr-only">Live since </span>
+              <app-tooltip [content]="tenant().go_live_at! | relTime" side="top">
+                <time [attr.datetime]="tenant().go_live_at!" class="tnum">
+                  {{ goLiveFormatted() }}
+                </time>
+              </app-tooltip>
+            </span>
+          </div>
+          <div class="mt-0.5 text-xs text-fg-subtle">
+            @if (lateDays() > 0) {
+              {{ lateDays() }} days after target
+            } @else if (lateDays() < 0) {
+              {{ -lateDays() }} days ahead of target
+            } @else {
+              On target
+            }
+          </div>
+        } @else {
+          <div class="mt-1 flex items-center gap-1.5 text-sm font-medium text-fg-muted">
+            <app-icon name="clock" [size]="15" class="text-fg-subtle" />
+            Not live yet
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

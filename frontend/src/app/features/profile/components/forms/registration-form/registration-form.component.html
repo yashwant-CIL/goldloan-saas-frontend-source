@@ -1,0 +1,14 @@
+<app-record-slide-over
+  [title]="existing() ? 'Edit registration' : 'Add registration'"
+  [subtitle]="subtitle()"
+  [sections]="sections()"
+  [initial]="initial()"
+  [submitLabel]="existing() ? 'Save changes' : 'Add registration'"
+  [presetErrors]="presetErrors()"
+  (closed)="closed.emit()"
+  (saved)="saved.emit($event)"
+>
+  <app-inline-note slideNote tone="info">
+    Saving does not verify the registration. Use Verify on the card once the details are saved.
+  </app-inline-note>
+</app-record-slide-over>

@@ -1,0 +1,18 @@
+<span [title]="note() ? status() + ' · ' + note() : ''" [class]="badgeClass()">
+  @if (status() === 'Disabled') {
+    <app-icon name="ban" [size]="12" [strokeWidth]="2.5" />
+  } @else if (status() === 'Provisioning') {
+    <app-icon
+      name="loader-circle"
+      [size]="12"
+      [strokeWidth]="2.5"
+      svgClass="animate-spin [animation-duration:2s]"
+    />
+  } @else {
+    <span aria-hidden="true" [class]="dotClass()"></span>
+  }
+  {{ status() }}
+  @if (note(); as n) {
+    <span class="sr-only"> ({{ n }})</span>
+  }
+</span>

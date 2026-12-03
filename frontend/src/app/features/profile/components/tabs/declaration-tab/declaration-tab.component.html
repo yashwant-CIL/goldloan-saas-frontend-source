@@ -1,0 +1,81 @@
+<section
+  aria-labelledby="decl-t"
+  class="@container/card max-w-[860px] rounded-xl border border-line bg-surface"
+>
+  <header class="flex items-center gap-3 px-5 pt-4">
+    <span
+      aria-hidden="true"
+      class="flex size-8 items-center justify-center rounded-lg bg-subtle text-fg-muted"
+    >
+      <app-icon name="file-check-2" [size]="16" />
+    </span>
+    <div class="min-w-0 flex-1">
+      <h2 id="decl-t" class="text-[15px] font-semibold tracking-tight">Statutory declaration</h2>
+      <p class="mt-0.5 text-xs text-fg-subtle">
+        Accepted by the authorised signatory during onboarding.
+      </p>
+    </div>
+    <app-tooltip
+      content="A declaration can’t be edited. A new one needs re-acceptance by the signatory."
+      side="left"
+    >
+      <span
+        tabindex="0"
+        aria-label="Declarations can’t be edited"
+        class="flex size-7 items-center justify-center rounded-lg text-fg-subtle"
+      >
+        <app-icon name="lock" [size]="14" />
+      </span>
+    </app-tooltip>
+  </header>
+
+  <dl class="flex flex-col gap-5 px-5 pt-4 pb-5">
+    <app-field-cell label="Declaration accepted">
+      @if (decl().statutory_declaration) {
+        <app-badge tone="ok" icon="circle-check" size="lg">Accepted</app-badge>
+      } @else {
+        <app-badge tone="bad" icon="circle-x" size="lg">Not accepted</app-badge>
+      }
+    </app-field-cell>
+
+    <div>
+      <dt class="text-xs font-medium text-fg-subtle">Declaration text</dt>
+      <dd class="mt-1.5">
+        @if (decl().declaration_text; as text) {
+          <div
+            id="decl-body"
+            [class]="
+              expanded()
+                ? 'relative text-sm leading-6 whitespace-pre-line text-fg-muted'
+                : 'relative max-h-[72px] overflow-hidden text-sm leading-6 whitespace-pre-line text-fg-muted'
+            "
+          >
+            {{ text }}
+            @if (!expanded()) {
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--surface)] to-transparent"
+              ></span>
+            }
+          </div>
+          <button
+            type="button"
+            [attr.aria-expanded]="expanded()"
+            aria-controls="decl-body"
+            (click)="toggle()"
+            class="mt-2 inline-flex items-center gap-1 rounded-sm text-[13px] font-medium text-brand-fg hover:underline"
+          >
+            {{ expanded() ? 'Show less' : 'Read full declaration' }}
+            <app-icon
+              name="chevron-down"
+              [size]="14"
+              [class]="expanded() ? 'rotate-180 transition-transform' : 'transition-transform'"
+            />
+          </button>
+        } @else {
+          <span class="text-fg-subtle">—</span>
+        }
+      </dd>
+    </div>
+  </dl>
+</section>

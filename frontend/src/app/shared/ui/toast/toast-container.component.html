@@ -1,0 +1,29 @@
+<div
+  aria-live="polite"
+  class="pointer-events-none fixed right-4 bottom-4 z-[60] flex flex-col items-end gap-2"
+>
+  @for (t of toastService.toasts(); track t.id) {
+    <div
+      class="pop-in pointer-events-auto flex items-center gap-2.5 rounded-lg bg-fg px-3.5 py-2.5 text-[13px] font-medium text-surface shadow-pop"
+    >
+      @if (t.tone === 'bad') {
+        <app-icon name="circle-alert" [size]="16" class="text-bad" />
+      } @else if (t.tone === 'info') {
+        <app-icon name="info" [size]="16" />
+      } @else {
+        <app-icon name="circle-check" [size]="16" class="text-ok" />
+      }
+      <span>{{ t.text }}</span>
+      @if (t.action) {
+        <span aria-hidden="true" class="h-4 w-px bg-surface/25"></span>
+        <button
+          type="button"
+          (click)="onAction(t)"
+          class="font-semibold text-[var(--brand-soft)] underline-offset-4 hover:underline"
+        >
+          {{ t.action.label }}
+        </button>
+      }
+    </div>
+  }
+</div>

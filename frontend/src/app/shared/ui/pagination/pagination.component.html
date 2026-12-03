@@ -1,0 +1,38 @@
+<nav
+  aria-label="Pagination"
+  class="flex items-center justify-between gap-3 border-t border-line px-5 py-3 text-[13px] text-fg-subtle"
+>
+  <span class="tnum">{{ from() }}–{{ to() }} of {{ total() }}</span>
+  <div class="flex items-center gap-1">
+    <app-button
+      size="sm"
+      variant="ghost"
+      [disabled]="page() === 1"
+      (clicked)="pageChange.emit(page() - 1)"
+    >
+      Previous
+    </app-button>
+    @for (n of pageNumbers(); track n) {
+      <button
+        type="button"
+        [attr.aria-current]="page() === n ? 'page' : null"
+        (click)="pageChange.emit(n)"
+        [class]="
+          page() === n
+            ? 'tnum size-8 rounded-lg bg-brand-soft text-[13px] font-medium text-brand-fg'
+            : 'tnum size-8 rounded-lg text-[13px] font-medium text-fg-muted hover:bg-subtle'
+        "
+      >
+        {{ n }}
+      </button>
+    }
+    <app-button
+      size="sm"
+      variant="ghost"
+      [disabled]="page() === pages()"
+      (clicked)="pageChange.emit(page() + 1)"
+    >
+      Next
+    </app-button>
+  </div>
+</nav>

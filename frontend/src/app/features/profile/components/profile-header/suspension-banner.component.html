@@ -1,0 +1,50 @@
+<div
+  role="alert"
+  class="flex flex-col gap-3 rounded-xl border border-susp/35 bg-susp-soft px-4 py-3.5 @2xl:flex-row @2xl:items-center"
+>
+  <div class="flex min-w-0 flex-1 items-start gap-3">
+    <span
+      aria-hidden="true"
+      class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-susp/15 text-susp-fg"
+    >
+      <app-icon name="pause" [size]="16" />
+    </span>
+    <div class="min-w-0">
+      <p class="text-sm font-semibold text-fg">This tenant is suspended</p>
+      <p class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-fg-muted">
+        <span class="inline-flex items-center gap-1.5">
+          Suspended at
+          <span class="font-medium text-fg">
+            @if (tenant().suspended_at; as at) {
+              <app-tooltip [content]="at | relTime" side="top">
+                <time [attr.datetime]="at" class="tnum">{{ suspendedAtFormatted() }}</time>
+              </app-tooltip>
+            } @else {
+              —
+            }
+          </span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          Reason
+          <app-enum-value
+            name="suspension_reason_code"
+            [value]="tenant().suspension_reason_code"
+          />
+        </span>
+      </p>
+      <p class="mt-1.5 text-xs text-fg-muted">
+        Sign-in and API access are blocked for every tenant user. Data is retained.
+      </p>
+    </div>
+  </div>
+  @if (!readOnly()) {
+    <app-button
+      variant="primary"
+      icon="play"
+      extraClass="self-start @2xl:self-center"
+      (clicked)="reactivate.emit()"
+    >
+      Reactivate
+    </app-button>
+  }
+</div>

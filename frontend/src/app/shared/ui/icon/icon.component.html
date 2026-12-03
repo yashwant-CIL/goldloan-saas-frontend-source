@@ -1,0 +1,48 @@
+<svg
+  viewBox="0 0 24 24"
+  [attr.width]="size()"
+  [attr.height]="size()"
+  [attr.fill]="fill()"
+  stroke="currentColor"
+  [attr.stroke-width]="strokeWidth()"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  [attr.aria-hidden]="ariaHidden()"
+  [attr.aria-label]="ariaLabel()"
+  [class]="svgClass()"
+>
+  @for (node of nodes(); track $index) {
+    @switch (node.tag) {
+      @case ('path') {
+        <path [attr.d]="node.d" [attr.fill]="node.fillCurrent ? 'currentColor' : null" />
+      }
+      @case ('circle') {
+        <circle
+          [attr.cx]="node.cx"
+          [attr.cy]="node.cy"
+          [attr.r]="node.r"
+          [attr.fill]="node.fillCurrent ? 'currentColor' : null"
+        />
+      }
+      @case ('rect') {
+        <rect
+          [attr.x]="node.x"
+          [attr.y]="node.y"
+          [attr.width]="node.width"
+          [attr.height]="node.height"
+          [attr.rx]="node.rx ?? null"
+          [attr.ry]="node.ry ?? null"
+        />
+      }
+      @case ('line') {
+        <line [attr.x1]="node.x1" [attr.y1]="node.y1" [attr.x2]="node.x2" [attr.y2]="node.y2" />
+      }
+      @case ('polyline') {
+        <polyline [attr.points]="node.points" />
+      }
+      @case ('polygon') {
+        <polygon [attr.points]="node.points" />
+      }
+    }
+  }
+</svg>

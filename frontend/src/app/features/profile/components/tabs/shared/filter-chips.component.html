@@ -1,0 +1,26 @@
+<div
+  role="group"
+  [attr.aria-label]="label()"
+  class="scrollbar-thin -mx-1 flex gap-2 overflow-x-auto px-1 py-1"
+>
+  @for (it of items(); track it.id) {
+    <button
+      type="button"
+      [attr.aria-pressed]="it.id === value()"
+      (click)="valueChange.emit(it.id)"
+      [class]="
+        it.id === value()
+          ? 'inline-flex h-8 shrink-0 items-center gap-2 rounded-full border border-brand bg-brand-soft px-3 text-[13px] font-medium text-brand-fg transition-colors'
+          : 'inline-flex h-8 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-fg-muted transition-colors hover:border-line-strong hover:text-fg'
+      "
+    >
+      @if (it.tone === 'warn') {
+        <app-icon name="clock" [size]="13" class="text-warn-fg" />
+      }
+      {{ it.label }}
+      <span [class]="it.id === value() ? 'tnum text-xs text-brand-fg' : 'tnum text-xs text-fg-subtle'">
+        {{ it.count }}
+      </span>
+    </button>
+  }
+</div>

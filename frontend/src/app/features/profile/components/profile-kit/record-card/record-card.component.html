@@ -1,0 +1,99 @@
+<section [attr.aria-labelledby]="uid + '-t'" [attr.data-card]="id()" [class]="sectionClass()">
+  <header class="flex items-center gap-3 px-5 pt-4 pb-1">
+    @if (icon(); as iconName) {
+      <span
+        aria-hidden="true"
+        [class]="
+          tone() === 'prominent'
+            ? 'flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white'
+            : 'flex size-8 shrink-0 items-center justify-center rounded-lg bg-subtle text-fg-muted'
+        "
+      >
+        <app-icon [name]="iconName" [size]="16" />
+      </span>
+    }
+    <div class="min-w-0 flex-1">
+      <h2
+        [id]="uid + '-t'"
+        [class]="
+          isSmall()
+            ? 'text-sm font-semibold tracking-tight text-fg'
+            : 'text-[15px] font-semibold tracking-tight text-fg'
+        "
+      >
+        {{ title() }}
+      </h2>
+      @if (description(); as desc) {
+        <p class="mt-0.5 text-xs text-fg-subtle">{{ desc }}</p>
+      }
+    </div>
+    @if (canEdit() && !isEditing()) {
+      <app-icon-button
+        icon="pencil"
+        [label]="'Edit ' + title()"
+        size="sm"
+        (clicked)="startEdit()"
+      />
+    }
+    @if (lockedReason(); as reason) {
+      <app-tooltip [content]="reason" side="left">
+        <span
+          tabindex="0"
+          [attr.aria-label]="reason"
+          class="flex size-7 items-center justify-center rounded-lg text-fg-subtle"
+        >
+          <app-icon name="lock" [size]="14" />
+        </span>
+      </app-tooltip>
+    }
+  </header>
+
+  @if (isEditing()) {
+    <form #formRef novalidate (submit)="submit($event)" (keydown)="onFormKeydown($event)">
+      @if (errorCount() > 0) {
+        <div
+          role="alert"
+          class="mx-5 mt-3 flex items-center gap-2 rounded-lg border border-bad/30 bg-bad-soft px-3 py-2 text-[13px] font-medium text-bad-fg"
+        >
+          <app-icon name="circle-alert" [size]="16" />
+          Fix {{ errorCount() }} {{ errorCount() === 1 ? 'field' : 'fields' }} before saving.
+        </div>
+      }
+      <div [class]="gridClass() + ' px-5 pt-4 pb-5'">
+        @for (spec of visibleFields(); track spec.key) {
+          <app-field-editor
+            [spec]="spec"
+            [draft]="draft()"
+            [error]="errors()[spec.key] ?? null"
+            [idPrefix]="uid"
+            (valueChange)="onFieldChange($event)"
+          />
+        }
+      </div>
+      <footer
+        class="flex items-center justify-end gap-2 rounded-b-xl border-t border-line bg-muted-surface px-5 py-3"
+      >
+        <span class="mr-auto hidden text-xs text-fg-subtle @lg/card:inline">
+          Saved changes are written to the audit log.
+        </span>
+        <app-button size="sm" [disabled]="saving()" (clicked)="cancelEdit()">Cancel</app-button>
+        <app-button
+          size="sm"
+          variant="primary"
+          type="submit"
+          [disabled]="saving()"
+          [icon]="saving() ? 'loader-circle' : null"
+          [spinIcon]="saving()"
+        >
+          {{ saving() ? 'Saving…' : 'Save changes' }}
+        </app-button>
+      </footer>
+    </form>
+  } @else {
+    <dl [class]="gridClass() + (isSmall() ? ' px-5 pt-2 pb-4' : ' px-5 pt-3 pb-5')">
+      @for (spec of readFields(); track spec.key) {
+        <app-field-view [spec]="spec" [rec]="rec()" [small]="isSmall()" />
+      }
+    </dl>
+  }
+</section>

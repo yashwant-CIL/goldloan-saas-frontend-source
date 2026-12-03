@@ -1,0 +1,131 @@
+<div class="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1fr)_300px] @5xl:grid-cols-[minmax(0,1fr)_320px]">
+  <div class="flex min-w-0 flex-col gap-4">
+    <app-record-card
+      id="identity"
+      title="Identity"
+      icon="fingerprint"
+      [fields]="identityFields"
+      [rec]="tenant()"
+      (saved)="saved.emit($event)"
+    />
+    <app-record-card
+      id="deployment"
+      title="Deployment and environment"
+      icon="settings-2"
+      [fields]="deploymentFields"
+      [rec]="tenant()"
+      [cols]="2"
+      (saved)="saved.emit($event)"
+    />
+    <app-record-card
+      id="regional"
+      title="Regional settings"
+      icon="globe"
+      [fields]="regionalFields"
+      [rec]="tenant()"
+      (saved)="saved.emit($event)"
+    />
+    <app-record-card
+      id="lifecycle"
+      title="Lifecycle and status"
+      icon="route"
+      [fields]="lifecycleFields"
+      [rec]="tenant()"
+      (saved)="saved.emit($event)"
+    />
+    <app-record-card
+      id="audit"
+      title="Audit trail"
+      description="Written by the platform. Read-only."
+      [fields]="auditFields"
+      [rec]="tenant()"
+      tone="muted"
+      [editable]="false"
+      lockedReason="System-managed fields can’t be edited"
+    />
+  </div>
+
+  <aside class="flex min-w-0 flex-col gap-4">
+    <section aria-label="Quick facts" class="rounded-xl border border-line bg-surface">
+      <h2 class="px-5 pt-4 text-[15px] font-semibold tracking-tight">Quick facts</h2>
+      <dl class="divide-y divide-line px-5 pt-1 pb-2">
+        <div class="flex min-h-11 items-center justify-between gap-3">
+          <dt class="text-[13px] text-fg-subtle">Status</dt>
+          <dd class="flex min-w-0 justify-end">
+            <app-enum-value name="tenant_status" [value]="tenant().tenant_status" />
+          </dd>
+        </div>
+        <div class="flex min-h-11 items-center justify-between gap-3">
+          <dt class="text-[13px] text-fg-subtle">Plan</dt>
+          <dd class="flex min-w-0 justify-end">
+            <app-enum-value
+              name="subscription_plan_code"
+              [value]="tenant().subscription_plan_code"
+            />
+          </dd>
+        </div>
+        <div class="flex min-h-11 items-center justify-between gap-3">
+          <dt class="text-[13px] text-fg-subtle">Environment</dt>
+          <dd class="flex min-w-0 justify-end">
+            <app-enum-value name="environment_class" [value]="tenant().environment_class" />
+          </dd>
+        </div>
+        <div class="flex min-h-11 items-center justify-between gap-3">
+          <dt class="text-[13px] text-fg-subtle">Go-live date</dt>
+          <dd class="flex min-w-0 justify-end">
+            @if (tenant().go_live_at; as goLive) {
+              <span class="inline-flex items-center gap-1.5 text-sm font-medium">
+                <app-icon name="circle-check" [size]="15" class="text-ok" />
+                <app-tooltip [content]="goLive | relTime" side="top">
+                  <time [attr.datetime]="goLive" class="tnum">{{ goLiveFormatted() }}</time>
+                </app-tooltip>
+              </span>
+            } @else {
+              <span class="text-sm text-fg-muted">Not live yet</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-label="Recent activity" class="rounded-xl border border-line bg-surface">
+      <h2 class="px-5 pt-4 text-[15px] font-semibold tracking-tight">Recent activity</h2>
+      <ol class="px-5 pt-3 pb-2">
+        @for (item of recentItems(); track item.id; let last = $last) {
+          <li class="relative flex gap-3 pb-4">
+            @if (!last) {
+              <span
+                aria-hidden="true"
+                class="absolute top-8 bottom-0 left-4 -ml-px w-px bg-line"
+              ></span>
+            }
+            <span
+              aria-hidden="true"
+              class="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full bg-subtle text-fg-muted"
+            >
+              <app-icon [name]="iconForActivity(item.kind)" [size]="14" />
+            </span>
+            <div class="min-w-0 pt-0.5">
+              <p class="text-[13px] leading-5 font-medium text-fg">{{ item.text }}</p>
+              <p class="text-xs text-fg-subtle">
+                {{ item.actor }} ·
+                <app-tooltip [content]="formatDate(item.at)" side="top">
+                  <time [attr.datetime]="item.at">{{ item.at | relTime }}</time>
+                </app-tooltip>
+              </p>
+            </div>
+          </li>
+        }
+      </ol>
+      <div class="border-t border-line px-5 py-3">
+        <button
+          type="button"
+          (click)="openAudit.emit()"
+          class="text-[13px] font-medium text-brand-fg hover:underline"
+        >
+          View full audit log
+        </button>
+      </div>
+    </section>
+  </aside>
+</div>

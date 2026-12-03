@@ -1,0 +1,78 @@
+<div [class]="hostClass()">
+  <label [attr.for]="inputId()" class="flex items-center gap-1 text-[13px] font-medium text-fg">
+    {{ spec().label }}
+    @if (spec().required && !isLocked()) {
+      <span aria-hidden="true" class="text-bad-fg">*</span>
+      <span class="sr-only">(required)</span>
+    }
+  </label>
+
+  @if (isLocked()) {
+    <div
+      class="flex min-h-9 items-center justify-between gap-2 rounded-lg border border-line bg-subtle px-3 py-1.5 text-sm text-fg-muted"
+    >
+      <span class="min-w-0 flex-1">
+        @if (spec().kind === 'enum' && !isEmpty()) {
+          <app-enum-value [name]="spec().enumName!" [value]="strVal()" />
+        } @else if (spec().kind === 'mono' && !isEmpty()) {
+          <span class="font-mono text-[13px] break-all">{{ strVal() }}</span>
+        } @else {
+          <span>{{ lockedDisplay() }}</span>
+        }
+      </span>
+      <app-icon name="lock" [size]="14" ariaLabel="Locked" class="shrink-0 text-fg-subtle" />
+    </div>
+  } @else if (isSelect()) {
+    <app-select-input
+      [id]="inputId()"
+      [value]="strVal()"
+      [options]="options()"
+      [placeholder]="spec().placeholder ?? 'Select…'"
+      [invalid]="!!error()"
+      [describedBy]="describedBy()"
+      (valueChange)="emitSelect($event)"
+    />
+  } @else if (spec().kind === 'bool') {
+    <app-segmented
+      [options]="['Yes', 'No']"
+      [value]="rawVal() ? 'Yes' : 'No'"
+      [label]="spec().label"
+      (valueChange)="emitBool($event)"
+    />
+  } @else if (spec().kind === 'longtext') {
+    <textarea
+      [id]="inputId()"
+      rows="3"
+      [value]="strVal()"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      [placeholder]="spec().placeholder ?? ''"
+      (input)="onTextInput($event)"
+      [class]="textareaClass()"
+    ></textarea>
+  } @else {
+    <input
+      [id]="inputId()"
+      [type]="inputType()"
+      [attr.inputmode]="spec().kind === 'phone' ? 'tel' : null"
+      [value]="strVal()"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      [placeholder]="spec().placeholder ?? ''"
+      autocomplete="off"
+      spellcheck="false"
+      (input)="onTextInput($event)"
+      [class]="inputClass()"
+    />
+  }
+
+  @if (spec().hint; as hint) {
+    <p [id]="hintId()" class="text-xs text-fg-subtle">{{ hint }}</p>
+  }
+  @if (error(); as err) {
+    <p [id]="errId()" class="flex items-start gap-1.5 text-xs font-medium text-bad-fg">
+      <app-icon name="circle-alert" [size]="14" class="mt-px shrink-0" />
+      {{ err }}
+    </p>
+  }
+</div>

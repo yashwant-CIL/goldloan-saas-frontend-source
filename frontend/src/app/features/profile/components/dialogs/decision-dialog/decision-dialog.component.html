@@ -1,0 +1,64 @@
+<app-dialog
+  [title]="isReject() ? 'Reject onboarding' : 'Approve onboarding'"
+  [icon]="isReject() ? 'x' : 'check'"
+  [tone]="isReject() ? 'bad' : 'ok'"
+  [width]="520"
+  (closed)="closed.emit()"
+>
+  <span dialogDescription class="font-medium text-fg">{{ tenant().display_name }}</span>
+
+  <div class="flex flex-col gap-5">
+    @if (isReject()) {
+      <app-field label="Reason" [htmlFor]="uid + 'r'">
+        <app-select-input
+          [id]="uid + 'r'"
+          [value]="reason()"
+          [options]="rejectReasons"
+          placeholder="Select a reason"
+          (valueChange)="reason.set($event)"
+        />
+      </app-field>
+    }
+
+    <app-field
+      label="Remarks"
+      [optional]="!isReject()"
+      [htmlFor]="uid + 'm'"
+      hint="Shared with the tenant’s authorised signatory."
+    >
+      <textarea
+        [id]="uid + 'm'"
+        rows="3"
+        [value]="remarks()"
+        [placeholder]="
+          isReject()
+            ? 'Explain what the tenant needs to correct.'
+            : 'e.g. Registrations and signatory checks complete.'
+        "
+        (input)="onRemarksInput($event)"
+        [class]="textareaClass()"
+      ></textarea>
+    </app-field>
+
+    @if (!isReject()) {
+      <app-inline-note tone="info">
+        Approval moves onboarding to Approved. Activate the tenant once verification and the
+        contract are in place.
+      </app-inline-note>
+    }
+  </div>
+
+  <ng-container dialogFooter>
+    @if (missingMessage(); as msg) {
+      <span class="mr-auto text-xs text-fg-subtle">{{ msg }}</span>
+    }
+    <app-button (clicked)="closed.emit()">Cancel</app-button>
+    <app-button
+      [variant]="isReject() ? 'destructive' : 'primary'"
+      [disabled]="!!missingMessage()"
+      (clicked)="submit()"
+    >
+      {{ isReject() ? 'Reject onboarding' : 'Approve onboarding' }}
+    </app-button>
+  </ng-container>
+</app-dialog>

@@ -1,0 +1,26 @@
+<div role="radiogroup" [attr.aria-label]="name()" [class]="gridClass()">
+  @for (opt of options(); track opt.value) {
+    <label [class]="cardClass(opt)">
+      <input
+        type="radio"
+        [name]="name()"
+        [value]="opt.value"
+        [checked]="opt.value === value()"
+        [disabled]="!!opt.disabled"
+        (change)="valueChange.emit(opt.value)"
+        class="peer sr-only"
+      />
+      <span aria-hidden="true" [class]="ringClass(opt)">
+        @if (opt.value === value()) {
+          <span [class]="dotClass(opt)"></span>
+        }
+      </span>
+      <span class="min-w-0">
+        <span [class]="titleClass(opt)">{{ opt.title }}</span>
+        @if (opt.desc) {
+          <span class="mt-0.5 block text-xs text-fg-subtle">{{ opt.desc }}</span>
+        }
+      </span>
+    </label>
+  }
+</div>

@@ -1,0 +1,173 @@
+@if (addrs().length === 0) {
+  <app-tab-empty
+    icon="map-pin"
+    title="No addresses added yet"
+    body="Add the registered office first. GST places of business and corporate offices can follow."
+  >
+    @if (!state.readOnly()) {
+      <app-button variant="primary" icon="plus" (clicked)="add.emit()">Add address</app-button>
+    }
+  </app-tab-empty>
+} @else {
+  <div class="flex flex-col gap-4">
+    @for (addr of addrs(); track addr.id) {
+      <article
+        class="@container/card flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface"
+      >
+        <header class="flex flex-col gap-3 px-4 pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <app-enum-value name="address_type" [value]="addr.address_type" />
+            @if (addr.is_primary) {
+              <app-tooltip content="is_primary" side="top">
+                <span
+                  class="inline-flex h-6 items-center gap-1 rounded-md bg-warn-soft px-1.5 text-xs font-medium text-warn-fg"
+                >
+                  <app-icon name="star" [size]="12" fill="currentColor" />
+                  Primary
+                </span>
+              </app-tooltip>
+            }
+            @if (addr.operational_flag) {
+              <app-badge tone="ok" icon="circle-check">Operational</app-badge>
+            } @else {
+              <app-badge tone="off" icon="circle-x">Inactive</app-badge>
+            }
+            <app-enum-value name="verification_status" [value]="addr.verification_status" />
+          </div>
+          <h3 class="text-[15px] leading-5 font-semibold text-fg">{{ addr.address_label }}</h3>
+        </header>
+
+        <div class="grid gap-4 p-4 @2xl/card:grid-cols-[minmax(0,1fr)_260px]">
+          <div class="min-w-0">
+            <address
+              class="flex items-start gap-2.5 rounded-lg border border-line bg-muted-surface p-3.5 text-sm leading-6 text-fg not-italic"
+            >
+              <app-icon name="map-pin" [size]="16" class="mt-1 shrink-0 text-fg-subtle" />
+              <div class="min-w-0 flex-1">
+                @for (line of linesFor(addr); track $index; let last = $last) {
+                  <div [class]="$index === 0 ? 'font-semibold' : ''">
+                    @if ($index === 3 && addr.pin_code) {
+                      {{ line.slice(0, line.length - addr.pin_code.length) }}
+                      <span class="font-mono text-[13px]">{{ addr.pin_code }}</span>
+                    } @else if (last) {
+                      <span class="inline-flex items-center gap-2">
+                        {{ stateCountryLabel(addr) }}
+                        <app-flag [code]="addr.country_code" />
+                      </span>
+                    } @else {
+                      {{ line }}
+                    }
+                  </div>
+                }
+              </div>
+              <app-icon-button
+                icon="copy"
+                size="sm"
+                label="Copy address"
+                (clicked)="copyAddress(addr)"
+              />
+            </address>
+
+            <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-4">
+              @if (addr.care_of_name; as co) {
+                <app-field-cell label="Care of">{{ co }}</app-field-cell>
+              }
+              <app-field-cell label="Post office" [empty]="!addr.post_office_name">
+                {{ addr.post_office_name }}
+              </app-field-cell>
+              @if (addr.digipin; as dp) {
+                <app-field-cell label="DIGIPIN" [copy]="dp">
+                  <span class="font-mono text-[13px]">{{ dp }}</span>
+                </app-field-cell>
+              }
+              <app-field-cell label="Latitude" [empty]="!hasGeo(addr)">
+                @if (hasGeo(addr)) {
+                  <span class="tnum font-mono text-[13px]">{{ addr.latitude }}</span>
+                }
+              </app-field-cell>
+              <app-field-cell label="Longitude" [empty]="!hasGeo(addr)">
+                @if (hasGeo(addr)) {
+                  <span class="tnum font-mono text-[13px]">{{ addr.longitude }}</span>
+                }
+              </app-field-cell>
+              <app-field-cell label="Geocode source" [empty]="!addr.geocode_source">
+                @if (addr.geocode_source; as gs) {
+                  <app-enum-value name="geocode_source" [value]="gs" [noTip]="false" />
+                }
+              </app-field-cell>
+              <app-field-cell
+                label="Geocode accuracy"
+                [empty]="addr.geocode_accuracy_metres === null"
+              >
+                @if (addr.geocode_accuracy_metres !== null) {
+                  <span class="tnum">±{{ addr.geocode_accuracy_metres }} metres</span>
+                }
+              </app-field-cell>
+              <app-field-cell label="Proof document">
+                @if (addr.address_proof_document_id; as docId) {
+                  <button
+                    type="button"
+                    (click)="openProof(docId)"
+                    class="inline-flex items-center gap-1 rounded-sm text-brand-fg underline-offset-4 hover:underline"
+                  >
+                    <app-icon name="file-text" [size]="14" />
+                    View document
+                  </button>
+                } @else {
+                  <span class="text-fg-muted">Not uploaded</span>
+                }
+              </app-field-cell>
+            </dl>
+          </div>
+
+          @if (hasGeo(addr)) {
+            <div class="order-first overflow-hidden rounded-lg border border-line @2xl/card:order-none">
+              <app-map-preview
+                [lat]="addr.latitude!"
+                [lng]="addr.longitude!"
+                [accuracy]="addr.geocode_accuracy_metres"
+                [label]="addr.address_label"
+              />
+            </div>
+          }
+        </div>
+
+        <footer
+          class="mt-auto flex flex-wrap items-center gap-2 border-t border-line bg-muted-surface px-4 py-2.5"
+        >
+          @if (!state.readOnly()) {
+            <app-button size="sm" icon="badge-check" (clicked)="verify.emit(addr)">
+              Verify
+            </app-button>
+            <app-button size="sm" icon="pencil" (clicked)="edit.emit(addr)">Edit</app-button>
+          }
+          @if (hasGeo(addr)) {
+            <span class="ml-auto text-[13px] font-medium">
+              <a
+                [href]="mapsUrl(addr)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded-sm text-brand-fg underline-offset-4 hover:underline"
+              >
+                Open in maps
+                <app-icon name="external-link" [size]="12" class="shrink-0" />
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </span>
+          }
+        </footer>
+      </article>
+    }
+
+    @if (!state.readOnly()) {
+      <button
+        type="button"
+        (click)="add.emit()"
+        class="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface text-sm font-medium text-brand-fg transition-colors hover:border-brand hover:bg-brand-soft"
+      >
+        <app-icon name="plus" [size]="16" />
+        Add address
+      </button>
+    }
+  </div>
+}

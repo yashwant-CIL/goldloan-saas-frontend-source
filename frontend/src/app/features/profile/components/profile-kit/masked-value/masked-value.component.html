@@ -1,0 +1,60 @@
+@if (isRevealed() && revealed(); as rev) {
+  <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+    @if (linkPrefix(); as prefix) {
+      <a [href]="prefix + ':' + rev" [class]="linkCls()">{{ rev }}</a>
+    } @else {
+      <span [class]="textCls()">{{ rev }}</span>
+    }
+    <app-tooltip content="Revealed values hide again after 5 minutes" side="top">
+      <span
+        class="inline-flex h-5 items-center gap-1 rounded-md bg-ok-soft px-1.5 text-[11px] font-medium text-ok-fg"
+      >
+        <app-icon name="eye" [size]="11" />
+        Revealed · audited
+      </span>
+    </app-tooltip>
+    <button
+      type="button"
+      (click)="hide()"
+      class="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-fg-subtle hover:bg-subtle hover:text-fg"
+    >
+      <app-icon name="eye-off" [size]="13" />
+      Hide
+    </button>
+  </span>
+} @else {
+  <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+    <app-tooltip [content]="classLabel()" side="top">
+      <app-icon
+        name="lock"
+        [size]="13"
+        [ariaLabel]="classLabel() + ' value'"
+        class="shrink-0 text-fg-subtle"
+      />
+    </app-tooltip>
+    <span [class]="textCls()">{{ masked() }}</span>
+    @if (state.readOnly()) {
+      <app-tooltip content="Auditors can’t reveal masked data" side="top">
+        <button
+          type="button"
+          disabled
+          [attr.aria-label]="'Reveal ' + label()"
+          class="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-fg-subtle opacity-60"
+        >
+          <app-icon name="eye" [size]="13" />
+          Reveal
+        </button>
+      </app-tooltip>
+    } @else {
+      <button
+        type="button"
+        (click)="reveal()"
+        [attr.aria-label]="'Reveal ' + label()"
+        class="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-brand-fg hover:bg-brand-soft"
+      >
+        <app-icon name="eye" [size]="13" />
+        Reveal
+      </button>
+    }
+  </span>
+}

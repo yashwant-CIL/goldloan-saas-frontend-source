@@ -1,0 +1,72 @@
+<div class="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1fr)_320px]">
+  <section aria-labelledby="sa-t" class="@container/card rounded-xl border border-line bg-surface">
+    <header class="flex items-center gap-3 px-5 pt-4">
+      <span
+        aria-hidden="true"
+        class="flex size-8 items-center justify-center rounded-lg bg-subtle text-fg-muted"
+      >
+        <app-icon name="key-round" [size]="16" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <h2 id="sa-t" class="text-[15px] font-semibold tracking-tight">Tenant Super Admin</h2>
+        <p class="mt-0.5 text-xs text-fg-subtle">
+          The first administrator of this tenant. Created during onboarding.
+        </p>
+      </div>
+    </header>
+
+    <dl class="grid grid-cols-1 gap-x-6 gap-y-5 px-5 pt-4 pb-5 @md/card:grid-cols-2">
+      <app-field-cell label="Super admin email">
+        <app-masked-value
+          rid="admin"
+          [masked]="admin().email_masked"
+          [revealed]="admin().email_revealed"
+          label="Super admin email"
+          classification="CONFIDENTIAL"
+          linkPrefix="mailto"
+          [mono]="false"
+        />
+      </app-field-cell>
+
+      <app-field-cell label="Role">
+        <app-tooltip [content]="admin().role" side="top">
+          <app-badge tone="brand" icon="shield-check">{{ roleLabel(admin().role) }}</app-badge>
+        </app-tooltip>
+      </app-field-cell>
+
+      <app-field-cell label="Password status" [full]="true">
+        @if (admin().password_set) {
+          <span class="inline-flex items-center gap-2 font-medium text-ok-fg">
+            <app-icon name="circle-check" [size]="16" class="text-ok" />
+            Password is set
+          </span>
+        } @else {
+          <app-badge tone="warn" icon="clock">Password not set</app-badge>
+        }
+      </app-field-cell>
+    </dl>
+
+    <footer
+      class="flex flex-wrap items-center gap-2 rounded-b-xl border-t border-line bg-muted-surface px-5 py-3"
+    >
+      @if (state.readOnly()) {
+        <span class="text-[13px] text-fg-muted">
+          Auditors can view access details but can’t change credentials.
+        </span>
+      } @else {
+        <app-button icon="key-round" (clicked)="changePassword.emit()">Change password</app-button>
+        <app-button icon="send" (clicked)="sendReset.emit()">Send reset link</app-button>
+      }
+    </footer>
+  </section>
+
+  <aside class="flex flex-col gap-4">
+    <app-inline-note tone="info">
+      <p class="font-semibold">Passwords are never displayed</p>
+      <p class="mt-1 text-fg-muted">
+        Prefer a reset link so the tenant admin chooses their own password. Both actions are
+        recorded in the audit log.
+      </p>
+    </app-inline-note>
+  </aside>
+</div>

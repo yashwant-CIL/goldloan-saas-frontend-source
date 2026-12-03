@@ -1,0 +1,15 @@
+<div class="relative w-full @3xl:w-[300px]">
+  <app-icon
+    name="search"
+    [size]="16"
+    class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle"
+  />
+  <input
+    type="search"
+    [attr.aria-label]="label()"
+    [value]="value()"
+    [placeholder]="placeholder()"
+    (input)="onInput($event)"
+    class="h-9 w-full rounded-lg border border-line bg-surface pr-3 pl-9 text-[13px] text-fg placeholder:text-fg-subtle hover:border-line-strong focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+  />
+</div>

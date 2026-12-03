@@ -1,0 +1,61 @@
+@if (!value()) {
+  <span class="text-fg-subtle">—</span>
+} @else if (noTip()) {
+  @if (styleKind() === 'status' && tone(); as t) {
+    <app-badge [tone]="t" [icon]="iconName()" [size]="size()">{{ label() }}</app-badge>
+  } @else if (styleKind() === 'chip') {
+    @if (size() === 'lg') {
+      <span
+        class="inline-flex h-9 items-center gap-2 rounded-lg bg-brand-soft px-3.5 text-[15px] font-semibold text-brand-fg ring-1 ring-brand/25 ring-inset"
+      >
+        <app-icon name="shield-check" [size]="16" />
+        {{ label() }}
+      </span>
+    } @else if (name() === 'subscription_plan_code') {
+      <app-badge tone="brand">{{ label() }}</app-badge>
+    } @else {
+      <app-chip>{{ label() }}</app-chip>
+    }
+  } @else if (styleKind() === 'tag') {
+    <span
+      class="inline-flex h-6 items-center gap-1 rounded-md border border-line px-1.5 text-xs font-medium whitespace-nowrap text-fg-muted"
+    >
+      @if (name() === 'deployment_model') {
+        <app-icon name="server" [size]="12" />
+      }
+      {{ label() }}
+    </span>
+  } @else {
+    <span>{{ label() }}</span>
+  }
+} @else {
+  <app-tooltip [content]="value()!" side="top">
+    @if (styleKind() === 'status' && tone(); as t) {
+      <app-badge [tone]="t" [icon]="iconName()" [size]="size()">{{ label() }}</app-badge>
+    } @else if (styleKind() === 'chip') {
+      @if (size() === 'lg') {
+        <span
+          class="inline-flex h-9 items-center gap-2 rounded-lg bg-brand-soft px-3.5 text-[15px] font-semibold text-brand-fg ring-1 ring-brand/25 ring-inset"
+        >
+          <app-icon name="shield-check" [size]="16" />
+          {{ label() }}
+        </span>
+      } @else if (name() === 'subscription_plan_code') {
+        <app-badge tone="brand">{{ label() }}</app-badge>
+      } @else {
+        <app-chip>{{ label() }}</app-chip>
+      }
+    } @else if (styleKind() === 'tag') {
+      <span
+        class="inline-flex h-6 items-center gap-1 rounded-md border border-line px-1.5 text-xs font-medium whitespace-nowrap text-fg-muted"
+      >
+        @if (name() === 'deployment_model') {
+          <app-icon name="server" [size]="12" />
+        }
+        {{ label() }}
+      </span>
+    } @else {
+      <span>{{ label() }}</span>
+    }
+  </app-tooltip>
+}

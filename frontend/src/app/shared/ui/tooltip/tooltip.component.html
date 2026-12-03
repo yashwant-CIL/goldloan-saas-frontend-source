@@ -1,0 +1,19 @@
+<span
+  #anchor
+  [class]="extraClass()"
+  (mouseenter)="show()"
+  (mouseleave)="hide()"
+  (focusin)="show()"
+  (focusout)="hide()"
+>
+  <ng-content />
+  @if (posStyle(); as st) {
+    <span
+      role="tooltip"
+      [style]="st"
+      class="pointer-events-none z-[70] max-w-[260px] rounded-md bg-fg px-2 py-1 text-xs font-medium text-surface shadow-pop"
+    >
+      {{ content() }}
+    </span>
+  }
+</span>

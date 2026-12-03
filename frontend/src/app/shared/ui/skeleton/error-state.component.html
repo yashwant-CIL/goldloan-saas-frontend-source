@@ -1,0 +1,21 @@
+<div
+  role="alert"
+  [class]="
+    compact()
+      ? 'flex flex-col items-center justify-center gap-2 py-4 text-center'
+      : 'flex flex-col items-center justify-center gap-3 py-10 text-center'
+  "
+>
+  <span class="flex size-10 items-center justify-center rounded-full bg-bad-soft text-bad-fg">
+    <app-icon name="circle-alert" [size]="20" />
+  </span>
+  <div>
+    <p class="text-sm font-semibold text-fg">{{ title() }}</p>
+    @if (!compact()) {
+      <p class="mt-1 text-[13px] text-fg-subtle">
+        The analytics service timed out (504). Other widgets are unaffected.
+      </p>
+    }
+  </div>
+  <app-button size="sm" icon="rotate-ccw" (clicked)="retry.emit()">Retry</app-button>
+</div>

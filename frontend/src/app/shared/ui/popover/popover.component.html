@@ -1,0 +1,16 @@
+<div #triggerWrap class="inline-flex" (click)="toggle()">
+  <ng-content select="[popoverTrigger]" />
+</div>
+
+@if (open()) {
+  <div
+    #panelEl
+    [id]="panelId"
+    [attr.role]="kind()"
+    [style]="panelStyle()"
+    (keydown)="onPanelKeydown($event)"
+    class="pop-in z-[58] rounded-xl border border-line bg-surface p-1 text-fg shadow-pop"
+  >
+    <ng-content />
+  </div>
+}

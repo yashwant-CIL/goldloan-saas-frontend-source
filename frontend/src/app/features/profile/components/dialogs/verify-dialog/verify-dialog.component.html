@@ -1,0 +1,80 @@
+<app-dialog
+  [title]="title()"
+  icon="badge-check"
+  tone="brand"
+  [width]="560"
+  (closed)="closed.emit()"
+>
+  <span dialogDescription>
+    <span class="font-medium text-fg">{{ subjectLabel() }}</span>
+    @if (subjectSub(); as sub) {
+      <span> · <span class="font-mono text-xs">{{ sub }}</span></span>
+    }
+  </span>
+
+  <div class="flex flex-col gap-5">
+    <app-field label="Verification method">
+      <app-radio-cards
+        name="Verification method"
+        [columns]="1"
+        [value]="method()"
+        [options]="methodOptions()"
+        (valueChange)="method.set($event)"
+      />
+    </app-field>
+
+    <fieldset>
+      <legend class="mb-1.5 text-[13px] font-medium text-fg">Result</legend>
+      <div role="radiogroup" aria-label="Verification result" class="grid grid-cols-3 gap-2">
+        @for (choice of resultChoices; track choice.value) {
+          <label [class]="resultCardClass(choice.value)">
+            <input
+              type="radio"
+              [name]="uid + 'res'"
+              class="sr-only"
+              [checked]="result() === choice.value"
+              (change)="result.set(choice.value)"
+            />
+            <app-enum-value name="verification_status" [value]="choice.value" [noTip]="true" />
+            <span class="text-xs text-fg-subtle">{{ choice.desc }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <app-field
+      label="Remarks"
+      [optional]="!needRemarks()"
+      [htmlFor]="uid + 'm'"
+      hint="Visible in the audit log and the verification history."
+    >
+      <textarea
+        [id]="uid + 'm'"
+        rows="3"
+        [value]="remarks()"
+        [placeholder]="
+          needRemarks()
+            ? 'What did not match, or what needs review?'
+            : 'e.g. Matched on MCA21 on 10 Mar 2026.'
+        "
+        (input)="onRemarksInput($event)"
+        [class]="textareaClass()"
+      ></textarea>
+    </app-field>
+  </div>
+
+  <ng-container dialogFooter>
+    @if (missingMessage(); as msg) {
+      <span class="mr-auto text-xs text-fg-subtle">{{ msg }}</span>
+    }
+    <app-button (clicked)="closed.emit()">Cancel</app-button>
+    <app-button
+      variant="primary"
+      icon="check"
+      [disabled]="!!missingMessage()"
+      (clicked)="submit()"
+    >
+      Save result
+    </app-button>
+  </ng-container>
+</app-dialog>

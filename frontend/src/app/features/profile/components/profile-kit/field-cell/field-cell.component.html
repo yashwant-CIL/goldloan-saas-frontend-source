@@ -1,0 +1,29 @@
+<div [class]="hostClass()">
+  <dt class="flex items-center gap-1 text-xs font-medium text-fg-subtle">
+    {{ label() }}
+    @if (locked()) {
+      <app-tooltip content="Immutable after creation" side="top">
+        <app-icon name="lock" [size]="11" ariaLabel="Immutable" class="text-fg-subtle" />
+      </app-tooltip>
+    }
+  </dt>
+  <dd [class]="ddClass()">
+    @if (empty()) {
+      @if (emptyText(); as txt) {
+        <span class="text-fg-muted">{{ txt }}</span>
+      } @else {
+        <span aria-hidden="true" class="text-fg-subtle">—</span>
+        <span class="sr-only">Not set</span>
+      }
+    } @else {
+      <ng-content />
+    }
+    @if (copy(); as copyVal) {
+      @if (!empty()) {
+        <span class="-my-1">
+          <app-copy-button [value]="copyVal" [label]="copyLabel() ?? label()" />
+        </span>
+      }
+    }
+  </dd>
+</div>

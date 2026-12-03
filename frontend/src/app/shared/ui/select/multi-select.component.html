@@ -1,0 +1,66 @@
+<app-popover #pop="appPopover" kind="listbox" [width]="width()" [(open)]="open">
+  <button
+    popoverTrigger
+    type="button"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="pop.panelId"
+    [class]="
+      open()
+        ? 'inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-brand bg-surface px-3 text-[13px] whitespace-nowrap ring-3 ring-brand/15 transition-colors hover:border-line-strong'
+        : 'inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[13px] whitespace-nowrap transition-colors hover:border-line-strong'
+    "
+  >
+    <span class="text-fg-subtle">{{ label() }}</span>
+    <span [class]="value().length > 0 ? 'font-medium text-brand-fg' : 'font-medium text-fg'">
+      {{ summary() }}
+    </span>
+    <app-icon
+      name="chevron-down"
+      [size]="14"
+      [class]="open() ? 'rotate-180 text-fg-subtle transition-transform' : 'text-fg-subtle transition-transform'"
+    />
+  </button>
+
+  <div aria-multiselectable="true">
+    @for (opt of options(); track opt) {
+      <button
+        role="option"
+        [attr.aria-selected]="isSelected(opt)"
+        type="button"
+        (click)="toggleOption(opt)"
+        class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium outline-none hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none"
+      >
+        <span
+          aria-hidden="true"
+          [class]="
+            isSelected(opt)
+              ? 'flex size-4 items-center justify-center rounded border border-brand bg-brand text-white'
+              : 'flex size-4 items-center justify-center rounded border border-line-strong bg-surface'
+          "
+        >
+          @if (isSelected(opt)) {
+            <app-icon name="check" [size]="12" [strokeWidth]="3" />
+          }
+        </span>
+        {{ opt }}
+      </button>
+    }
+    <div class="mt-1 flex items-center justify-between border-t border-line px-2.5 pt-2 pb-1">
+      <button
+        type="button"
+        class="text-xs font-medium text-fg-subtle hover:text-fg"
+        (click)="clearAll()"
+      >
+        Clear
+      </button>
+      <button
+        type="button"
+        class="text-xs font-medium text-brand-fg hover:underline"
+        (click)="selectAll()"
+      >
+        Select all
+      </button>
+    </div>
+  </div>
+</app-popover>

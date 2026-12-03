@@ -1,0 +1,38 @@
+@if (disabledReason(); as reason) {
+  <app-tooltip [content]="reason" side="left" extraClass="flex w-full">
+    <button
+      role="menuitem"
+      type="button"
+      aria-disabled="true"
+      [class]="classes()"
+      (click)="onClick()"
+    >
+      @if (icon(); as iconName) {
+        <app-icon
+          [name]="iconName"
+          [size]="16"
+          [class]="tone() === 'bad' ? '' : 'text-fg-subtle'"
+        />
+      }
+      <span class="flex-1"><ng-content /></span>
+      @if (hint(); as h) {
+        <span class="text-xs text-fg-subtle">{{ h }}</span>
+      }
+      <span class="sr-only">. Unavailable: {{ reason }}</span>
+    </button>
+  </app-tooltip>
+} @else {
+  <button role="menuitem" type="button" [class]="classes()" (click)="onClick()">
+    @if (icon(); as iconName) {
+      <app-icon
+        [name]="iconName"
+        [size]="16"
+        [class]="tone() === 'bad' ? '' : 'text-fg-subtle'"
+      />
+    }
+    <span class="flex-1"><ng-content /></span>
+    @if (hint(); as h) {
+      <span class="text-xs text-fg-subtle">{{ h }}</span>
+    }
+  </button>
+}

@@ -1,0 +1,8 @@
+<span [class]="badgeClasses()">
+  @if (icon(); as iconName) {
+    <app-icon [name]="iconName" [size]="size() === 'lg' ? 15 : 12" [strokeWidth]="2.5" />
+  } @else {
+    <span aria-hidden="true" [class]="dotClasses()"></span>
+  }
+  <ng-content />
+</span>

@@ -1,0 +1,70 @@
+<app-dialog
+  title="Reveal masked data"
+  icon="eye"
+  tone="warn"
+  [width]="520"
+  (closed)="closed.emit()"
+>
+  <span dialogDescription>
+    You are about to view <span class="font-medium text-fg">{{ label() }}</span>.
+  </span>
+
+  <div class="flex flex-col gap-5">
+    <app-inline-note tone="warn">
+      <p class="font-semibold">This access is audited</p>
+      <p class="mt-0.5 text-fg-muted">
+        Your name, role, reason, IP address and the time are written to the audit log and reviewed
+        by Security.
+      </p>
+    </app-inline-note>
+
+    <app-field label="Reason for access" [htmlFor]="uid + 'r'">
+      <app-select-input
+        [id]="uid + 'r'"
+        [value]="reason()"
+        [options]="reasonOptions"
+        placeholder="Select a reason"
+        (valueChange)="reason.set($event)"
+      />
+    </app-field>
+
+    <app-field
+      label="Details"
+      [optional]="!isOther()"
+      [htmlFor]="uid + 'd'"
+      hint="Add a case or ticket number if you have one."
+    >
+      <textarea
+        [id]="uid + 'd'"
+        rows="2"
+        [value]="details()"
+        placeholder="e.g. RBI inspection ref. RBI/2026/INS-0412"
+        (input)="onDetailsInput($event)"
+        [class]="textareaClass()"
+      ></textarea>
+    </app-field>
+
+    <p class="flex items-center gap-2 text-xs text-fg-subtle">
+      <app-icon name="shield-alert" [size]="14" />
+      <span>
+        The value is shown for 5 minutes, then masks again. You need the
+        <span class="font-mono">tenant.pii.reveal</span> permission.
+      </span>
+    </p>
+  </div>
+
+  <ng-container dialogFooter>
+    @if (missingMessage(); as msg) {
+      <span class="mr-auto text-xs text-fg-subtle">{{ msg }}</span>
+    }
+    <app-button (clicked)="closed.emit()">Cancel</app-button>
+    <app-button
+      variant="primary"
+      icon="eye"
+      [disabled]="!!missingMessage()"
+      (clicked)="submit()"
+    >
+      Reveal value
+    </app-button>
+  </ng-container>
+</app-dialog>

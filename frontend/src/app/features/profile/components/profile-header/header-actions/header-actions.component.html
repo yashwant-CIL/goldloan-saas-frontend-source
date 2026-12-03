@@ -1,0 +1,113 @@
+<div class="flex flex-wrap items-center gap-2">
+  @if (readOnly() && !menuOnly()) {
+    <span
+      class="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-muted-surface px-2.5 text-xs font-medium text-fg-muted"
+    >
+      <app-icon name="eye" [size]="13" />
+      Read-only · Auditor
+    </span>
+  }
+
+  @if (!readOnly() && !menuOnly() && reviewing()) {
+    <app-button
+      [size]="compact() ? 'sm' : 'md'"
+      icon="x"
+      extraClass="border-bad/40! text-bad-fg! hover:bg-bad-soft!"
+      (clicked)="action.emit('reject')"
+    >
+      Reject
+    </app-button>
+    <app-button
+      [size]="compact() ? 'sm' : 'md'"
+      variant="primary"
+      icon="check"
+      (clicked)="action.emit('approve')"
+    >
+      Approve
+    </app-button>
+  }
+
+  @if (!readOnly() && !menuOnly()) {
+    <app-button
+      [size]="compact() ? 'sm' : 'md'"
+      [variant]="reviewing() ? 'secondary' : 'primary'"
+      icon="pencil"
+      (clicked)="action.emit('edit')"
+    >
+      Edit tenant
+    </app-button>
+  }
+
+  @if (!readOnly() && !menuOnly() && tenant().tenant_status === 'ACTIVE') {
+    <app-button
+      [size]="compact() ? 'sm' : 'md'"
+      icon="pause"
+      (clicked)="action.emit('suspend')"
+    >
+      Suspend
+    </app-button>
+  }
+
+  @if (!readOnly() && !menuOnly() && tenant().tenant_status === 'SUSPENDED') {
+    <app-button
+      [size]="compact() ? 'sm' : 'md'"
+      icon="play"
+      (clicked)="action.emit('activate')"
+    >
+      Reactivate
+    </app-button>
+  }
+
+  @if (
+    !readOnly() &&
+    !menuOnly() &&
+    tenant().tenant_status === 'PENDING' &&
+    !reviewing() &&
+    tenant().onboarding_status !== 'REJECTED' &&
+    tenant().onboarding_status !== 'DRAFT'
+  ) {
+    <app-button
+      [size]="compact() ? 'sm' : 'md'"
+      icon="play"
+      (clicked)="action.emit('activate')"
+    >
+      Activate
+    </app-button>
+  }
+
+  <app-popover #pop="appPopover" align="end" [width]="236" [(open)]="menuOpen">
+    <app-icon-button
+      popoverTrigger
+      icon="ellipsis"
+      label="More tenant actions"
+      [size]="compact() ? 'sm' : 'md'"
+      [ariaExpanded]="menuOpen()"
+      ariaHaspopup="menu"
+      [ariaControls]="pop.panelId"
+      [extraClass]="menuBtnClass()"
+    />
+
+    @if (!readOnly()) {
+      <app-menu-item icon="layers" (selected)="triggerMenuAction('plan', pop)">
+        Change plan
+      </app-menu-item>
+      <app-menu-item
+        icon="power"
+        [disabledReason]="runtimeDisabledReason()"
+        (selected)="triggerMenuAction('runtime', pop)"
+      >
+        {{ runtimeOn() ? 'Disable runtime' : 'Enable runtime' }}
+      </app-menu-item>
+      <app-menu-item icon="bell" (selected)="triggerMenuAction('notify', pop)">
+        Send notification
+      </app-menu-item>
+      <div role="separator" class="my-1 h-px bg-line"></div>
+    }
+    <app-menu-item icon="download" (selected)="triggerMenuAction('pdf', pop)">
+      Export profile PDF
+    </app-menu-item>
+    <app-menu-item icon="scroll-text" (selected)="triggerMenuAction('audit', pop)">
+      View audit log
+    </app-menu-item>
+  </app-popover>
+</div>

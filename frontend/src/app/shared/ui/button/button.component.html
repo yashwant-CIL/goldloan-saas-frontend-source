@@ -1,0 +1,15 @@
+<button
+  [type]="type()"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel()"
+  [class]="classes()"
+  (click)="clicked.emit($event)"
+>
+  @if (icon(); as iconName) {
+    <app-icon [name]="iconName" [size]="16" [strokeWidth]="2" [class]="spinIcon() ? 'animate-spin' : ''" />
+  }
+  <ng-content />
+  @if (iconRight(); as rightName) {
+    <app-icon [name]="rightName" [size]="16" [strokeWidth]="2" class="opacity-70" />
+  }
+</button>

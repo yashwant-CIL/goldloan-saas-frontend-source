@@ -1,0 +1,106 @@
+<app-slide-over [width]="540" [label]="title()" (closed)="closed.emit()">
+  <form #formRef novalidate (submit)="submit($event)" class="flex min-h-0 flex-1 flex-col">
+    <header class="flex items-start gap-3 border-b border-line px-6 py-4">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-[17px] leading-6 font-semibold tracking-tight">{{ title() }}</h2>
+        @if (subtitle(); as sub) {
+          <p class="mt-0.5 text-[13px] text-fg-subtle">{{ sub }}</p>
+        }
+      </div>
+      <app-icon-button
+        icon="x"
+        label="Close form"
+        size="sm"
+        extraClass="-mr-2"
+        (clicked)="closed.emit()"
+      />
+    </header>
+
+    <div class="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-6 py-5">
+      @if (errorCount() > 0) {
+        <div
+          role="alert"
+          class="mb-5 flex items-center gap-2 rounded-lg border border-bad/30 bg-bad-soft px-3 py-2 text-[13px] font-medium text-bad-fg"
+        >
+          <app-icon name="circle-alert" [size]="16" />
+          Fix {{ errorCount() }} {{ errorCount() === 1 ? 'field' : 'fields' }} before saving.
+        </div>
+      }
+
+      <div class="flex flex-col gap-7">
+        @for (sec of sections(); track sec.title) {
+          @if (visibleFields(sec).length > 0 || sec.hasAttributesEditor) {
+            <fieldset>
+              <legend class="text-sm font-semibold text-fg">{{ sec.title }}</legend>
+              @if (sec.description; as desc) {
+                <p class="mt-0.5 text-xs text-fg-subtle">{{ desc }}</p>
+              }
+
+              @if (visibleFields(sec).length > 0) {
+                <div class="mt-3 grid grid-cols-2 gap-x-4 gap-y-4">
+                  @for (spec of visibleFields(sec); track spec.key) {
+                    <app-field-editor
+                      [spec]="spec"
+                      [draft]="draft()"
+                      [error]="errors()[spec.key] ?? null"
+                      [idPrefix]="uid"
+                      (valueChange)="onFieldChange($event)"
+                    />
+                  }
+                </div>
+              }
+
+              @if (sec.hasAttributesEditor) {
+                <div class="mt-3 flex flex-col gap-2">
+                  @for (row of attrRows(); track $index) {
+                    <div class="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+                      <input
+                        [attr.aria-label]="'Attribute ' + ($index + 1) + ' name'"
+                        [value]="row[0]"
+                        placeholder="Name"
+                        (input)="updateAttribute($index, 0, $event)"
+                        [class]="inputCls"
+                      />
+                      <input
+                        [attr.aria-label]="'Attribute ' + ($index + 1) + ' value'"
+                        [value]="row[1]"
+                        placeholder="Value"
+                        (input)="updateAttribute($index, 1, $event)"
+                        [class]="inputCls"
+                      />
+                      <app-icon-button
+                        icon="trash-2"
+                        [label]="'Remove attribute ' + ($index + 1)"
+                        size="sm"
+                        (clicked)="removeAttribute($index)"
+                      />
+                    </div>
+                  }
+                  <button
+                    type="button"
+                    (click)="addAttribute()"
+                    class="inline-flex h-8 w-fit items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-brand-fg hover:bg-brand-soft"
+                  >
+                    <app-icon name="plus" [size]="14" />
+                    Add attribute
+                  </button>
+                </div>
+              }
+            </fieldset>
+          }
+        }
+      </div>
+
+      <div class="mt-6 empty:hidden">
+        <ng-content select="[slideNote]" />
+      </div>
+    </div>
+
+    <footer
+      class="flex items-center justify-end gap-2 border-t border-line bg-muted-surface px-6 py-4"
+    >
+      <app-button (clicked)="closed.emit()">Cancel</app-button>
+      <app-button variant="primary" type="submit">{{ submitLabel() }}</app-button>
+    </footer>
+  </form>
+</app-slide-over>

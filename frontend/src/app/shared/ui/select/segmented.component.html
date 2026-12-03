@@ -1,0 +1,21 @@
+<div
+  role="radiogroup"
+  [attr.aria-label]="label()"
+  class="inline-flex shrink-0 rounded-lg bg-subtle p-0.5"
+>
+  @for (opt of options(); track opt) {
+    <button
+      type="button"
+      role="radio"
+      [attr.aria-checked]="opt === value()"
+      (click)="valueChange.emit(opt)"
+      [class]="
+        opt === value()
+          ? 'h-7 rounded-md bg-surface px-2.5 text-xs font-medium text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-line transition-colors'
+          : 'h-7 rounded-md px-2.5 text-xs font-medium text-fg-subtle transition-colors hover:text-fg'
+      "
+    >
+      {{ opt }}
+    </button>
+  }
+</div>

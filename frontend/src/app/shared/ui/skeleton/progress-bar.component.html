@@ -1,0 +1,10 @@
+<div
+  role="progressbar"
+  [attr.aria-label]="label()"
+  aria-valuemin="0"
+  [attr.aria-valuemax]="max()"
+  [attr.aria-valuenow]="value()"
+  class="h-1.5 w-full overflow-hidden rounded-full bg-subtle"
+>
+  <div [class]="barClass()" [style.width]="pctWidth()"></div>
+</div>

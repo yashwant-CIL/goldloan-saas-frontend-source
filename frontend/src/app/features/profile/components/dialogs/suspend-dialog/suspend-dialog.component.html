@@ -1,0 +1,125 @@
+<app-dialog
+  title="Suspend tenant"
+  icon="pause-circle"
+  tone="warn"
+  [width]="600"
+  (closed)="closed.emit()"
+>
+  <span dialogDescription class="inline-flex flex-wrap items-center gap-1.5">
+    <span class="font-medium text-fg">{{ tenant().display_name }}</span>
+    <span class="font-mono text-xs text-fg-subtle">{{ tenant().tenant_code }}</span>
+  </span>
+
+  <form [formGroup]="form" class="flex flex-col gap-5">
+    <div class="flex items-start gap-3 rounded-lg border border-susp/30 bg-susp-soft px-3.5 py-3">
+      <app-icon name="pause-circle" [size]="18" class="mt-0.5 shrink-0 text-susp-fg" />
+      <div class="text-[13px] leading-5">
+        <div class="text-xs font-medium text-fg-subtle">Mode</div>
+        <div class="font-semibold text-fg">Suspend (reversible)</div>
+        <p class="text-fg-muted">
+          Blocks sign-in and API access. Data is kept and the tenant can be reactivated at any time.
+        </p>
+      </div>
+    </div>
+
+    <app-field label="Suspension reason" [htmlFor]="uid + 'r'">
+      <app-select-input
+        [id]="uid + 'r'"
+        [value]="form.controls.reason.value"
+        [options]="reasonOptions"
+        placeholder="Select a reason"
+        (valueChange)="setReason($event)"
+      />
+      @if (form.controls.reason.value; as rsn) {
+        <p fieldHint class="font-mono text-xs text-fg-subtle">{{ rsn }}</p>
+      }
+    </app-field>
+
+    <app-field
+      label="Note"
+      [htmlFor]="uid + 'n'"
+      hint="Recorded in the audit log and sent to the tenant’s authorised signatory."
+    >
+      <textarea
+        [id]="uid + 'n'"
+        rows="3"
+        formControlName="note"
+        placeholder="e.g. RBI inspection query on KYC records; access paused pending clarification."
+        [class]="textareaClass()"
+      ></textarea>
+    </app-field>
+
+    <app-field label="Effective">
+      <div class="flex flex-col gap-2">
+        <app-radio-cards
+          name="Effective"
+          [value]="form.controls.when.value"
+          [options]="effectiveOptions"
+          (valueChange)="setWhen($event)"
+        />
+        @if (form.controls.when.value === 'schedule') {
+          <input
+            aria-label="Effective date and time"
+            type="datetime-local"
+            min="2026-03-10T12:30"
+            formControlName="at"
+            [class]="inputCls"
+          />
+        }
+      </div>
+    </app-field>
+
+    <section
+      aria-label="Impact summary"
+      class="rounded-lg border border-line bg-muted-surface px-4 py-3.5"
+    >
+      <h3 class="text-xs font-semibold tracking-wide text-fg-subtle uppercase">Impact summary</h3>
+      <dl class="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="min-w-0">
+          <dt class="text-xs text-fg-subtle">Active users</dt>
+          <dd class="tnum mt-0.5 text-[15px] font-semibold text-fg">1,284</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-xs text-fg-subtle">Running jobs</dt>
+          <dd class="tnum mt-0.5 text-[15px] font-semibold text-fg">3</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-xs text-fg-subtle">API clients</dt>
+          <dd class="tnum mt-0.5 text-[15px] font-semibold text-fg">6</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-xs text-fg-subtle">Branches offline</dt>
+          <dd class="tnum mt-0.5 text-[15px] font-semibold text-warn-fg">412</dd>
+        </div>
+      </dl>
+      <p class="mt-2.5 text-xs text-fg-muted">
+        Running jobs finish; new jobs are rejected. Customer-facing collection and disbursal screens
+        stop responding.
+      </p>
+    </section>
+
+    <app-field [label]="'Type “' + tenant().display_name + '” to confirm'" [htmlFor]="uid + 'c'">
+      <input
+        [id]="uid + 'c'"
+        formControlName="typed"
+        autocomplete="off"
+        spellcheck="false"
+        [class]="confirmInputClass()"
+      />
+    </app-field>
+  </form>
+
+  <ng-container dialogFooter>
+    @if (missingMessage(); as msg) {
+      <span class="mr-auto text-xs text-fg-subtle">{{ msg }}</span>
+    }
+    <app-button (clicked)="closed.emit()">Cancel</app-button>
+    <app-button
+      variant="destructive"
+      [disabled]="!!missingMessage()"
+      (clicked)="submit()"
+    >
+      Suspend tenant
+    </app-button>
+  </ng-container>
+</app-dialog>

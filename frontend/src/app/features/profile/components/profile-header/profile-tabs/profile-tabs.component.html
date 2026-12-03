@@ -1,0 +1,21 @@
+<div role="tablist" aria-label="Tenant profile sections" [class]="listClass()">
+  @for (t of tabs(); track t.id; let i = $index) {
+    <button
+      #tabBtn
+      role="tab"
+      type="button"
+      [id]="'tab-' + t.id"
+      [attr.aria-selected]="t.id === value()"
+      [attr.aria-controls]="'panel-' + t.id"
+      [tabindex]="t.id === value() ? 0 : -1"
+      (click)="valueChange.emit(t.id)"
+      (keydown)="onKeydown($event, i)"
+      [class]="tabClass(t)"
+    >
+      {{ t.label }}
+      @if (t.count !== undefined) {
+        <span [class]="countClass(t)">{{ t.count }}</span>
+      }
+    </button>
+  }
+</div>

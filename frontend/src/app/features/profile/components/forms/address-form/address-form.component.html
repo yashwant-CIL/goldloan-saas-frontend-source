@@ -1,0 +1,9 @@
+<app-record-slide-over
+  [title]="existing() ? 'Edit address' : 'Add address'"
+  [subtitle]="subtitle()"
+  [sections]="sections"
+  [initial]="initial()"
+  [submitLabel]="existing() ? 'Save changes' : 'Add address'"
+  (closed)="closed.emit()"
+  (saved)="saved.emit($event)"
+/>

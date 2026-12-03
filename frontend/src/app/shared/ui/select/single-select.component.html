@@ -1,0 +1,45 @@
+<app-popover #pop="appPopover" kind="listbox" [width]="width()" [(open)]="open">
+  <button
+    popoverTrigger
+    type="button"
+    [attr.id]="controlId()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="pop.panelId"
+    [class]="triggerClass()"
+  >
+    <span class="inline-flex min-w-0 items-center gap-2">
+      @if (icon(); as iconName) {
+        <app-icon [name]="iconName" [size]="16" class="shrink-0 text-fg-subtle" />
+      }
+      @if (label(); as lbl) {
+        <span class="text-fg-subtle">{{ lbl }}</span>
+      }
+      @if (value()) {
+        <span class="truncate font-medium text-fg">{{ value() }}</span>
+      } @else if (placeholder(); as ph) {
+        <span class="truncate text-fg-subtle">{{ ph }}</span>
+      }
+    </span>
+    <app-icon
+      name="chevron-down"
+      [size]="14"
+      [class]="open() ? 'shrink-0 rotate-180 text-fg-subtle transition-transform' : 'shrink-0 text-fg-subtle transition-transform'"
+    />
+  </button>
+
+  @for (opt of options(); track opt) {
+    <button
+      role="option"
+      [attr.aria-selected]="opt === value()"
+      type="button"
+      (click)="choose(opt, pop)"
+      class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[13px] font-medium outline-none hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none"
+    >
+      {{ opt }}
+      @if (opt === value()) {
+        <app-icon name="check" [size]="16" class="text-brand" />
+      }
+    </button>
+  }
+</app-popover>

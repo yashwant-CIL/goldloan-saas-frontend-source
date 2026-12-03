@@ -1,0 +1,13 @@
+<div class="flex flex-col gap-1.5">
+  <label [attr.for]="htmlFor()" class="text-[13px] font-medium text-fg">
+    {{ label() }}
+    @if (optional()) {
+      <span class="ml-1 font-normal text-fg-subtle">(optional)</span>
+    }
+  </label>
+  <ng-content />
+  @if (hint(); as h) {
+    <p class="text-xs text-fg-subtle">{{ h }}</p>
+  }
+  <ng-content select="[fieldHint]" />
+</div>

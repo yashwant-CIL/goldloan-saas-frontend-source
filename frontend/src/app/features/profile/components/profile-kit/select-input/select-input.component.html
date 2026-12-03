@@ -1,0 +1,21 @@
+<div class="relative">
+  <select
+    [id]="id()"
+    [value]="value()"
+    [disabled]="disabled()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
+    (change)="onSelectChange($event)"
+    [class]="selectClass()"
+  >
+    <option value="">{{ placeholder() }}</option>
+    @for (opt of options(); track opt.value) {
+      <option [value]="opt.value" [selected]="opt.value === value()">{{ opt.label }}</option>
+    }
+  </select>
+  <app-icon
+    name="chevron-down"
+    [size]="16"
+    class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-fg-subtle"
+  />
+</div>
