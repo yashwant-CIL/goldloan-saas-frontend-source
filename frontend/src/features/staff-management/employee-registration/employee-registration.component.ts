@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -63,6 +63,11 @@ export class EmployeeRegistrationComponent implements OnInit {
   academicForm!: FormGroup;
   payrollForm!: FormGroup;
   complianceForm!: FormGroup;
+
+  // Embedded mode inputs/outputs for AdminUserManagementComponent (+ Add User) integration:
+  readonly embedded = input<boolean>(false);
+  readonly saved = output<void>();
+  readonly cancelled = output<void>();
 
   sameAsAbove = false;
   employeeActive = true;
@@ -398,12 +403,28 @@ export class EmployeeRegistrationComponent implements OnInit {
     const profValues = this.professionalForm.getRawValue();
     const selectedMgr = this.reportingManagers.find((m) => m.value === profValues.reportingManager);
 
+    const derivedUsername = String(identityValues.mailid || '')
+      .trim()
+      .split('@')[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, '') ||
+      `${identityValues.firstName || ''}.${identityValues.lastName || ''}`
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '.');
+
     return {
       employeeId: profValues.employeeId,
+      username: derivedUsername,
       email: identityValues.mailid,
       personalEmail: contactValues.personalEmail,
       name: `${identityValues.firstName || ''} ${identityValues.lastName || ''}`.trim(),
+      fullName: `${identityValues.firstName || ''} ${identityValues.lastName || ''}`.trim(),
+      roleCode: profValues.designation || 'MAKER',
       roles: profValues.designation ? [profValues.designation] : [],
+      access: {
+        roles: profValues.designation ? [profValues.designation] : [],
+      },
       sameAsAbove: this.sameAsAbove,
       bankEmailVerified: this.bankEmailVerified,
       panVerified: this.panVerified,
@@ -426,6 +447,51 @@ export class EmployeeRegistrationComponent implements OnInit {
     };
   }
 
+  // Previous standalone-only Submit handler (always navigated to access-permission-setup):
+  // onSubmit(): void {
+  //   const allForms = [
+  //     this.identityForm,
+  //     this.permanentAddressForm,
+  //     this.currentAddressForm,
+  //     this.contactForm,
+  //     this.professionalForm,
+  //     this.academicForm,
+  //     this.payrollForm,
+  //     this.complianceForm,
+  //   ];
+  //
+  //   const allValid = allForms.every((f) => f.valid);
+  //   if (!allValid) {
+  //     allForms.forEach((f) => f.markAllAsTouched());
+  //     this.toast.error('Please fill all required employee registration fields.');
+  //     return;
+  //   }
+  //
+  //   if (this.isSubmitting) return;
+  //   this.isSubmitting = true;
+  //   const payload = this.buildPayload(false);
+  //
+  //   this.http
+  //     .post<Record<string, any>>(`${this.apiBase}${API_ENDPOINTS.MEMBERS.REGISTER_EMPLOYEE}`, payload)
+  //     .subscribe({
+  //       next: (response) => {
+  //         this.isSubmitting = false;
+  //         const empId = response?.['employeeId'] || payload['employeeId'];
+  //         this.toast.success(`Employee ${empId} registered successfully.`);
+  //         void this.router.navigate(['/staff-management/access-permission-setup'], {
+  //           queryParams: { employeeId: empId },
+  //         });
+  //       },
+  //       error: (err) => {
+  //         this.isSubmitting = false;
+  //         const msg =
+  //           err?.error?.message || err?.message || 'Failed to register employee. Please verify fields.';
+  //         this.toast.error(msg);
+  //       },
+  //     });
+  // }
+
+  // Supports both embedded mode (emits saved for AdminUserManagementComponent) and standalone mode:
   onSubmit(): void {
     const allForms = [
       this.identityForm,
@@ -456,6 +522,10 @@ export class EmployeeRegistrationComponent implements OnInit {
           this.isSubmitting = false;
           const empId = response?.['employeeId'] || payload['employeeId'];
           this.toast.success(`Employee ${empId} registered successfully.`);
+          if (this.embedded()) {
+            this.saved.emit();
+            return;
+          }
           void this.router.navigate(['/staff-management/access-permission-setup'], {
             queryParams: { employeeId: empId },
           });
@@ -509,6 +579,10 @@ export class EmployeeRegistrationComponent implements OnInit {
     this.degreeCertificateName = '';
     this.criminalDisclosureDocName = '';
     this.conflictOfInterestDocName = '';
+    if (this.embedded()) {
+      this.cancelled.emit();
+      return;
+    }
     this.toast.success('Changes discarded.');
   }
 }
