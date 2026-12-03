@@ -23,12 +23,14 @@
     </div>
   }
 
-  <!-- Breadcrumb Bar -->
-  <div class="bg-white border-b border-slate-200 px-6 sm:px-8 py-2.5">
-    <div class="max-w-7xl mx-auto">
-      <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+  <!-- Breadcrumb Bar (hidden when embedded inside Branch Management) -->
+  @if (!embedded()) {
+    <div class="bg-white border-b border-slate-200 px-6 sm:px-8 py-2.5">
+      <div class="max-w-7xl mx-auto">
+        <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+      </div>
     </div>
-  </div>
+  }
 
   <!-- HERO HEADER -->
   <header class="bg-[#051846] text-white shadow-md">
@@ -44,7 +46,7 @@
             <span class="text-blue-300">New Onboarding</span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Register New Branch
+            {{ editingBranchId() ? 'Edit Branch' : 'Register New Branch' }}
           </h1>
           <p class="text-sm text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
             Complete all sections below to onboard a new branch — core details, physical address,
@@ -70,7 +72,7 @@
             (action)="onSaveDraft()"
           ></app-button>
           <app-button
-            label="Submit for Approval"
+            [label]="editingBranchId() ? 'Update Branch' : 'Submit for Approval'"
             variant="primary"
             size="sm"
             [icon]="img.SEND"

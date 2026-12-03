@@ -2,12 +2,16 @@ import {
   Component,
   OnInit,
   OnDestroy,
+  effect,
   inject,
+  input,
+  output,
   signal,
   computed,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { catchError, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -155,8 +159,35 @@ export class BranchRegistrationComponent implements OnInit, OnDestroy {
     { label: 'DECOMMISSIONED', value: 'DECOMMISSIONED' },
   ];
 
+  // Embedded mode inputs/outputs for BranchManagementComponent integration:
+  readonly embedded = input<boolean>(false);
+  readonly initialBranch = input<Record<string, any> | null>(null);
+  readonly saved = output<void>();
+  readonly cancelled = output<void>();
+
+  // Tracks active branch ID when editing an existing branch from Branch Management:
+  protected readonly editingBranchId = computed(() => {
+    const id = this.initialBranch()?.['id'];
+    return id ? String(id) : null;
+  });
+
   // Main Form Group
   public form!: FormGroup;
+
+  constructor() {
+    let hadBranch = false;
+    effect(() => {
+      const branch = this.initialBranch();
+      if (!this.form) return;
+      if (branch) {
+        hadBranch = true;
+        this.populateFromBranch(branch);
+      } else if (hadBranch) {
+        hadBranch = false;
+        this.initForm();
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.initForm();
@@ -551,7 +582,17 @@ export class BranchRegistrationComponent implements OnInit, OnDestroy {
   }
 
   // Action Buttons
+  // Previous standalone-only Cancel handler:
+  // protected onCancel(): void {
+  //   this.router.navigate(['/maintenance']);
+  // }
+
+  // Supports both embedded Cancel callback (for Branch Management) and standalone /maintenance navigation:
   protected onCancel(): void {
+    if (this.embedded()) {
+      this.cancelled.emit();
+      return;
+    }
     this.router.navigate(['/maintenance']);
   }
 
@@ -566,6 +607,33 @@ export class BranchRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
+  // Previous create-only Submit handler:
+  // protected onSubmit(): void {
+  //   if (this.form.invalid) {
+  //     this.form.markAllAsTouched();
+  //     this.showToast('Please verify all mandatory fields before submission.', 'error');
+  //     return;
+  //   }
+  //
+  //   const payload = this.preparePayload();
+  //   this.http
+  //     .post<Record<string, any>>(`${getAppEnv().apiBaseUrl}${API_ENDPOINTS.BRANCHES.REGISTER}`, payload)
+  //     .subscribe({
+  //       next: () => {
+  //         localStorage.removeItem('mulyank_branch_registration_draft');
+  //         this.showToast('Branch registered and persisted to database successfully!', 'success');
+  //         this.lastSavedTime.set('Saved just now');
+  //       },
+  //       error: (err) => {
+  //         this.showToast(
+  //           err?.error?.detail || err?.error?.message || 'Failed to register branch.',
+  //           'error'
+  //         );
+  //       },
+  //     });
+  // }
+
+  // Supports both Create (POST /api/v3/branches/register) and Edit (PUT /api/v3/branches/:id) modes:
   protected onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -573,7 +641,29 @@ export class BranchRegistrationComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const editId = this.editingBranchId();
     const payload = this.preparePayload();
+
+    if (editId) {
+      const updatePayload = this.buildUpdatePayload(payload);
+      this.http
+        .put<Record<string, any>>(`${getAppEnv().apiBaseUrl}${API_ENDPOINTS.BRANCHES.BY_ID(editId)}`, updatePayload)
+        .subscribe({
+          next: () => {
+            this.showToast('Branch updated successfully!', 'success');
+            this.lastSavedTime.set('Updated just now');
+            this.saved.emit();
+          },
+          error: (err) => {
+            this.showToast(
+              err?.error?.detail || err?.error?.message || 'Failed to update branch.',
+              'error'
+            );
+          },
+        });
+      return;
+    }
+
     this.http
       .post<Record<string, any>>(`${getAppEnv().apiBaseUrl}${API_ENDPOINTS.BRANCHES.REGISTER}`, payload)
       .subscribe({
@@ -581,6 +671,7 @@ export class BranchRegistrationComponent implements OnInit, OnDestroy {
           localStorage.removeItem('mulyank_branch_registration_draft');
           this.showToast('Branch registered and persisted to database successfully!', 'success');
           this.lastSavedTime.set('Saved just now');
+          this.saved.emit();
         },
         error: (err) => {
           this.showToast(
@@ -589,6 +680,103 @@ export class BranchRegistrationComponent implements OnInit, OnDestroy {
           );
         },
       });
+  }
+
+  private populateFromBranch(b: Record<string, any>): void {
+    this.initForm();
+    const branchTypeMap: Record<string, string> = {
+      BRANCH: 'FULL_SERVICE_BRANCH',
+      REGIONAL: 'FULL_SERVICE_BRANCH',
+      SERVICE_CENTER: 'EXTENSION_COUNTER',
+      VIRTUAL: 'MOBILE_UNIT',
+    };
+    const rawType = String(b['branch_type'] || 'FULL_SERVICE_BRANCH');
+    const mappedType = branchTypeMap[rawType] ?? rawType;
+
+    this.form.patchValue({
+      core: {
+        branchCode: b['branch_code'] ?? '',
+        branchName: b['branch_name'] ?? '',
+        branchType: mappedType,
+        regionCode: b['region_code'] ?? '',
+        rbiBranchReference: b['rbi_branch_code'] ?? '',
+        bankIfscCode: b['ifsc_code'] ?? '',
+        stateUtCode: b['state'] ?? '',
+        districtCode: b['city'] ?? '',
+        operationalStatus: b['status'] ?? 'ACTIVE',
+      },
+      address: {
+        addressUsage: b['address_line1'] ?? '',
+        stateUtCodeSnapshot: b['state'] ?? '',
+        districtCodeSnapshot: b['city'] ?? '',
+      },
+      contact: {
+        digitalChannelReference: b['contact_email'] ?? '',
+        landlineNumber: b['contact_phone'] ?? '',
+      },
+      capability: {
+        maxCashHoldingAmount: b['daily_cash_limit'] ?? null,
+        maxSingleTransactionAmount: b['max_loan_sanction_limit'] ?? null,
+        requiresActiveVault: b['has_vault'] ?? true,
+        cctvRequired: b['cctv_installed'] ?? true,
+      },
+      vault: {
+        maxGoldWeightGrams:
+          b['vault_capacity_kg'] !== undefined && b['vault_capacity_kg'] !== null
+            ? Number(b['vault_capacity_kg']) * 1000
+            : null,
+        cctvCoverage: b['cctv_installed'] ?? true,
+      },
+    });
+
+    const id = b['id'] ? String(b['id']) : '';
+    if (id) {
+      this.http
+        .get<Record<string, any>>(`${getAppEnv().apiBaseUrl}${API_ENDPOINTS.BRANCHES.FULL(id)}`)
+        .pipe(catchError(() => of(null)))
+        .subscribe((full) => {
+          if (!full) return;
+          const payload = full['branch'] ?? full;
+          if (payload['core'] || payload['address'] || payload['contact'] || payload['capability'] || payload['vault']) {
+            this.form.patchValue({
+              ...(payload['core'] ? { core: payload['core'] } : {}),
+              ...(payload['address'] ? { address: payload['address'] } : {}),
+              ...(payload['contact'] ? { contact: payload['contact'] } : {}),
+              ...(payload['capability'] ? { capability: payload['capability'] } : {}),
+              ...(payload['vault'] ? { vault: payload['vault'] } : {}),
+            });
+          }
+        });
+    }
+  }
+
+  private buildUpdatePayload(fullPayload: Record<string, any>): Record<string, any> {
+    const core = (fullPayload['core'] ?? {}) as Record<string, any>;
+    const address = (fullPayload['address'] ?? {}) as Record<string, any>;
+    const contact = (fullPayload['contact'] ?? {}) as Record<string, any>;
+    const capability = (fullPayload['capability'] ?? {}) as Record<string, any>;
+    const vault = (fullPayload['vault'] ?? {}) as Record<string, any>;
+
+    return {
+      ...fullPayload,
+      branch_code: core['branchCode'] ?? '',
+      branch_name: core['branchName'] ?? '',
+      branch_type: core['branchType'] ?? 'FULL_SERVICE_BRANCH',
+      region_code: core['regionCode'] ?? '',
+      rbi_branch_code: core['rbiBranchReference'] ?? '',
+      ifsc_code: core['bankIfscCode'] ?? '',
+      address_line1: address['addressUsage'] ?? '',
+      city: core['districtCode'] || address['districtCodeSnapshot'] || '',
+      state: core['stateUtCode'] || address['stateUtCodeSnapshot'] || '',
+      contact_phone: contact['landlineNumber'] ?? '',
+      contact_email: contact['digitalChannelReference'] ?? '',
+      daily_cash_limit: Number(capability['maxCashHoldingAmount'] ?? 500000),
+      max_loan_sanction_limit: Number(capability['maxSingleTransactionAmount'] ?? 2500000),
+      vault_capacity_kg: vault['maxGoldWeightGrams'] ? Number(vault['maxGoldWeightGrams']) / 1000 : 0,
+      has_vault: Boolean(capability['requiresActiveVault']),
+      cctv_installed: Boolean(capability['cctvRequired'] ?? vault['cctvCoverage']),
+      xrf_machine: Boolean(this.initialBranch()?.['xrf_machine'] ?? true),
+    };
   }
 
   private preparePayload(): Record<string, unknown> {
