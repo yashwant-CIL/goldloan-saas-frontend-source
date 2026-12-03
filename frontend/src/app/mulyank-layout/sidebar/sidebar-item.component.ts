@@ -131,7 +131,11 @@ export class SidebarItemComponent {
       return this.currentUrl() === this.item.route;
     }
 
-    return cleanUrl === targetRoute;
+    // Previous exact match only:
+    // return cleanUrl === targetRoute;
+
+    // Match both exact route and nested horizontal tab child routes (e.g. /admin-console/organization-setup/overview):
+    return cleanUrl === targetRoute || cleanUrl.startsWith(targetRoute + '/');
   }
 
   toggleOrNavigate() {

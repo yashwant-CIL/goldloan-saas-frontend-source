@@ -83,14 +83,81 @@ export const routes: Routes = [
             (m) => m.AdminConsoleComponent
           ),
       },
+      // Previous Organization Setup route (kept intact without deleting organization-setup.component.ts):
+      // {
+      //   path: 'admin-console/organization-setup',
+      //   canActivate: [roleGuard],
+      //   data: { access: 'dashboard' },
+      //   loadComponent: () =>
+      //     import('./features/tenant-admin/organization-setup/organization-setup.component').then(
+      //       (m) => m.OrganizationSetupComponent
+      //     ),
+      // },
+
+      // New Organization Setup flow (from uploaded profile pages) attached to horizontal tab routes:
       {
         path: 'admin-console/organization-setup',
         canActivate: [roleGuard],
         data: { access: 'dashboard' },
-        loadComponent: () =>
-          import('./features/tenant-admin/organization-setup/organization-setup.component').then(
-            (m) => m.OrganizationSetupComponent
-          ),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'overview' },
+          {
+            path: 'overview',
+            data: { tab: 'overview' },
+            loadComponent: () =>
+              import('./features/profile/tenant-profile.component').then(
+                (m) => m.TenantProfileComponent
+              ),
+          },
+          {
+            path: 'legal',
+            data: { tab: 'legal' },
+            loadComponent: () =>
+              import('./features/profile/tenant-profile.component').then(
+                (m) => m.TenantProfileComponent
+              ),
+          },
+          {
+            path: 'registrations',
+            data: { tab: 'registrations' },
+            loadComponent: () =>
+              import('./features/profile/tenant-profile.component').then(
+                (m) => m.TenantProfileComponent
+              ),
+          },
+          {
+            path: 'addresses',
+            data: { tab: 'addresses' },
+            loadComponent: () =>
+              import('./features/profile/tenant-profile.component').then(
+                (m) => m.TenantProfileComponent
+              ),
+          },
+          {
+            path: 'contacts',
+            data: { tab: 'contacts' },
+            loadComponent: () =>
+              import('./features/profile/tenant-profile.component').then(
+                (m) => m.TenantProfileComponent
+              ),
+          },
+          {
+            path: 'access',
+            data: { tab: 'access' },
+            loadComponent: () =>
+              import('./features/profile/tenant-profile.component').then(
+                (m) => m.TenantProfileComponent
+              ),
+          },
+          {
+            path: 'declaration',
+            data: { tab: 'declaration' },
+            loadComponent: () =>
+              import('./features/profile/tenant-profile.component').then(
+                (m) => m.TenantProfileComponent
+              ),
+          },
+        ],
       },
       {
         path: 'admin-console/functional-setup',

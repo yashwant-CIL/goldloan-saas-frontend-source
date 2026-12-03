@@ -1,5 +1,7 @@
 @use './styles/variables';
 @use 'tailwindcss';
+// Added TMS design tokens for the uploaded Organization Setup (Tenant Profile) UI:
+@use './styles/tms-tokens';
 
 @keyframes fadeIn {
   from {
