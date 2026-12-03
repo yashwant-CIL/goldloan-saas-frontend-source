@@ -7,6 +7,7 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { API_ENDPOINTS } from '../../../core/api/api.config';
 import { getAppEnv } from '../../../core/config/app-env';
 import { ToastService } from '../../../shared/services/toast.service';
+import { EmployeeRegistrationComponent } from '../../../../features/staff-management/employee-registration/employee-registration.component';
 
 interface MemberRow {
   id: string;
@@ -23,9 +24,27 @@ interface MemberRow {
 @Component({
   selector: 'app-admin-user-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, EmployeeRegistrationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (showAddUserForm()) {
+      <div class="bg-gray-50 min-h-screen">
+        <div class="px-6 pt-4 md:px-8">
+          <button
+            type="button"
+            (click)="closeAddUserForm()"
+            class="text-xs font-semibold text-gray-600 hover:text-gray-900 inline-flex items-center gap-1 cursor-pointer"
+          >
+            ← Back to User Management
+          </button>
+        </div>
+        <app-employee-registration
+          [embedded]="true"
+          (saved)="onUserCreated()"
+          (cancelled)="closeAddUserForm()"
+        />
+      </div>
+    } @else {
     <div class="p-6 space-y-6 bg-gray-50 min-h-screen font-sans">
       <!-- Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -55,9 +74,18 @@ interface MemberRow {
           >
             ↓ Export
           </button>
+          <!-- Previous + Add User modal trigger:
           <button
             type="button"
             (click)="showAddModal.set(true)"
+            class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold cursor-pointer"
+          >
+            + Add User
+          </button> -->
+          <!-- New + Add User trigger opening EmployeeRegistrationComponent: -->
+          <button
+            type="button"
+            (click)="openAddUserForm()"
             class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold cursor-pointer"
           >
             + Add User
@@ -228,7 +256,7 @@ interface MemberRow {
         </div>
       </div>
 
-      <!-- Add User Modal -->
+      <!-- Previous Add User Modal (replaced by EmployeeRegistrationComponent above):
       @if (showAddModal()) {
         <div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
@@ -289,6 +317,7 @@ interface MemberRow {
           </div>
         </div>
       }
+      -->
       <!-- Assign Roles & Responsibilities Modal -->
       @if (assignTargetMember()) {
         <div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
@@ -361,6 +390,7 @@ interface MemberRow {
         </div>
       }
     </div>
+    }
   `,
 })
 export class AdminUserManagementComponent implements OnInit {
@@ -374,7 +404,11 @@ export class AdminUserManagementComponent implements OnInit {
   readonly searchSignal = signal('');
   readonly statusSignal = signal('ALL');
   readonly roleSignal = signal('ALL');
-  readonly showAddModal = signal(false);
+  // New EmployeeRegistrationComponent view state:
+  readonly showAddUserForm = signal(false);
+
+  // Previous inline Add User modal state (kept commented out for reference):
+  // readonly showAddModal = signal(false);
 
   readonly members = signal<MemberRow[]>([]);
   readonly branches = signal<any[]>([]);
@@ -384,14 +418,15 @@ export class AdminUserManagementComponent implements OnInit {
   readonly selectedAssignRoleIds = signal<string[]>([]);
   readonly savingRoles = signal(false);
 
-  newUser = {
-    displayName: '',
-    username: '',
-    email: '',
-    mobile: '',
-    roleCode: 'MAKER',
-    branchId: '',
-  };
+  // Previous inline Add User form model (kept commented out for reference):
+  // newUser = {
+  //   displayName: '',
+  //   username: '',
+  //   email: '',
+  //   mobile: '',
+  //   roleCode: 'MAKER',
+  //   branchId: '',
+  // };
 
   readonly activeCount = computed(() => this.members().filter((m) => m.status === 'ACTIVE').length);
   readonly pendingCount = computed(() => this.members().filter((m) => m.status.includes('PENDING')).length);
@@ -463,61 +498,76 @@ export class AdminUserManagementComponent implements OnInit {
     });
   }
 
-  createUser(): void {
-    if (!this.newUser.displayName.trim() || !this.newUser.username.trim()) {
-      this.toast.warning('Name and Username are required');
-      return;
-    }
-    const fullName = this.newUser.displayName.trim();
-    const parts = fullName.split(/\s+/);
-    const firstName = parts[0] || fullName;
-    const lastName = parts.slice(1).join(' ');
-    const username = this.newUser.username.trim().toLowerCase();
-    const empCode = username.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20) || 'EMP';
-
-    this.http
-      .post<any>(this.api(API_ENDPOINTS.MEMBERS.REGISTER_EMPLOYEE), {
-        name: fullName,
-        fullName,
-        username,
-        email: this.newUser.email.trim(),
-        mobile: this.newUser.mobile.trim(),
-        roleCode: this.newUser.roleCode,
-        branchId: this.newUser.branchId || null,
-        isActive: true,
-        isDraft: false,
-        identity: {
-          firstName,
-          lastName,
-          mailid: this.newUser.email.trim(),
-          mobile: this.newUser.mobile.trim(),
-        },
-        professional: {
-          employeeId: empCode,
-          homeBranchId: this.newUser.branchId || null,
-          designation: this.newUser.roleCode,
-        },
-        access: {
-          roles: [this.newUser.roleCode],
-        },
-      })
-      .subscribe({
-        next: (res) => {
-          if (res?.ok === false) {
-            this.toast.error(res?.message || 'Failed to provision user');
-            return;
-          }
-          this.toast.success('User provisioned successfully');
-          this.showAddModal.set(false);
-          this.newUser = { displayName: '', username: '', email: '', mobile: '', roleCode: 'MAKER', branchId: '' };
-          this.loadData();
-        },
-        error: (err) => {
-          const msg = err?.error?.message || err?.error?.detail || err?.message || 'Failed to provision user';
-          this.toast.error('Failed to provision user', { description: msg });
-        },
-      });
+  // New handlers opening EmployeeRegistrationComponent for Add User:
+  openAddUserForm(): void {
+    this.showAddUserForm.set(true);
   }
+
+  closeAddUserForm(): void {
+    this.showAddUserForm.set(false);
+  }
+
+  onUserCreated(): void {
+    this.closeAddUserForm();
+    this.loadData();
+  }
+
+  // Previous inline createUser() handler (kept commented out for reference):
+  // createUser(): void {
+  //   if (!this.newUser.displayName.trim() || !this.newUser.username.trim()) {
+  //     this.toast.warning('Name and Username are required');
+  //     return;
+  //   }
+  //   const fullName = this.newUser.displayName.trim();
+  //   const parts = fullName.split(/\s+/);
+  //   const firstName = parts[0] || fullName;
+  //   const lastName = parts.slice(1).join(' ');
+  //   const username = this.newUser.username.trim().toLowerCase();
+  //   const empCode = username.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20) || 'EMP';
+  //
+  //   this.http
+  //     .post<any>(this.api(API_ENDPOINTS.MEMBERS.REGISTER_EMPLOYEE), {
+  //       name: fullName,
+  //       fullName,
+  //       username,
+  //       email: this.newUser.email.trim(),
+  //       mobile: this.newUser.mobile.trim(),
+  //       roleCode: this.newUser.roleCode,
+  //       branchId: this.newUser.branchId || null,
+  //       isActive: true,
+  //       isDraft: false,
+  //       identity: {
+  //         firstName,
+  //         lastName,
+  //         mailid: this.newUser.email.trim(),
+  //         mobile: this.newUser.mobile.trim(),
+  //       },
+  //       professional: {
+  //         employeeId: empCode,
+  //         homeBranchId: this.newUser.branchId || null,
+  //         designation: this.newUser.roleCode,
+  //       },
+  //       access: {
+  //         roles: [this.newUser.roleCode],
+  //       },
+  //     })
+  //     .subscribe({
+  //       next: (res) => {
+  //         if (res?.ok === false) {
+  //           this.toast.error(res?.message || 'Failed to provision user');
+  //           return;
+  //         }
+  //         this.toast.success('User provisioned successfully');
+  //         this.showAddModal.set(false);
+  //         this.newUser = { displayName: '', username: '', email: '', mobile: '', roleCode: 'MAKER', branchId: '' };
+  //         this.loadData();
+  //       },
+  //       error: (err) => {
+  //         const msg = err?.error?.message || err?.error?.detail || err?.message || 'Failed to provision user';
+  //         this.toast.error('Failed to provision user', { description: msg });
+  //       },
+  //     });
+  // }
 
   openAssignRolesModal(m: MemberRow): void {
     this.assignTargetMember.set(m);
