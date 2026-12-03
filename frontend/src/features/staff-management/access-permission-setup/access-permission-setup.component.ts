@@ -508,6 +508,14 @@ export class AccessPermissionSetupComponent implements OnInit {
     this.resetPermissionsMatrix();
     this.searchedEmployee = null;
     this.searchControl.reset();
+    // Previous standalone cancel redirect:
+    // void this.router.navigate(['/tenant']);
+
+    // Navigate back to Admin Console when opened from /admin-console/roles, otherwise /tenant:
+    if (this.router.url.startsWith('/admin-console')) {
+      void this.router.navigate(['/admin-console']);
+      return;
+    }
     void this.router.navigate(['/tenant']);
   }
 }
