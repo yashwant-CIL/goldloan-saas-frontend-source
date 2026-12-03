@@ -7,12 +7,32 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { API_ENDPOINTS } from '../../../core/api/api.config';
 import { getAppEnv } from '../../../core/config/app-env';
 import { ToastService } from '../../../shared/services/toast.service';
+import { BranchRegistrationComponent } from '../../../../features/system-data-master/branch-network/branch-registration/branch-registration.component';
 
 @Component({
   selector: 'app-branch-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BranchRegistrationComponent],
   template: `
+    @if (showRegistrationForm()) {
+      <div class="space-y-4">
+        <div class="px-6 pt-4 max-w-7xl mx-auto">
+          <button
+            type="button"
+            (click)="closeRegistrationForm()"
+            class="text-sm font-medium text-gray-600 hover:text-gray-900 cursor-pointer"
+          >
+            ← Back to Branch Management
+          </button>
+        </div>
+        <app-branch-registration
+          [embedded]="true"
+          [initialBranch]="selectedBranch()"
+          (saved)="onBranchSaved()"
+          (cancelled)="closeRegistrationForm()"
+        />
+      </div>
+    } @else {
     <div class="p-6 max-w-7xl mx-auto space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -196,7 +216,7 @@ import { ToastService } from '../../../shared/services/toast.service';
         }
       </div>
 
-      <!-- Create / Edit Branch Modal -->
+      <!-- Previous Create / Edit Branch Modal (replaced by BranchRegistrationComponent above):
       @if (showModal()) {
         <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
@@ -330,7 +350,9 @@ import { ToastService } from '../../../shared/services/toast.service';
           </div>
         </div>
       }
+      -->
     </div>
+    }
   `,
 })
 export class BranchManagementComponent implements OnInit {
@@ -339,15 +361,20 @@ export class BranchManagementComponent implements OnInit {
   private toast = inject(ToastService);
 
   readonly loading = signal(false);
-  readonly saving = signal(false);
   readonly branches = signal<Record<string, any>[]>([]);
   readonly regions = signal<Record<string, any>[]>([]);
   readonly searchTerm = signal('');
   readonly statusFilter = signal('ALL');
-  readonly showModal = signal(false);
-  readonly editingBranchId = signal<string | null>(null);
 
-  form = this.emptyForm();
+  // New BranchRegistrationComponent form view state:
+  readonly showRegistrationForm = signal(false);
+  readonly selectedBranch = signal<Record<string, any> | null>(null);
+
+  // Previous inline modal state (kept commented out for reference):
+  // readonly saving = signal(false);
+  // readonly showModal = signal(false);
+  // readonly editingBranchId = signal<string | null>(null);
+  // form = this.emptyForm();
 
   readonly activeCount = computed(
     () => this.branches().filter((b) => (b['status'] || 'ACTIVE') === 'ACTIVE').length,
@@ -372,28 +399,112 @@ export class BranchManagementComponent implements OnInit {
     return `${getAppEnv().apiBaseUrl}${path}`;
   }
 
-  private emptyForm() {
-    return {
-      branch_code: '',
-      branch_name: '',
-      branch_type: 'BRANCH',
-      region_code: '',
-      rbi_branch_code: '',
-      ifsc_code: '',
-      address_line1: '',
-      city: '',
-      state: '',
-      pincode: '',
-      contact_phone: '',
-      contact_email: '',
-      daily_cash_limit: 500000,
-      max_loan_sanction_limit: 2500000,
-      vault_capacity_kg: 50,
-      has_vault: true,
-      cctv_installed: true,
-      xrf_machine: true,
-    };
+  // New handlers opening BranchRegistrationComponent for Create and Edit:
+  openCreateModal(): void {
+    this.selectedBranch.set(null);
+    this.showRegistrationForm.set(true);
   }
+
+  openEditModal(b: Record<string, any>): void {
+    this.selectedBranch.set(b);
+    this.showRegistrationForm.set(true);
+  }
+
+  closeRegistrationForm(): void {
+    this.showRegistrationForm.set(false);
+    this.selectedBranch.set(null);
+  }
+
+  onBranchSaved(): void {
+    this.closeRegistrationForm();
+    this.loadData();
+  }
+
+  // Previous inline modal form helper & save handler (kept commented out):
+  // private emptyForm() {
+  //   return {
+  //     branch_code: '',
+  //     branch_name: '',
+  //     branch_type: 'BRANCH',
+  //     region_code: '',
+  //     rbi_branch_code: '',
+  //     ifsc_code: '',
+  //     address_line1: '',
+  //     city: '',
+  //     state: '',
+  //     pincode: '',
+  //     contact_phone: '',
+  //     contact_email: '',
+  //     daily_cash_limit: 500000,
+  //     max_loan_sanction_limit: 2500000,
+  //     vault_capacity_kg: 50,
+  //     has_vault: true,
+  //     cctv_installed: true,
+  //     xrf_machine: true,
+  //   };
+  // }
+  //
+  // openCreateModal(): void {
+  //   this.editingBranchId.set(null);
+  //   this.form = this.emptyForm();
+  //   this.showModal.set(true);
+  // }
+  //
+  // openEditModal(b: Record<string, any>): void {
+  //   this.editingBranchId.set(String(b['id']));
+  //   this.form = {
+  //     branch_code: b['branch_code'] || '',
+  //     branch_name: b['branch_name'] || '',
+  //     branch_type: b['branch_type'] || 'BRANCH',
+  //     region_code: b['region_code'] || '',
+  //     rbi_branch_code: b['rbi_branch_code'] || '',
+  //     ifsc_code: b['ifsc_code'] || '',
+  //     address_line1: b['address_line1'] || '',
+  //     city: b['city'] || '',
+  //     state: b['state'] || '',
+  //     pincode: b['pincode'] || '',
+  //     contact_phone: b['contact_phone'] || '',
+  //     contact_email: b['contact_email'] || '',
+  //     daily_cash_limit: Number(b['daily_cash_limit'] ?? 500000),
+  //     max_loan_sanction_limit: Number(b['max_loan_sanction_limit'] ?? 2500000),
+  //     vault_capacity_kg: Number(b['vault_capacity_kg'] ?? 0),
+  //     has_vault: Boolean(b['has_vault']),
+  //     cctv_installed: Boolean(b['cctv_installed']),
+  //     xrf_machine: Boolean(b['xrf_machine']),
+  //   };
+  //   this.showModal.set(true);
+  // }
+  //
+  // saveBranch(): void {
+  //   if (!this.form.branch_code.trim() || !this.form.branch_name.trim()) {
+  //     this.toast.error('Branch Code and Branch Name are required');
+  //     return;
+  //   }
+  //   this.saving.set(true);
+  //   const editId = this.editingBranchId();
+  //   const req$ = editId
+  //     ? this.http.put<any>(this.api(API_ENDPOINTS.BRANCHES.BY_ID(editId)), this.form)
+  //     : this.http.post<any>(this.api(API_ENDPOINTS.BRANCHES.BASE), this.form);
+  //
+  //   req$.subscribe({
+  //     next: (res) => {
+  //       this.saving.set(false);
+  //       if (res?.ok === false) {
+  //         this.toast.error(res?.message || 'Failed to save branch');
+  //         return;
+  //       }
+  //       this.showModal.set(false);
+  //       this.toast.success(editId ? 'Branch updated' : 'Branch created');
+  //       this.loadData();
+  //     },
+  //     error: (err) => {
+  //       this.saving.set(false);
+  //       this.toast.error('Failed to save branch', {
+  //         description: err?.error?.message || err?.message || `HTTP ${err?.status || 500}`,
+  //       });
+  //     },
+  //   });
+  // }
 
   ngOnInit(): void {
     this.loadData();
@@ -410,68 +521,6 @@ export class BranchManagementComponent implements OnInit {
       if (Array.isArray(list)) this.branches.set(list);
       const regList = regions?.regions ?? [];
       if (Array.isArray(regList)) this.regions.set(regList);
-    });
-  }
-
-  openCreateModal(): void {
-    this.editingBranchId.set(null);
-    this.form = this.emptyForm();
-    this.showModal.set(true);
-  }
-
-  openEditModal(b: Record<string, any>): void {
-    this.editingBranchId.set(String(b['id']));
-    this.form = {
-      branch_code: b['branch_code'] || '',
-      branch_name: b['branch_name'] || '',
-      branch_type: b['branch_type'] || 'BRANCH',
-      region_code: b['region_code'] || '',
-      rbi_branch_code: b['rbi_branch_code'] || '',
-      ifsc_code: b['ifsc_code'] || '',
-      address_line1: b['address_line1'] || '',
-      city: b['city'] || '',
-      state: b['state'] || '',
-      pincode: b['pincode'] || '',
-      contact_phone: b['contact_phone'] || '',
-      contact_email: b['contact_email'] || '',
-      daily_cash_limit: Number(b['daily_cash_limit'] ?? 500000),
-      max_loan_sanction_limit: Number(b['max_loan_sanction_limit'] ?? 2500000),
-      vault_capacity_kg: Number(b['vault_capacity_kg'] ?? 0),
-      has_vault: Boolean(b['has_vault']),
-      cctv_installed: Boolean(b['cctv_installed']),
-      xrf_machine: Boolean(b['xrf_machine']),
-    };
-    this.showModal.set(true);
-  }
-
-  saveBranch(): void {
-    if (!this.form.branch_code.trim() || !this.form.branch_name.trim()) {
-      this.toast.error('Branch Code and Branch Name are required');
-      return;
-    }
-    this.saving.set(true);
-    const editId = this.editingBranchId();
-    const req$ = editId
-      ? this.http.put<any>(this.api(API_ENDPOINTS.BRANCHES.BY_ID(editId)), this.form)
-      : this.http.post<any>(this.api(API_ENDPOINTS.BRANCHES.BASE), this.form);
-
-    req$.subscribe({
-      next: (res) => {
-        this.saving.set(false);
-        if (res?.ok === false) {
-          this.toast.error(res?.message || 'Failed to save branch');
-          return;
-        }
-        this.showModal.set(false);
-        this.toast.success(editId ? 'Branch updated' : 'Branch created');
-        this.loadData();
-      },
-      error: (err) => {
-        this.saving.set(false);
-        this.toast.error('Failed to save branch', {
-          description: err?.error?.message || err?.message || `HTTP ${err?.status || 500}`,
-        });
-      },
     });
   }
 
