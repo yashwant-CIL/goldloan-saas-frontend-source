@@ -1,0 +1,75 @@
+<div
+  [class]="typeClasses"
+  [attr.data-type]="toast.type"
+  [attr.data-theme]="toast.theme"
+  [style]="stackStyles"
+  [class.is-expanded]="isExpanded"
+  [class.is-dragging]="isDragging()"
+  role="alert"
+  aria-live="polite"
+  tabindex="0"
+  (mousedown)="onDragStart($event)"
+  (mousemove)="onDragMove($event)"
+  (mouseup)="onDragEnd()"
+  (mouseleave)="onDragEnd()"
+  (touchstart)="onDragStart($event)"
+  (touchmove)="onDragMove($event)"
+  (touchend)="onDragEnd()"
+>
+  <!-- Toast content grid -->
+  <div class="toast-content">
+    <!-- Icon -->
+    @if (icon || isLoading) {
+      <div class="toast-icon" [class.loading]="isLoading">
+        @if (isLoading) {
+          <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+              stroke-width="3"
+              stroke-dasharray="31.416"
+              stroke-dashoffset="10"
+            />
+          </svg>
+        } @else {
+          <span class="icon-symbol">{{ icon }}</span>
+        }
+      </div>
+    }
+
+    <!-- Text content -->
+    <div class="toast-text">
+      <span class="toast-title">{{ toast.title }}</span>
+      @if (toast.description) {
+        <span class="toast-description">{{ toast.description }}</span>
+      }
+    </div>
+
+    <!-- Action / Close button -->
+    <div class="toast-actions">
+      @if (toast.action) {
+        <button type="button" class="toast-action-btn" (click)="onActionClick()">
+          {{ toast.action.label }}
+        </button>
+      }
+      @if (toast.dismissible && !toast.action) {
+        <button
+          type="button"
+          class="toast-close-btn"
+          aria-label="Close notification"
+          (click)="dismiss()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Progress bar for timed toasts -->
+  @if (toast.duration > 0 && !isPaused()) {
+    <div class="toast-progress" [style.animation-duration.ms]="toast.duration"></div>
+  }
+</div>

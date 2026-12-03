@@ -1,0 +1,187 @@
+<div
+  class="inline-flex items-center gap-3"
+  [class.opacity-50]="disabled && !readonly"
+  [class.cursor-not-allowed]="disabled || loading"
+>
+  <!-- Dual Label: Off Label (Left) -->
+  @if (showDualLabels) {
+    <span
+      class="font-medium transition-colors duration-300"
+      [ngClass]="[
+        labelSizeClass,
+        !checked ? 'text-gray-800' : 'text-gray-400',
+        disabled ? 'text-gray-400' : '',
+      ]"
+    >
+      {{ offLabel }}
+    </span>
+  }
+
+  <!-- Side Label (Left) -->
+  @if (label && labelPosition === 'left' && !showDualLabels) {
+    <span
+      class="font-medium text-gray-800 transition-colors duration-300"
+      [ngClass]="[labelSizeClass, disabled ? 'text-gray-400' : '']"
+      [id]="'toggle-label-' + label"
+    >
+      {{ label }}
+    </span>
+  }
+
+  <!-- Toggle Switch Button -->
+  <button
+    type="button"
+    role="switch"
+    [attr.aria-checked]="checked"
+    [attr.aria-label]="ariaLabel || label || 'Toggle switch'"
+    [attr.aria-labelledby]="label && labelPosition !== 'left' ? 'toggle-label-' + label : null"
+    [attr.aria-disabled]="disabled || loading"
+    [attr.aria-readonly]="readonly"
+    [disabled]="disabled || loading"
+    (click)="toggle()"
+    (keydown)="onKeydown($event)"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+    class="toggle-track relative inline-flex items-center shrink-0 rounded-full cursor-pointer focus-visible:outline-none"
+    [ngClass]="[
+      trackSizeClass,
+      checked ? 'bg-[#0974f1]' : 'bg-[#9fccfa]',
+      disabled || loading ? 'cursor-not-allowed' : '',
+      readonly ? 'cursor-default' : '',
+      isFocused ? 'shadow-[0_0_1px_#0974f1]' : '',
+    ]"
+  >
+    <!-- SR only status text -->
+    <span class="sr-only">{{ checked ? 'On' : 'Off' }}</span>
+
+    <!-- Thumb -->
+    <span
+      class="toggle-thumb pointer-events-none inline-flex items-center justify-center rounded-full bg-white shadow-md"
+      [ngClass]="[thumbSizeClass, thumbTranslateClass, loading ? 'opacity-70' : '']"
+    >
+      <!-- Loading Spinner -->
+      @if (loading) {
+        <svg
+          class="animate-spin text-[#0974f1]"
+          [ngClass]="spinnerSizeClass"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+      }
+
+      <!-- Check Icon -->
+      @if (!loading && iconType === 'check') {
+        @if (checked) {
+          <svg
+            class="text-green-500"
+            [ngClass]="iconSizeClass"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="3"
+              d="M5 13l4 4L19 7"
+            ></path>
+          </svg>
+        } @else {
+          <svg
+            class="text-gray-400"
+            [ngClass]="iconSizeClass"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="3"
+              d="M6 18L18 6M6 6l12 12"
+            ></path>
+          </svg>
+        }
+      }
+
+      <!-- Theme Icon (Sun/Moon) -->
+      @if (!loading && iconType === 'theme') {
+        @if (checked) {
+          <!-- Moon Icon (Dark Mode On) -->
+          <svg
+            class="text-indigo-600"
+            [ngClass]="iconSizeClass"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+          </svg>
+        } @else {
+          <!-- Sun Icon (Light Mode) -->
+          <svg
+            class="text-amber-500"
+            [ngClass]="iconSizeClass"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+              clip-rule="evenodd"
+            ></path>
+          </svg>
+        }
+      }
+
+      <!-- Custom Icon -->
+      @if (!loading && iconType === 'custom') {
+        @if (checked && customOnIcon) {
+          <img [src]="customOnIcon" alt="" [ngClass]="iconSizeClass" class="object-contain" />
+        }
+        @if (!checked && customOffIcon) {
+          <img [src]="customOffIcon" alt="" [ngClass]="iconSizeClass" class="object-contain" />
+        }
+      }
+    </span>
+  </button>
+
+  <!-- Dual Label: On Label (Right) -->
+  @if (showDualLabels) {
+    <span
+      class="font-medium transition-colors duration-300"
+      [ngClass]="[
+        labelSizeClass,
+        checked ? 'text-gray-800' : 'text-gray-400',
+        disabled ? 'text-gray-400' : '',
+      ]"
+    >
+      {{ onLabel }}
+    </span>
+  }
+
+  <!-- Side Label (Right) -->
+  @if (label && labelPosition === 'right' && !showDualLabels) {
+    <span
+      class="font-medium text-gray-800 transition-colors duration-300"
+      [ngClass]="[labelSizeClass, disabled ? 'text-gray-400' : '']"
+      [id]="'toggle-label-' + label"
+    >
+      {{ label }}
+    </span>
+  }
+</div>

@@ -1,0 +1,28 @@
+<div class="flex flex-col h-screen w-full bg-slate-50 overflow-hidden">
+  <!-- Header: Stays at the top -->
+  <header class="flex-shrink-0 z-50 shadow-sm relative">
+    <app-header></app-header>
+  </header>
+
+  <!-- Main Container: Holds Sidebar and Routed Content -->
+  <div class="flex flex-1 overflow-hidden relative">
+    <!-- Sidebar Wrapper: 
+         - Works as a flex item on Desktop (relative flow).
+         - Allows 'fixed' child to escape on Mobile.
+         - 'h-full' ensures it takes full height of this container (below header).
+    -->
+    <aside class="flex-shrink-0 h-full z-40">
+      <app-sidebar></app-sidebar>
+    </aside>
+
+    <!-- Main Content Area: Takes remaining space, scrolls independently -->
+    <main
+      class="flex-1 h-full overflow-x-hidden overflow-y-auto relative w-full scroll-smooth"
+      [ngClass]="{ 'p-4 md:p-6': !isLoanConfig, 'p-0': isLoanConfig }"
+    >
+      <div class="w-full">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>

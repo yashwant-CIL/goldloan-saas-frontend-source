@@ -1,0 +1,372 @@
+<main
+  class="min-h-screen bg-white p-4 md:p-8 space-y-3 md:space-y-6 font-sans selection:bg-indigo-100"
+>
+  <div class="w-full space-y-4">
+    <!-- Breadcrumb -->
+    <app-breadcrumb [items]="breadcrumbPath()"></app-breadcrumb>
+
+    <!-- Header Section -->
+    <header>
+      <h1 class="text-2xl sm:text-3xl font-bold text-[#051846] tracking-tight">
+        Name Suffix Configuration
+      </h1>
+      <p class="mt-1 text-sm sm:text-base text-slate-500 font-normal">
+        Manage official suffixes allowed for entity onboarding and legal documentation across all
+        banking jurisdictions.
+      </p>
+    </header>
+  </div>
+  <app-card custom-card bodyClassName="!p-3 md:!p-6">
+    <!-- <div  class="border border-gray-300 p-4 rounded-xl shadow-md"> -->
+
+    <div class="flex items-center mb-3 md:mb-6 border-b border-gray-200 pb-4 gap-1">
+      <app-icon [src]="img.HOLLOW_ROUNDED_PLUS" className="w-4 h-4"></app-icon>
+      <h2 class="text-lg font-medium text-[#051846]">Add New Name Suffix</h2>
+    </div>
+
+    <form [formGroup]="nameSuffixForm">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
+        <div>
+          <app-inputbox
+            [size]="'sm'"
+            formControlName="option_name"
+            appTextTransform="title"
+            [required]="true"
+            label="Option Label"
+            placeholder="e.g., Jr., Sr., III"
+            [error]="getError('option_name')"
+          >
+          </app-inputbox>
+        </div>
+
+        <div>
+          <!-- <app-inputbox
+            [size]="'sm'"
+            formControlName="name_suffix_code"
+            [required]="true"
+            label="System Code"
+            placeholder="e.g., SUF_001"
+            [error]="getError('name_suffix_code')"
+          >
+          </app-inputbox> -->
+          <div>
+            <label for="dial_code" class="mb-1.5 block text-sm font-medium text-slate-700">
+              Suffix Code <span class="text-red-500">*</span>
+            </label>
+
+            <div class="flex h-10 overflow-hidden rounded-lg border border-slate-200 bg-white">
+              <!-- Prefix -->
+              <div
+                class="flex items-center border-r border-slate-200 bg-slate-100 px-4 text-sm font-medium text-slate-500"
+              >
+                SUF_
+              </div>
+
+              <!-- Input -->
+              <input
+                type="text"
+                inputmode="numeric"
+                min="1"
+                max="999"
+                formControlName="name_suffix_code"
+                placeholder="e.g. 001"
+                class="flex-1 border-0 px-3 text-sm text-slate-800 outline-none focus:ring-0"
+              />
+            </div>
+
+            @if (getError('name_suffix_code'); as error) {
+              <p class="mt-1 text-sm text-red-600">
+                {{ error }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <div>
+          <p class="text-sm font-medium text-gray-700 mb-1 flex">Status</p>
+
+          <div class="flex gap-1">
+            <app-toggleswitch formControlName="status"> </app-toggleswitch>
+            <span
+              class="text-sm font-medium"
+              [ngClass]="{
+                'text-blue-900': statusControl?.value,
+                'text-gray-500': !statusControl?.value,
+              }"
+            >
+              {{ statusControl?.value ? 'Active' : 'Inactive' }}</span
+            >
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2">
+          <!-- <div class="w-full flex flex-col"> -->
+          <app-button
+            [size]="'sm'"
+            label="Reset"
+            [isFullWidth]="true"
+            [variant]="'outline'"
+            (action)="resetNameSuffixForm()"
+          >
+          </app-button>
+          <!-- </div> -->
+          <!-- <div class="w-full flex flex-col"> -->
+          <app-button
+            [size]="'sm'"
+            [label]="isEditMode ? 'Update Option' : 'Add Suffix'"
+            [isFullWidth]="true"
+            className="!bg-[#051846] text-white"
+            (action)="saveNameSuffix()"
+            [disabled]="formInvalid()"
+          >
+          </app-button>
+          <!-- </div> -->
+        </div>
+      </div>
+    </form>
+  </app-card>
+  <app-card [bodyClassName]="'!p-0'" custom-card className=" !border-none">
+    <div
+      class="flex items-center flex-col md:flex-row gap-1 justify-between p-3 md:p-6 border-b border-gray-200"
+    >
+      <div class="flex items-center gap-3">
+        <h2 class="text-lg flex items-center gap-1 font-semibold text-[#051846]">
+          <span class="flex items-center justify-center w-4 h-4 rounded-xs border border-gray-700">
+            <app-icon [src]="img.LIST" className="w-3 h-3"></app-icon> </span
+          >Existing Suffix
+        </h2>
+        <span class="text-sm text-gray-500 bg-gray-100 font-medium px-3 py-1 rounded-full"
+          >{{ nameSuffixs().length }} item</span
+        >
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- Search -->
+        <app-inputbox
+          placeholder="Search Suffix"
+          [leftIcon]="img.SEARCH_ICON"
+          [size]="'sm'"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchInput()"
+          (keyup.enter)="onSearchTable()"
+        >
+        </app-inputbox>
+
+        <!-- Export -->
+        <button
+          class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50"
+        >
+          <app-icon [src]="img.DOWNLOAD_GRAY" className="w-4 h-4"></app-icon>
+        </button>
+
+        <!-- Filter -->
+        <button
+          class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50"
+        >
+          <app-icon [src]="img.HORIZONTAL_LINES_PYRAMID" className="w-4 h-4"></app-icon>
+        </button>
+      </div>
+    </div>
+    @if (searchTerm.length > 0) {
+      <div class="flex items-center justify-between gap-2 mb-4 px-6 py-2 bg-[#DBEAFE]">
+        <div class="gap-2 flex flex-wrap items-center">
+          <span class="text-sm text-[#1D4ED8] flex items-center gap-1">
+            <app-icon [src]="img.FILTER_GRAY" className="w-3 h-3" [color]="'#60A5FA'"></app-icon>
+            Filtering by:
+          </span>
+
+          <!-- @for (col of matchedColumns(); track col.key; let last = $last) { -->
+          <span
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 font-medium text-[#1E40AF] text-xs"
+          >
+            Search: {{ searchTerm }}
+
+            <button
+              type="button"
+              (click)="clearSearch()"
+              class="ml-1 flex items-center justify-center"
+            >
+              <app-icon [src]="img.CROSS" className="w-2 h-2" [color]="'#2563EB'"></app-icon>
+            </button>
+          </span>
+
+          <!-- @if (!last) {
+          <app-icon [src]="img.RIGHT_ARROW" className="w-3 h-3" [color]="'#2563EB'"></app-icon>
+        }
+      } -->
+        </div>
+
+        <button
+          type="button"
+          (click)="clearSearch()"
+          class="ml-2 text-sm underline text-blue-600 hover:underline whitespace-nowrap"
+        >
+          Clear all filters
+        </button>
+      </div>
+    }
+    <!-- HEADER ACTIONS -->
+
+    <!-- TABLE -->
+    <div class="border border-gray-200 rounded-b-2xl overflow-hidden">
+      <!-- @if (qualificationList$ | async; as rows) { -->
+      @if (searchRecords().length === 0) {
+        <div class="flex flex-col items-center justify-center py-16 border-t border-gray-200">
+          <!-- <app-icon
+          [src]="img.EMPTY_BOX"
+          class="w-14 h-14 mb-4 opacity-60">
+        </app-icon> -->
+
+          <h3 class="text-base font-semibold text-gray-700">No Suffix Name Found</h3>
+
+          <p class="mt-1 text-sm text-gray-500">There are no Suffix name records available.</p>
+        </div>
+      } @else {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="searchRecords()"
+          [colTemplates]="{
+            dragTpl: dragTpl,
+            optionNameTpl: optionNameTpl,
+            systemCodeTpl: systemCodeTpl,
+            statusTpl: statusTpl,
+            lastUpdatedTpl: lastUpdatedTpl,
+            createdByTpl: createdByTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+      <!-- } -->
+      <ng-template #dragTpl>
+        <div class="flex justify-center cursor-move">
+          <app-icon [src]="img.DRAG_DOTS" className="w-4 h-4"></app-icon>
+        </div>
+      </ng-template>
+
+      <!-- OPTION NAME -->
+      <ng-template #optionNameTpl let-value>
+        <span class="text-sm font-medium text-gray-900 capitalize">
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <!-- SYSTEM CODE -->
+      <ng-template #systemCodeTpl let-value>
+        <span class="text-sm text-gray-700"> {{ value }} </span>
+      </ng-template>
+
+      <!-- STATUS -->
+      <ng-template #statusTpl let-value>
+        <span
+          class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
+          [ngClass]="{
+            'bg-green-50 border-green-200 text-green-700': value,
+            'bg-gray-100 border-gray-300 text-gray-600': !value,
+          }"
+        >
+          <span
+            class="w-2 h-2 rounded-full"
+            [ngClass]="{
+              'bg-green-500': value,
+              'bg-gray-500': !value,
+            }"
+          ></span>
+
+          {{ value ? 'Active' : 'Inactive' }}
+        </span>
+      </ng-template>
+
+      <ng-template #createdByTpl let-row="row">
+        <div class="flex flex-col">
+          <span class="text-sm font-medium text-gray-900">
+            {{ row.created_by }}
+          </span>
+
+          <span class="text-xs font-medium text-gray-500">
+            {{ row.created_on | date: 'MMM dd, yyyy, hh:mm:ss a' }}
+          </span>
+        </div>
+      </ng-template>
+      <!-- LAST UPDATED -->
+      <ng-template #lastUpdatedTpl let-row="row">
+        <div class="flex flex-col">
+          <span class="text-sm font-medium text-gray-900">
+            {{ row.last_updated_by }}
+          </span>
+
+          <span class="text-xs font-medium text-gray-500">
+            {{ row.last_updated_on | date: 'MMM dd, yyyy, hh:mm:ss a' }}
+          </span>
+        </div>
+      </ng-template>
+
+      <!-- ACTIONS -->
+      <ng-template #actionsTpl let-row="row">
+        <div class="flex items-center justify-center gap-4">
+          <!-- Edit -->
+
+          <!-- <app-button
+            className=" !p-0 !bg-white !border-none !focus:outline-none focus:!ring-none"
+            (action)="editQualification(row)"
+          > -->
+          <app-icon
+            (click)="editNameSuffix(row)"
+            [src]="img.HOLLOW_PENCIL"
+            alt="Edit"
+            [color]="'#10B981'"
+            class="w-4 h-4"
+          />
+          <!-- </app-button> -->
+
+          <!-- <app-button className=" !p-0 !bg-white !border-none !focus:outline-none focus:!ring-none"> -->
+          <app-icon
+            (click)="toggleNameSufixStatus(row)"
+            [src]="row.status ? img.BAN : img.RIGHT_HOLOW_ROUND_TICK"
+            [color]="'#45464F'"
+            alt="View"
+            class="w-4 h-4"
+          />
+          <!-- </app-button> -->
+
+          <app-icon
+            (click)="deleteNameSuffix(row)"
+            [src]="img.HOLLOW_DELETE"
+            [color]="'#BA1A1A'"
+            alt="View"
+            class="w-4 h-4"
+          />
+          <!-- </app-button> -->
+        </div>
+      </ng-template>
+
+      <!-- PAGINATION -->
+      <div
+        class="px-5 py-4 border-t border-gray-200 flex items-center justify-between flex-wrap gap-4"
+      >
+        <div class="text-sm text-gray-500">Showing 1 to 4 of 4 entries</div>
+
+        <div class="flex items-center gap-2">
+          <button
+            class="px-4 h-8 rounded-lg border border-gray-300 text-sm text-gray-400 cursor-not-allowed"
+          >
+            Prev
+          </button>
+
+          <button class="w-8 h-8 rounded-lg bg-[#0F2B6B] text-white text-sm font-medium">1</button>
+
+          <button
+            class="px-4 h-8 rounded-lg border border-gray-300 text-sm text-gray-400 cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </app-card>
+</main>
+
+<app-confirmation-modal></app-confirmation-modal>

@@ -1,0 +1,64 @@
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+  <!-- @if(loanTypeGroup){ -->
+  <form [formGroup]="loanTypeGroup" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Product Type -->
+    <div>
+      <app-dropdown
+        label="Product Type *"
+        [options]="productTypeOptions"
+        formControlName="productType"
+        placeholder="Select product type"
+      ></app-dropdown>
+    </div>
+
+    <!-- Loan Purpose -->
+    <div>
+      <app-dropdown
+        label="Loan Purpose *"
+        [options]="purposeOptions"
+        formControlName="loanPurpose"
+        [allowCustomValue]="true"
+        placeholder="Select purpose"
+      ></app-dropdown>
+    </div>
+
+    <!-- Requested Loan Amount -->
+    <div>
+      <app-inputbox
+        label="Requested Loan Amount (₹) *"
+        type="number"
+        formControlName="loanAmount"
+        placeholder="Enter amount"
+      ></app-inputbox>
+    </div>
+
+    <!-- Requested Tenure -->
+    <!-- <div>
+      <app-dropdown
+        label="Requested Tenure (Months) *"
+        [options]="tenureOptions"
+        formControlName="tenure"
+        placeholder="Select tenure"
+      ></app-dropdown>
+    </div> -->
+
+    <!-- Processing Branch -->
+    <div>
+      <app-inputbox
+        label="Processing Branch"
+        formControlName="branch"
+        placeholder="Enter branch name"
+      ></app-inputbox>
+    </div>
+    <!-- <div class="md:col-span-2 flex justify-end mt-4">
+      <app-button
+        (click)="onNext()"
+        [toolTip]="'Next Step'"
+        [size]="'md'"
+        [label]="'Next'"
+        [className]="'bg-blue-600 text-white hover:bg-blue-700'"
+      ></app-button>
+    </div> -->
+  </form>
+  <!-- } -->
+</div>

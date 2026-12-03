@@ -1,0 +1,294 @@
+// Toast Component Styles - Plain CSS (Tailwind classes applied in template)
+
+:host {
+  display: block;
+}
+
+.toast-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 24rem;
+  /* max-w-md */
+  overflow: hidden;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  /* rounded-xl */
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: grab;
+  user-select: none;
+
+  &.is-dragging {
+    cursor: grabbing;
+    transition: none;
+  }
+
+  &.is-expanded {
+    margin-bottom: 0.75rem;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow:
+      0 0 0 2px #3b82f6,
+      0 0 0 4px #ffffff;
+  }
+}
+
+// Dark mode
+@media (prefers-color-scheme: dark) {
+  .toast-item {
+    background-color: #09090b;
+    border-color: #27272a;
+  }
+}
+
+// Toast content grid
+.toast-content {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  grid-template-columns: auto 1fr auto;
+  align-items: flex-start;
+}
+
+// Icon styles
+.toast-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  color: #4b5563;
+
+  &.loading {
+    color: #3b82f6;
+  }
+
+  .spinner {
+    width: 1.25rem;
+    height: 1.25rem;
+    animation: spin 1s linear infinite;
+  }
+
+  .icon-symbol {
+    font-size: 1rem;
+    font-weight: bold;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Text content
+.toast-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+
+  .toast-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #030712;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .toast-description {
+    font-size: 0.75rem;
+    color: #6b7280;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .toast-text .toast-title {
+    color: #ffffff;
+  }
+
+  .toast-text .toast-description {
+    color: #a1a1aa;
+  }
+}
+
+// Action buttons
+.toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toast-action-btn {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: #111827;
+  color: #ffffff;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background-color: #374151;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #6b7280;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .toast-action-btn {
+    background-color: #ffffff;
+    color: #111827;
+
+    &:hover {
+      background-color: #e5e7eb;
+    }
+  }
+}
+
+.toast-close-btn {
+  padding: 0.375rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+
+  &:hover {
+    color: #4b5563;
+    background-color: #f3f4f6;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #9ca3af;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .toast-close-btn:hover {
+    color: #d4d4d8;
+    background-color: #27272a;
+  }
+}
+
+// Progress bar
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.125rem;
+  background-color: #d1d5db;
+  animation: progress linear forwards;
+  width: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  .toast-progress {
+    background-color: #3f3f46;
+  }
+}
+
+@keyframes progress {
+  from {
+    width: 100%;
+  }
+
+  to {
+    width: 0%;
+  }
+}
+
+// Type-specific styles
+.toast-success .toast-icon {
+  color: #10b981;
+}
+
+.toast-error .toast-icon {
+  color: #ef4444;
+}
+
+.toast-warning .toast-icon {
+  color: #f59e0b;
+}
+
+.toast-info .toast-icon {
+  color: #3b82f6;
+}
+
+// Rich theme - colored backgrounds
+.toast-rich {
+  &.toast-success {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+
+  &.toast-error {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  &.toast-warning {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  &.toast-info {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .toast-rich {
+    &.toast-success {
+      background-color: rgba(6, 78, 59, 0.5);
+      border-color: #065f46;
+    }
+
+    &.toast-error {
+      background-color: rgba(127, 29, 29, 0.5);
+      border-color: #7f1d1d;
+    }
+
+    &.toast-warning {
+      background-color: rgba(120, 53, 15, 0.5);
+      border-color: #78350f;
+    }
+
+    &.toast-info {
+      background-color: rgba(30, 58, 138, 0.5);
+      border-color: #1e3a8a;
+    }
+  }
+}

@@ -1,0 +1,107 @@
+<div [formGroup]="personalInformation" class="space-y-6">
+  <div class="px-2 md:px-4">
+    <!-- Header with Purple Line -->
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 section-indicator rounded-full"></div>
+      <h2 class="text-xl font-bold text-gray-900">Personal Information</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-2 md:gap-6">
+      <!-- First Name -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="text"
+          label="First Name (As per Aadhaar)"
+          placeholder="First Name (As per Aadhaar)"
+          formControlName="first_name"
+          [required]="true"
+          [error]="getError('first_name')"
+        ></app-inputbox>
+      </div>
+
+      <!-- Surname -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="text"
+          label="Surname"
+          placeholder="Enter Surname Name"
+          formControlName="sur_name"
+          [required]="true"
+          [error]="getError('sur_name')"
+        ></app-inputbox>
+      </div>
+
+      <!-- Father's / Husband's Name -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="text"
+          label="Father's / Husband's Name"
+          placeholder="Enter Father's / Husband's Name"
+          formControlName="fathers_name"
+          [required]="true"
+          [error]="getError('fathers_name')"
+        ></app-inputbox>
+      </div>
+
+      <!-- Mother Name -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="text"
+          label="Mother Name"
+          placeholder="Enter Mother Name"
+          formControlName="mothers_name"
+          [required]="true"
+          [error]="getError('mothers_name')"
+        ></app-inputbox>
+      </div>
+
+      <!-- Gender -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          label="Gender"
+          [options]="genderOptions || []"
+          placeholder="Select Gender"
+          formControlName="gender"
+          [required]="true"
+          [error]="getError('gender')"
+        ></app-dropdown>
+      </div>
+
+      <!-- DOB -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="date"
+          label="Date of Birth"
+          placeholder="mm/dd/yy"
+          formControlName="dob"
+          [required]="true"
+          [error]="getError('dob')"
+          (valueChange)="calculateAge()"
+        ></app-inputbox>
+      </div>
+
+      <!-- Age -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="number"
+          label="Age (Auto-calculated)"
+          placeholder="Auto-filled"
+          [disabled]="true"
+          formControlName="age"
+        ></app-inputbox>
+      </div>
+
+      <!-- Marital Status -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          label="Marital Status"
+          [options]="maritalStatusOptions || []"
+          placeholder="Select Marital Status"
+          formControlName="marital_status"
+          [required]="true"
+          [error]="getError('marital_status')"
+        ></app-dropdown>
+      </div>
+    </div>
+  </div>
+</div>

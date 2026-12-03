@@ -1,0 +1,355 @@
+<div class="flex flex-col gap-6 w-full h-full p-6 md:p-8 overflow-y-auto">
+  <!-- Section 1: Scheme Information -->
+  <app-card
+    title="Scheme Information"
+    subtitle="Configure the fundamental details of your loan scheme"
+    [formGroup]="basicInfo"
+  >
+    <div card-actions class="flex items-center gap-2">
+      <span class="bg-blue-50 text-blue-600 text-xs font-semibold px-2.5 py-0.5 rounded-full"
+        >Required</span
+      >
+      <img [src]="IMAGES.INFO_GRAY" class="w-4 h-4 cursor-pointer" alt="Info" />
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <!-- Row 1 -->
+      <app-dropdown
+        label="Loan Type"
+        [options]="loanTypes"
+        formControlName="loanType"
+        placeholder="Select loan type"
+        helperText="Determines product rules & eligibility"
+        [required]="true"
+        [error]="getErrorMessage('basicInfo', 'loanType')"
+      ></app-dropdown>
+
+      <app-inputbox
+        label="Loan Scheme Name"
+        formControlName="loanSchemeName"
+        placeholder="e.g. Gold Loan - Retail"
+        helperText="Name of the loan scheme"
+        [required]="true"
+        [error]="getErrorMessage('basicInfo', 'loanSchemeName')"
+      ></app-inputbox>
+
+      <!-- Row 2 -->
+      <app-inputbox
+        label="Scheme Code"
+        formControlName="schemeCode"
+        placeholder="e.g. GLR001"
+        helperText="Unique short code for the scheme Auto-gen"
+        [required]="true"
+        [error]="getErrorMessage('basicInfo', 'schemeCode')"
+      ></app-inputbox>
+
+      <app-dropdown
+        label="Scheme Product Type"
+        [options]="loanProductTypes"
+        formControlName="loanProductType"
+        placeholder="Select product type"
+        helperText="Nature of scheme product"
+        [required]="true"
+        [error]="getErrorMessage('basicInfo', 'loanProductType')"
+      ></app-dropdown>
+
+      <!-- Row 3 -->
+      <app-dropdown
+        label="Branch Applicability"
+        [options]="branches"
+        formControlName="branchApplicability"
+        placeholder="Choose or add branches"
+        helperText="Branches where scheme applies"
+        [required]="true"
+        [isMulti]="true"
+        [allowCustomValue]="true"
+        [error]="getErrorMessage('basicInfo', 'branchApplicability')"
+      ></app-dropdown>
+
+      <app-dropdown
+        label="Loan Purpose"
+        [options]="loanPurposes"
+        formControlName="loanPurpose"
+        placeholder="Select or type purpose"
+        helperText="Purpose for availing the loan"
+        [required]="true"
+        [allowCustomValue]="true"
+        [error]="getErrorMessage('basicInfo', 'loanPurpose')"
+      ></app-dropdown>
+    </div>
+
+    <!-- Row 4 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <app-dateinput
+        label="Effective Date"
+        formControlName="effectiveDate"
+        helperText="Date from which the scheme is effective"
+        [required]="true"
+        [error]="getErrorMessage('basicInfo', 'effectiveDate')"
+      ></app-dateinput>
+
+      <app-dateinput
+        label="End Date"
+        formControlName="endDate"
+        helperText="Scheme end date (optional)"
+        [error]="getErrorMessage('basicInfo', 'endDate')"
+      ></app-dateinput>
+
+      <div class="flex flex-col justify-center">
+        <app-toggleswitch
+          label="Active Status"
+          formControlName="activeStatus"
+          size="md"
+          [labelPosition]="'right'"
+        ></app-toggleswitch>
+        <span class="text-xs text-gray-500 mt-1 ml-1">Enable or disable the scheme</span>
+      </div>
+    </div>
+
+    <!-- Row 5 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <app-dropdown
+        label="Linked Account Type"
+        [options]="accountTypes"
+        formControlName="linkedAccountType"
+        helperText="Account type for disbursement"
+        [required]="true"
+        [error]="getErrorMessage('basicInfo', 'linkedAccountType')"
+      ></app-dropdown>
+
+      <app-dropdown
+        label="Allowed Applicant Type"
+        [options]="applicantTypes"
+        formControlName="allowedApplicantType"
+        placeholder="Select applicant type"
+        helperText="Who can apply for this loan"
+        [required]="true"
+        [error]="getErrorMessage('basicInfo', 'allowedApplicantType')"
+      ></app-dropdown>
+
+      <app-inputbox
+        label="Auto-Approval Criteria"
+        formControlName="autoApprovalCriteria"
+        placeholder="e.g. If amount < ₹5L"
+        helperText="Rules for automatic approval"
+      ></app-inputbox>
+    </div>
+  </app-card>
+
+  <!-- Section 2: Scheme Configuration -->
+  <app-card
+    title="Scheme Configuration"
+    subtitle="Set loan amounts, tenure, and interest rate parameters"
+    [formGroup]="configuration"
+  >
+    <div card-actions class="flex items-center gap-2">
+      <span class="bg-pink-50 text-pink-600 text-xs font-semibold px-2.5 py-0.5 rounded-full"
+        >Critical</span
+      >
+      <img [src]="IMAGES.CALCULATOR_GRAY" class="w-4 h-4 cursor-pointer" alt="calculator" />
+    </div>
+
+    <!-- AMOUNT -->
+    <div class="mb-8">
+      <div class="flex items-center gap-2 mb-4">
+        <img [src]="IMAGES.STACK" class="w-5 h-5 text-green-600" alt="stack" />
+        <h3 class="font-semibold text-gray-700">Amount</h3>
+      </div>
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-green-50/30 p-4 rounded-lg border border-green-100/50"
+      >
+        <app-inputbox
+          label="Minimum Loan Amount"
+          formControlName="minLoanAmount"
+          placeholder="10,000"
+          type="number"
+          [required]="true"
+          leftIcon="₹"
+          [error]="getErrorMessage('configuration', 'minLoanAmount')"
+        ></app-inputbox>
+        <app-inputbox
+          label="Maximum Loan Amount"
+          formControlName="maxLoanAmount"
+          placeholder="5,000,000"
+          type="number"
+          [required]="true"
+          leftIcon="₹"
+          [error]="getErrorMessage('configuration', 'maxLoanAmount')"
+        ></app-inputbox>
+      </div>
+    </div>
+
+    <!-- TENURE -->
+    <div class="mb-8">
+      <div class="flex items-center gap-2 mb-4">
+        <img [src]="IMAGES.CALENDAR_BLUE" class="w-5 h-5 text-blue-600" alt="calendar" />
+        <h3 class="font-semibold text-gray-700">Tenure</h3>
+      </div>
+      <div class="bg-blue-50/30 p-4 rounded-lg border border-blue-100/50">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+          <app-inputbox
+            label="Minimum Tenure (Months)"
+            formControlName="minTenure"
+            placeholder="3"
+            type="number"
+            [required]="true"
+            [error]="getErrorMessage('configuration', 'minTenure')"
+          ></app-inputbox>
+          <app-inputbox
+            label="Maximum Tenure (Months)"
+            formControlName="maxTenure"
+            placeholder="12"
+            type="number"
+            [required]="true"
+            [error]="getErrorMessage('configuration', 'maxTenure')"
+          ></app-inputbox>
+        </div>
+
+        <!-- Slab Details Table -->
+        <div class="mb-2">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider"
+              >Slab Details</span
+            >
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider pr-12"
+              >Actions</span
+            >
+          </div>
+          <div class="space-y-2">
+            @for (slab of slabs; track slab.id) {
+              <div
+                class="flex items-center justify-between bg-white p-3 rounded border border-gray-100"
+              >
+                <span class="text-sm font-medium text-gray-700">{{ slab.tenure }}</span>
+                <div class="flex items-center gap-3">
+                  <button
+                    (click)="editSlab(slab.id)"
+                    class="text-blue-600 hover:text-blue-800 p-1 rounded hover:bg-blue-50"
+                  >
+                    <img [src]="IMAGES.EDITPENCILPAGE" alt="edit" class="w-4 h-4" />
+                  </button>
+                  <button
+                    (click)="deleteSlab(slab.id)"
+                    class="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50"
+                  >
+                    <img [src]="IMAGES.DELETE_RED" alt="delete" class="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+          <button
+            type="button"
+            (click)="addSlab()"
+            class="mt-3 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded hover:bg-blue-700 flex items-center gap-1"
+          >
+            <img [src]="IMAGES.PLUS_WHITE" alt="add" class="w-3 h-3" />
+            Add Slab
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTEREST RATE -->
+    <div class="mb-8">
+      <div class="flex items-center gap-2 mb-4">
+        <img [src]="IMAGES.PERCENTAGE" class="w-4 h-4 text-purple-600" alt="percentage" />
+        <h3 class="font-semibold text-gray-700">Interest Rate</h3>
+      </div>
+      <div class="bg-purple-50/30 p-4 rounded-lg border border-purple-100/50">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <app-dropdown
+            label="Interest Rate Type"
+            [options]="interestRateTypes"
+            formControlName="interestRateType"
+            placeholder="Select interest type"
+            [required]="true"
+            [error]="getErrorMessage('configuration', 'interestRateType')"
+          ></app-dropdown>
+
+          <app-inputbox
+            label="Base Interest Rate (%)"
+            formControlName="baseInterestRate"
+            type="number"
+            placeholder="9.50"
+            rightIcon="%"
+            [required]="true"
+            [error]="getErrorMessage('configuration', 'baseInterestRate')"
+          ></app-inputbox>
+
+          <app-inputbox
+            label="Maximum Interest Rate (%)"
+            formControlName="maxInterestRate"
+            type="number"
+            placeholder="15.00"
+            rightIcon="%"
+            [required]="true"
+            [error]="getErrorMessage('configuration', 'maxInterestRate')"
+          ></app-inputbox>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <app-dropdown
+            label="ROI Linked To"
+            [options]="roiLinkedToOptions"
+            formControlName="roiLinkedTo"
+            placeholder="Select reference"
+            helperText="Reference rate for floating interest"
+          ></app-dropdown>
+
+          <app-inputbox
+            label="Margin on Base Rate (%)"
+            formControlName="marginOnBaseRate"
+            type="number"
+            placeholder="2.5"
+            leftIcon="+"
+            rightIcon="%"
+            helperText="Margin added for floating rate"
+          ></app-inputbox>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULATION & POSTING -->
+    <div>
+      <div class="flex items-center gap-2 mb-4">
+        <img [src]="IMAGES.SETTINGWHEEL" class="w-6 h-6 text-indigo-600" alt="settingwheel" />
+        <h3 class="font-semibold text-gray-700">Calculation & Posting</h3>
+      </div>
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-indigo-50/30 p-4 rounded-lg border border-indigo-100/50"
+      >
+        <app-dropdown
+          label="Interest Calculation Method"
+          [options]="interestCalculationMethods"
+          formControlName="calculationMethod"
+          placeholder="Select calculation method"
+          helperText="Interest calculation method"
+          [required]="true"
+          [error]="getErrorMessage('configuration', 'calculationMethod')"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="Interest Posting Frequency"
+          [options]="interestPostingFrequencies"
+          formControlName="postingFrequency"
+          placeholder="Select frequency"
+          helperText="Frequency of interest posting"
+          [required]="true"
+          [error]="getErrorMessage('configuration', 'postingFrequency')"
+        ></app-dropdown>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Footer -->
+  <div class="flex justify-end mt-4">
+    <button
+      (click)="onSave()"
+      class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-6 rounded-lg shadow-sm flex items-center gap-2 transition-colors"
+    >
+      <img [src]="IMAGES.CHECK_CIRCLE" alt="checkcircle" class="w-5 h-5" />
+      Save & Next
+    </button>
+  </div>
+</div>

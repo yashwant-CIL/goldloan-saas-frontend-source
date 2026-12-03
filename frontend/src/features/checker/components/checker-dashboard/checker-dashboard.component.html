@@ -1,0 +1,496 @@
+<div class="min-h-screen bg-gray-50 font-sans">
+  <!-- HEADER -->
+
+  <div class="flex flex-col">
+    <div
+      class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 from-blue-900 to-blue-800 bg-gradient-to-r shadow-sm border border-gray-300 p-6"
+    >
+      <div>
+        <h1 class="text-2xl font-bold text-white">Welcome back, Karthik Nair!</h1>
+        <p class="text-gray-200 mt-1">
+          You have 8 applications pending review today. Let's get them processed efficiently.
+        </p>
+      </div>
+      <!-- <div class="flex gap-3">
+      <app-button (action)="openNewAppModal()" [label]="'New Application'" [icon]="img.PLUS_WHITE">
+      </app-button>
+      <button
+        class="flex items-center gap-2 px-4 py-1.5 bg-white text-sm md:text-base border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+      >
+        <img [src]="img.DOWNLOAD_GRAY" alt="Export" class="w-4 h-4" />
+        Export
+      </button>
+    </div> -->
+    </div>
+
+    <!-- STATS CARDS -->
+    <!-- <div class=" mb-6 absolute md:top-50 left-0 w-full -translate-y-1/2 px-6"> -->
+    <div class="flex px-6 flex-col -mt-5">
+      @if (statsCards$ | async; as stats) {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 h-full gap-4 mb-2">
+          @for (stat of stats; track stat.title) {
+            <app-card>
+              <!-- <div  class="border border-gray-300 p-4 rounded-xl shadow-md"> -->
+              <div class="flex gap-4 items-center">
+                <div
+                  [class]="
+                    'w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ' + stat.iconBg
+                  "
+                >
+                  <img [src]="stat.icon" [alt]="stat.title" class="w-5 h-5" />
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-sm font-medium text-gray-500">{{ stat.title }}</span>
+                  <span class="text-3xl font-bold text-gray-900 mt-1">{{ stat.count }}</span>
+                  <span class="text-xs text-gray-400 mt-1">{{ stat.subtext }}</span>
+                </div>
+                <!-- Icon Circle -->
+              </div>
+
+              <!-- Progress Bar -->
+              <!-- <div class="w-full bg-gray-100 rounded-full h-1.5 mt-2">
+            <div
+              [class]="'h-1.5 rounded-full ' + stat.progressColor"
+              [style.width.%]="stat.progress"
+            ></div>
+          </div> -->
+              <!-- </div> -->
+            </app-card>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="p-6 space-y-6">
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <app-card [title]="'Monthly Review Activity'">
+        <div card-actions>
+          <button class="p-1 text-gray-600 transition-colors" title="Menue">
+            <!-- Fallback to View or just blank if download not found, assuming edit-pencile for now as placeholder for others if needed, but user asked for specific folder usage -->
+            <!-- Since I didn't find clear download, I'll use file.svg if available or just leave blank/dots -->
+            <div class="w-1 h-4 flex flex-col justify-between items-center px-1">
+              <div class="w-5 h-1 bg-gray-400 rounded-full"></div>
+              <div class="w-5 h-1 bg-gray-400 rounded-full"></div>
+              <div class="w-5 h-1 bg-gray-400 rounded-full"></div>
+            </div>
+          </button>
+        </div>
+        <app-vertical-bar-chart
+          [yAxisLabel]="'Number of Applications'"
+          [categories]="categories()"
+          [series]="series()"
+          [forceMaxY]="200"
+          [yAxisTicksCount]="4"
+          [showLegend]="true"
+          [showGridLines]="true"
+        >
+        </app-vertical-bar-chart>
+      </app-card>
+
+      <app-card [title]="'Review Status Distribution'">
+        <div card-actions>
+          <button class="p-1 text-gray-600 transition-colors" title="Menue">
+            <!-- Fallback to View or just blank if download not found, assuming edit-pencile for now as placeholder for others if needed, but user asked for specific folder usage -->
+            <!-- Since I didn't find clear download, I'll use file.svg if available or just leave blank/dots -->
+            <div class="w-1 h-4 flex flex-col justify-between items-center px-1">
+              <div class="w-5 h-1 bg-gray-400 rounded-full"></div>
+              <div class="w-5 h-1 bg-gray-400 rounded-full"></div>
+              <div class="w-5 h-1 bg-gray-400 rounded-full"></div>
+            </div>
+          </button>
+        </div>
+        <app-pie-chart
+          [data]="reviewStatusData()"
+          [type]="'pie'"
+          [size]="'214px'"
+          [showLegend]="true"
+          [legendPosition]="'bottom'"
+          [legendAlign]="'center'"
+          [animated]="true"
+        >
+        </app-pie-chart>
+      </app-card>
+    </div>
+    <!-- </div> -->
+
+    <!-- APPLICATION LIST -->
+    <app-card [title]="'Recent Applications'" subtitle="Track and manage loan applications">
+      <div card-actions class="flex items-center gap-4">
+        <app-dropdown [placeholder]="'All Status'"></app-dropdown>
+        <button
+          class="flex items-center gap-2 px-3 py-2.5 bg-white text-sm text-blue-800 hover:text-blue-600 transition-colors"
+        >
+          View All
+        </button>
+      </div>
+
+      @if (recentApplications$ | async; as rows) {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="rows"
+          [colTemplates]="{
+            appIdTpl: appIdTpl,
+            customerTpl: customerTpl,
+            statusTpl: statusTpl,
+            goldTpl: goldTpl,
+            staffTpl: staffTpl,
+            amountTpl: amountTpl,
+            updatedTpl: updatedTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+
+      <!-- APPLICATION ID -->
+      <ng-template #appIdTpl let-appId>
+        <span class="text-blue-600 font-semibold text-sm cursor-pointer hover:underline">
+          {{ appId }}
+        </span>
+      </ng-template>
+
+      <!-- CUSTOMER -->
+      <ng-template #customerTpl let-name let-row="row">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden shrink-0">
+            @if (row.customerImg) {
+              <img [src]="row.customerImg" alt="customer" class="w-full h-full object-cover" />
+            } @else {
+              <div
+                class="w-full h-full flex items-center justify-center bg-teal-500 text-white text-xs font-bold"
+              >
+                {{ name.charAt(0) }}
+              </div>
+            }
+          </div>
+
+          <div>
+            <div class="font-semibold text-gray-900 text-sm">
+              {{ name }}
+            </div>
+
+            <div class="text-xs text-gray-500">
+              {{ row.customerPhone }}
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- STATUS -->
+      <ng-template #statusTpl let-status>
+        <span
+          class="px-3 py-1 rounded-full text-xs font-semibold"
+          [ngClass]="{
+            'bg-yellow-100 text-yellow-800': status === 'Pending Review',
+            'bg-blue-100 text-blue-800': status === 'In Review',
+            'bg-green-100 text-green-800': status === 'Approved',
+            'bg-red-100 text-red-800': status === 'Rejected',
+          }"
+        >
+          {{ status }}
+        </span>
+      </ng-template>
+
+      <!-- GOLD DETAILS -->
+      <ng-template #goldTpl let-row="row">
+        <div class="text-sm font-semibold text-gray-900">
+          {{ row.goldWeight }} / {{ row.goldValue }}
+        </div>
+
+        <div class="text-xs text-gray-500">
+          {{ row.goldItem }}
+        </div>
+      </ng-template>
+
+      <!-- STAFF -->
+      <ng-template #staffTpl let-staff let-row="row">
+        <div class="flex items-center gap-2">
+          <img
+            src="https://i.pravatar.cc/150?u={{ staff }}"
+            alt="staff"
+            class="w-6 h-6 rounded-full object-cover grayscale"
+          />
+
+          <div>
+            <div class="text-sm font-medium text-gray-800">
+              {{ staff }}
+            </div>
+
+            <div class="text-xs text-gray-500">
+              {{ row.staffRole }}
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- LOAN AMOUNT -->
+      <ng-template #amountTpl let-amount let-row="row">
+        <div class="font-semibold text-gray-900 text-sm">
+          {{ amount }}
+        </div>
+
+        <div class="text-xs text-gray-500">LTV: {{ row.ltv }}</div>
+      </ng-template>
+
+      <!-- LAST UPDATED -->
+      <ng-template #updatedTpl let-date let-row="row">
+        <div class="font-normal text-gray-900 text-sm">
+          {{ date }}
+        </div>
+
+        <div class="text-xs text-gray-500">
+          {{ row.submissionDate }}
+        </div>
+      </ng-template>
+
+      <!-- ACTIONS -->
+      <ng-template #actionsTpl let-row="row">
+        <div class="flex items-center gap-3">
+          <!-- icons -->
+          <button type="button" (click)="goToReview(row.appId)" class="cursor-pointer" title="View Review">
+            <img [src]="icons.view" alt="view" class="w-4 h-4" />
+          </button>
+
+          <button type="button" (click)="goToVerification(row.appId)" class="cursor-pointer" title="Open Verification">
+            <img [src]="img.EDITPENCILPAGE" alt="edit" class="w-4 h-4 grayscale brightness" />
+          </button>
+
+          <button type="button" (click)="downloadApplicationSummary(row)" class="cursor-pointer" title="Download Summary">
+            <img [src]="img.DOWNLOAD_GRAY" alt="download" class="w-4 h-4 grayscale" />
+          </button>
+
+          <!-- conditional action -->
+
+          <!-- @if (row.status === 'Pending Review') {
+            <button class="px-3 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-md" (click)="goToReview(row.appId)">
+              Review Now
+            </button>
+          }
+
+          @if (row.status === 'Approved') {
+            <button class="px-3 py-1 text-xs bg-green-600 text-white rounded-md">✓ Approved</button>
+          } -->
+        </div>
+      </ng-template>
+
+      <!-- PAGINATION -->
+      <div class="p-4 border-t border-gray-100 flex flex-wrap justify-between items-center">
+        <div class="text-sm text-gray-500">Showing 1 to 5 of 48 results</div>
+
+        <div class="flex gap-2">
+          <button
+            class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500"
+          >
+            <
+          </button>
+
+          <button class="w-8 h-8 flex items-center justify-center rounded bg-blue-600 text-white">
+            1
+          </button>
+
+          <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-200">
+            2
+          </button>
+
+          <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-200">
+            3
+          </button>
+
+          <span class="px-1 flex items-end">...</span>
+
+          <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-200">
+            10
+          </button>
+
+          <button
+            class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500"
+          >
+            >
+          </button>
+        </div>
+      </div>
+    </app-card>
+    <!-- ==================================================================================== -->
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Branch Performance -->
+      <app-card [title]="'Branch Performance'">
+        <div class="space-y-3">
+          @for (branch of branches(); track branch.id) {
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <!-- STATUS DOT -->
+                <span
+                  class="w-3 h-3 rounded-full"
+                  [ngClass]="{
+                    'bg-green-500': branch.status === 'success',
+                    'bg-blue-500': branch.status === 'info',
+                    'bg-purple-500': branch.status === 'purple',
+                    'bg-orange-500': branch.status === 'warning',
+                    'bg-red-500': branch.status === 'danger',
+                  }"
+                ></span>
+
+                <span class="text-gray-700 text-sm">
+                  {{ branch.name }}
+                </span>
+              </div>
+
+              <div class="text-right">
+                <p class="font-semibold text-gray-900">
+                  {{ branch.applications }}
+                </p>
+
+                <p class="text-xs text-gray-400">applications</p>
+              </div>
+            </div>
+          }
+        </div>
+      </app-card>
+
+      <!-- Follow-up Status -->
+      <div class="grid col-span-2 h-auto">
+        <app-card [title]="'Follow-up Status'" [className]="'h-full '">
+          <div class="space-y-6">
+            @for (item of followups(); track item.id) {
+              <div>
+                <div class="flex justify-between mb-2 text-sm">
+                  <span class="text-gray-600">{{ item.title }}</span>
+                  <span class="font-medium text-gray-800">{{ item.value }}</span>
+                </div>
+
+                <!-- PROGRESS BAR -->
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    class="h-2 rounded-full"
+                    [style.width.%]="item.progress"
+                    [ngClass]="{
+                      'bg-green-500': item.status === 'success',
+                      'bg-blue-500': item.status === 'info',
+                      'bg-purple-500': item.status === 'purple',
+                      'bg-orange-500': item.status === 'warning',
+                      'bg-red-500': item.status === 'danger',
+                    }"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        </app-card>
+      </div>
+    </div>
+
+    <!-- ===================================================================================== -->
+
+    <app-card
+      [title]="'Recent Activity'"
+      headerClassName="border-green-200"
+      className="border border-green-200"
+    >
+      <!-- HEADER -->
+      <div card-actions class="flex">
+        <button type="button" (click)="goToApprovalsQueue()" class="text-blue-600 text-sm font-medium hover:underline cursor-pointer">View All</button>
+      </div>
+
+      <!-- ACTIVITY LIST -->
+      <div class="p-6">
+        <div class="relative">
+          <!-- vertical line -->
+          <div class="absolute left-5 top-0 bottom-0 w-px bg-green-200"></div>
+
+          @for (activity of activities(); track activity.id) {
+            <div class="flex gap-4 mb-8 relative">
+              <!-- ICON -->
+              <div
+                class="w-10 h-10 flex items-center justify-center rounded-full text-white z-10"
+                [ngClass]="{
+                  'bg-green-500': activity.status === 'approved',
+                  'bg-blue-500': activity.status === 'returned',
+                  'bg-red-500': activity.status === 'rejected',
+                  'bg-orange-500': activity.status === 'priority',
+                }"
+              >
+                @if (activity.status === 'approved') {
+                  ✓
+                }
+
+                @if (activity.status === 'returned') {
+                  ↩
+                }
+
+                @if (activity.status === 'rejected') {
+                  ✕
+                }
+
+                @if (activity.status === 'priority') {
+                  ⚑
+                }
+              </div>
+
+              <!-- CONTENT -->
+              <div class="flex-1">
+                <p class="text-gray-800 text-sm font-medium">
+                  Application {{ activity.applicationId }}
+                  <span class="text-gray-500">
+                    {{ activity.status }}
+                  </span>
+                  by
+                  <span class="font-medium">
+                    {{ activity.actionBy }}
+                  </span>
+                </p>
+
+                <p class="text-gray-500 text-sm mt-1">
+                  Customer: {{ activity.customer }} • Loan: ₹{{ activity.loanAmount }}
+                </p>
+
+                <p class="text-gray-600 text-sm mt-2">
+                  {{ activity.description }}
+                </p>
+
+                <!-- STATUS BADGE -->
+                <div class="flex items-center gap-3 mt-2">
+                  <span
+                    class="text-xs px-2 py-1 rounded-full font-medium"
+                    [ngClass]="{
+                      'bg-green-100 text-green-700': activity.status === 'approved',
+                      'bg-blue-100 text-blue-700': activity.status === 'returned',
+                      'bg-red-100 text-red-700': activity.status === 'rejected',
+                      'bg-orange-100 text-orange-700': activity.status === 'priority',
+                    }"
+                  >
+                    @if (activity.status === 'approved') {
+                      Approved
+                    }
+
+                    @if (activity.status === 'returned') {
+                      Returned
+                    }
+
+                    @if (activity.status === 'rejected') {
+                      Rejected
+                    }
+
+                    @if (activity.status === 'priority') {
+                      Priority Review
+                    }
+                  </span>
+
+                  <span class="text-xs text-gray-400">
+                    {{ activity.time }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </app-card>
+  </div>
+</div>

@@ -1,0 +1,620 @@
+<div class="relative bg-gray-50 min-h-screen">
+  <div class="grid grid-cols-1 md:grid-cols-5 mb-3 p-6 md:mb-6 gap-4">
+    <div class="col-span-3 h-full">
+      <div class="flex w-full h-full">
+        <!-- ==============================================
+             V4: OPERATIONS COMMAND (ULTRA-PREMIUM)
+             ============================================== -->
+        <div class="ultra-premium-v4 h-full">
+          <!-- <div class="ambient-glow"></div> -->
+          <!-- <div class="v4-deco-icon">
+             <img [src]="img.BALANCE_SCALE" alt="Decorative Scale" />
+          </div> -->
+
+          <div class="glass-card animate-up">
+            <!-- <h1 class="v4-title">
+              Operations <span class="gold-gradient-text">Command</span> Portal
+            </h1> -->
+
+            <h1 class="v4-title">
+              Welcome back, <span class="gold-gradient-text">Vijay</span>.
+              <!-- Your strategic appraisal queue is ready for processing. -->
+            </h1>
+
+            <div class="v4-badge-row">
+              <div class="v4-badge">
+                <span class="v4-dot"></span>
+                <span class="v4-label">4 Priority Appraisals</span>
+              </div>
+
+              <!-- <div class="flex items-center gap-2 px-4 py-2 border border-white/5 bg-white/5 rounded-xl">
+                 <img [src]="img.GREEN_SECURITY_SHIELS_CHECK" class="w-4 h-4" alt="Secure" />
+                 <span class="text-xs text-slate-400 font-medium tracking-tight">System Status: <span class="text-emerald-400">Peak Performance</span></span>
+              </div> -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================
+             ARCHIVED VERSIONS (HISTORY)
+             ============================================== -->
+
+        <!-- V3: EXECUTIVE GATEWAY (OBSIDIAN) 
+        <div
+          class="flex items-center relative w-full rounded-2xl overflow-hidden h-full premium-header-bg"
+        >
+          <div class="gold-pattern"></div>
+          <div class="relative px-6 py-6 md:px-12 md:py-10 z-10 w-full flex items-center justify-between">
+            <div class="header-glass-content max-w-2xl animate-fade-in">
+              <div class="flex flex-col gap-4">
+                <h1
+                  class="font-[Manrope] font-extrabold text-4xl leading-[48px] tracking-tight gold-text-contrast"
+                >
+                  Executive Gateway: <span class="highlight">Vijay's</span> Operations Center
+                </h1>
+                <div class="flex flex-wrap items-center gap-6 mt-2">
+                  <div class="status-badge">
+                    <span class="pulse-dot"></span>
+                    8 Priority Appraisals
+                  </div>
+                  <p class="sub-text-contrast flex items-center gap-2 text-sm">
+                    <span class="text-white/20">|</span>
+                    Intelligent verification active: <span class="text-emerald-400 font-medium">98.4% Confidence</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="hidden lg:block opacity-20 transform translate-x-12">
+               <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="80" stroke="#b08d1a" stroke-width="0.5" stroke-dasharray="4 4" />
+                <circle cx="100" cy="100" r="60" stroke="#fceabb" stroke-width="0.2" />
+               </svg>
+            </div>
+          </div>
+        </div>
+        -->
+
+        <!-- V2: RICH GOLD GRADIENT 
+        <div
+          class="flex items-center relative w-full rounded-2xl overflow-hidden border border-[#B08D1A]/30 h-full premium-header-bg shadow-lg shadow-yellow-500/10"
+        >
+          <div class="gold-pattern"></div>
+          <div class="relative px-6 py-5 md:px-8 md:py-6 z-10">
+            <h1
+              class="font-[Manrope] font-extrabold text-4xl leading-[40px] tracking-[-1.8px] align-middle gold-text-contrast"
+            >
+              Good Morning, Vijay.
+            </h1>
+            <p class="mt-2 font-[Inter] text-xs md:text-lg font-semibold sub-text-contrast">
+              <span class="font-semibold opacity-80">Command Status:</span>
+              <span class="text-[#854d0e] font-bold tracking-wide uppercase">
+                8 Pending Appraisals
+              </span>
+              <span class="mx-1">•</span>
+              <span class="font-semibold opacity-80">System check complete.</span>
+            </p>
+          </div>
+        </div>
+        -->
+
+        <!-- V1: ORIGINAL GOLD TEXTURE 
+        <div
+          class="flex items-center relative w-full rounded-2xl overflow-hidden border border-[#E5E7EB] h-full"
+        >
+          <img
+            [src]="img.GOLD_TEXTURE"
+            alt="gold background"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-[#F5E6C8]/70"></div>
+          <div class="relative px-6 py-5 md:px-8 md:py-6">
+            <h1
+              class="font-[Manrope] font-extrabold text-4xl leading-[40px] tracking-[-1.8px] align-middle text-[#0F172A]"
+            >
+              Good Morning, Vijay.
+            </h1>
+            <p class="mt-2 font-[Inter] text-xs md:text-lg font-semibold text-[#475569]">
+              <span class="font-semibold">Command Status:</span>
+              <span class="text-[#B08D1A] font-bold tracking-wide uppercase">
+                8 Pending Appraisals
+              </span>
+              <span class="mx-1">•</span>
+              <span class="font-semibold">System check complete.</span>
+            </p>
+          </div>
+        </div>
+        -->
+      </div>
+    </div>
+
+    <div class="col-span-2 gap-4 w-full">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        @for (card of cardsConfig(); track card) {
+          <div
+            class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition"
+          >
+            <!-- TITLE -->
+            <div class="text-xs tracking-widest uppercase text-gray-500 font-semibold">
+              {{ card.title }}
+            </div>
+
+            <!-- VALUE -->
+            <div class="mt-2 flex items-center gap-2">
+              @if (card.showDot) {
+                <span class="w-2 h-2 rounded-full" [ngClass]="getDotClass(card.dotColorType)">
+                </span>
+              }
+
+              <span class="text-2xl font-semibold text-gray-900">
+                {{ getValue(card) }}
+              </span>
+            </div>
+
+            <!-- TREND -->
+            @if (card.showTrend) {
+              <div
+                class="mt-2 text-sm font-medium"
+                [ngClass]="{
+                  'text-green-600': card.colorType === 'success',
+                  'text-yellow-500': card.colorType === 'warning',
+                }"
+              >
+                {{ getSubText(card) }}
+              </div>
+            }
+
+            <!-- PROGRESS BAR -->
+            @if (card.showProgress) {
+              <div class="mt-3 w-full bg-gray-200 h-1 rounded">
+                <div class="h-1 rounded bg-yellow-500 w-2/3"></div>
+              </div>
+            }
+
+            <!-- SUBTEXT LABEL -->
+            @if (!card.showTrend && card.subTextKey) {
+              <div class="mt-2 text-sm text-gray-500 font-medium">
+                {{ getSubText(card) }}
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 px-6 gap-6">
+    <div class="col-span-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 items-center mb-4 md:mb-8">
+        <div class="flex items-center gap-3">
+          <h1 class="text-lg font-semibold text-gray-800">ACTIVE APPRAISAL QUEUE</h1>
+          <span class="bg-[#B08D1A] text-white text-xs font-semibold px-2 py-1">
+            {{ total() }} ACTIVE
+          </span>
+        </div>
+
+        <div class="flex md:justify-end items-center">
+          <button class="text-xs font-semibold uppercase text-[#B08D1A]">
+            + Assign New Application
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        @for (col of columns(); track col.config.status_key) {
+          <div class="bg-gray-200/60 rounded-xl p-4 flex flex-col h-[500px]">
+            <div class="flex justify-between mb-4">
+              <span class="text-[11px] font-semibold text-gray-500">
+                {{ col.config.title }} ({{ col.items.length }})
+              </span>
+
+              <span
+                class="w-2 h-2 rounded-full"
+                [ngClass]="{
+                  'bg-blue-500': col.config.status_key === 'PENDING',
+                  'bg-green-500': col.config.status_key === 'COMPLETED',
+                  'bg-yellow-500': col.config.status_key === 'ALL',
+                }"
+              ></span>
+            </div>
+
+            <!--  SCROLL CONTAINER -->
+            <div
+              #scrollContainer
+              class="space-y-4 max-h-[500px] overflow-y-auto pr-1 scrollbar"
+              (scroll)="onScroll(scrollContainer, col)"
+            >
+              @for (item of col.items; track item.id) {
+                <div
+                  class="bg-white rounded-md p-4 shadow-sm"
+                  [ngClass]="{
+                    'border border-yellow-400': col.config.status_key === 'COMPLETED',
+                    'border border-gray-200': col.config.status_key !== 'COMPLETED',
+                  }"
+                  (click)="onCardClick(item)"
+                  (keydown.enter)="onCardClick(item)"
+                  tabindex="0"
+                >
+                  <div class="flex justify-between mb-2">
+                    <span class="text-[11px] text-gray-400"> #{{ item.id }} </span>
+
+                    <span class="text-[10px] bg-gray-100 px-2 py-1 rounded">
+                      {{ item.type }}
+                    </span>
+                  </div>
+
+                  <div class="text-sm font-semibold text-gray-900">
+                    {{ item.customerName }}
+                  </div>
+
+                  <div class="flex justify-between mt-2">
+                    <span class="text-yellow-600 font-semibold text-sm"> {{ item.weight }}g </span>
+
+                    <!-- <span
+                class="w-2 h-2 rounded-full"
+                [ngClass]="{
+                  'bg-green-500': item.status === 'COMPLETED',
+                  'bg-gray-300': item.status === 'PENDING'
+                }"
+              ></span> -->
+                    <div>
+                      @if (item.status === 'PENDING') {
+                        <img [src]="img.CHECK_SOUTLINE" alt="pending" />
+                      }
+                      @if (item.status === 'COMPLETED') {
+                        <img [src]="img.HOLLOW_CLOCK" alt="checked" />
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!--  LOADER -->
+              @if (col.loading) {
+                <div class="text-center text-xs text-gray-400 py-2">Loading...</div>
+              }
+
+              <!--  END MESSAGE -->
+              @if (!col.hasMore && col.items.length > 0) {
+                <div class="text-center text-xs text-gray-300 py-2">No more data</div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ============================================ -->
+    <div class="col-span-1 w-full bg-[#F8FAFC] flex flex-col gap-6 font-sans">
+      <!-- ================= LIVE MARKET ================= -->
+      <div class="flex flex-col gap-3">
+        <!-- Title -->
+        <div
+          class="flex items-center gap-2 text-[#0F172A] font-semibold uppercase text-sm tracking-wide"
+        >
+          <span class="text-base"><img [src]="img.TREADS" alt="market feed" /></span>
+          <span>{{ marketTitle }}</span>
+        </div>
+
+        <!-- Card -->
+        <div
+          class="bg-white rounded-xl border border-[#E5E7EB] shadow-sm flex flex-col divide-y divide-[#E5E7EB]"
+        >
+          @for (item of marketData; track $index) {
+            <div class="flex items-center justify-between px-4 py-3">
+              <!-- Left -->
+              <div class="flex flex-col gap-0.5">
+                <!-- Label -->
+                <span class="text-[0.7rem] text-[#6B7280] font-medium tracking-wide uppercase">
+                  {{ item.label }}
+                </span>
+
+                <!-- Value -->
+                <span class="text-xl font-bold text-[#0F172A] leading-tight">
+                  {{ item.value }}
+                </span>
+              </div>
+
+              <!-- Right -->
+              <div class="flex flex-col items-end gap-0.5">
+                <!-- Change -->
+                <span
+                  class="text-[0.7rem] font-semibold"
+                  [ngClass]="item.trend === 'up' ? 'text-[#16A34A]' : 'text-[#DC2626]'"
+                >
+                  {{ item.change }}
+                </span>
+
+                <!-- Graph -->
+                <svg viewBox="0 0 100 40" class="w-14 h-5">
+                  <path
+                    [attr.d]="
+                      item.trend === 'up'
+                        ? 'M0 30 Q 25 10, 50 20 T 100 10'
+                        : 'M0 10 Q 25 25, 50 20 T 100 30'
+                    "
+                    fill="none"
+                    stroke-width="2"
+                    [attr.stroke]="item.trend === 'up' ? '#16A34A' : '#DC2626'"
+                  ></path>
+                </svg>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ================= VAULT SENSORS ================= -->
+      <div class="flex flex-col gap-3">
+        <!-- Title -->
+        <div
+          class="flex items-center gap-2 text-[#0F172A] font-semibold uppercase text-sm tracking-wide"
+        >
+          <span class="text-base"><img [src]="img.SENSOR" alt="Vault Sensors" /></span>
+          <span>{{ vaultTitle }}</span>
+        </div>
+
+        <!-- Card -->
+        <div class="bg-white rounded-xl border border-[#E5E7EB] shadow-sm p-4">
+          <div class="flex flex-col">
+            @for (item of vaultData; track $index; let i = $index) {
+              <div class="flex gap-3 pb-4">
+                <!-- Timeline -->
+                <div class="flex flex-col items-center">
+                  <!-- Dot -->
+                  <div class="w-2 h-2 rounded-full" [ngClass]="item.color"></div>
+
+                  <!-- Line -->
+                  @if (i !== vaultData.length - 1) {
+                    <div class="w-px flex-1 bg-[#E5E7EB] mt-1"></div>
+                  }
+                </div>
+
+                <!-- Content -->
+                <div class="flex flex-col">
+                  <!-- Title -->
+                  <span class="text-[0.8rem] font-semibold text-[#111827] leading-snug">
+                    {{ item.title }}
+                  </span>
+
+                  <!-- Time -->
+                  <span class="text-[0.7rem] text-[#6B7280]">
+                    {{ item.time }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Footer -->
+          <div class="border-t border-[#E5E7EB] pt-3 text-center">
+            <button
+              class="text-[0.7rem] font-semibold uppercase tracking-wider text-[#D97706] hover:opacity-80 transition"
+            >
+              Audit Full History
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================Table ============ -->
+
+  <app-card custom-card [className]="'!bg-gray-50 !border-none !shadow-none '" class="mt-2">
+    <div class="flex w-full items-center mb-6 gap-4 border-b border-gray-200">
+      <div class="w-full grid grid-cols-1 md:grid-cols-3 items-center pb-4">
+        <div class="flex col-span-3 md:col-span-2 gap-4 w-full">
+          <h3 class="font-semibold text-lg uppercase">Comprehensive Application Log</h3>
+          <!-- <button
+        class="bg-gray-900 text-white text-sm px-2 py-1 uppercase flex justify-center items-center font-semibold"
+        >
+         Historical Data
+        </button> -->
+        </div>
+        <!-- <app-dropdown [placeholder]="'All Status'"></app-dropdown> -->
+        <div class="flex w-full justify-end gap-4">
+          <app-button [variant]="'outline'" [size]="'sm'"> Export CSV </app-button>
+
+          <app-button [variant]="'outline'" [size]="'sm'"> Print Archive </app-button>
+        </div>
+      </div>
+    </div>
+
+    @if (recentApplications$ | async; as rows) {
+      <div class="border border-gray-200 rounded-t-lg">
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="rows"
+          [colTemplates]="{
+            appIdTpl: appIdTpl,
+            customerTpl: customerTpl,
+            statusTpl: statusTpl,
+            goldTpl: goldTpl,
+            updatedTpl: updatedTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      </div>
+    }
+
+    <!-- APPLICATION ID -->
+    <ng-template #appIdTpl let-appId>
+      <span class="text-blue-600 font-semibold text-sm cursor-pointer hover:underline">
+        {{ appId }}
+      </span>
+    </ng-template>
+
+    <!-- CUSTOMER -->
+    <ng-template #customerTpl let-name let-row="row">
+      <div class="flex items-center gap-3">
+        <div>
+          <div class="font-semibold text-gray-900 text-sm">
+            {{ name }}
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- STATUS -->
+    <ng-template #statusTpl let-status>
+      <span
+        class="px-3 py-1 rounded-full text-xs uppercase font-bold"
+        [ngClass]="{
+          'bg-yellow-100 text-yellow-800': status === 'pending',
+          'bg-blue-100 text-blue-800': status === 'review',
+          'bg-green-100 text-green-800': status === 'completed',
+          'bg-red-100 text-red-800': status === 'rejected',
+        }"
+      >
+        <span
+          class="w-2 h-2 rounded-full"
+          [ngClass]="{
+            'bg-yellow-800': status === 'pending',
+            'bg-blue-800': status === 'review',
+            'bg-green-800': status === 'completed',
+            'bg-red-800': status === 'rejected',
+          }"
+        ></span>
+        {{
+          status === 'pending'
+            ? 'Pending'
+            : status === 'review'
+              ? 'Under Review'
+              : status === 'completed'
+                ? 'Completed '
+                : status === 'rejected'
+                  ? 'Rejected'
+                  : status
+        }}
+      </span>
+    </ng-template>
+
+    <!-- GOLD DETAILS -->
+    <ng-template #goldTpl let-row="row">
+      <div class="text-sm font-bold text-yellow-600">
+        {{ row.goldWeight }}
+        <!-- / {{ row.goldValue }} -->
+      </div>
+    </ng-template>
+
+    <!-- LAST UPDATED -->
+    <ng-template #updatedTpl let-date let-row="row">
+      <!-- <div class="font-normal text-gray-900 text-sm">
+          {{ date }}
+        </div> -->
+
+      <div class="text-xs font-semibold text-gray-500">
+        {{ row.submissionDate }}
+      </div>
+    </ng-template>
+
+    <!-- ACTIONS -->
+    <ng-template #actionsTpl let-row="row">
+      <div class="flex items-center gap-3">
+        <!-- icons -->
+        <!-- <button (click)="goToReview(row.appId)">
+            <img [src]="icons.view" alt="view" class="w-4 h-4" />
+          </button> -->
+
+        @if (row.status === 'completed') {
+          <button type="button" (click)="goToReview(row.appId)" class="text-xs font-semibold text-yellow-700 uppercase hover:underline cursor-pointer">
+            View Report
+          </button>
+        }
+
+        @if (row.status === 'pending') {
+          <button type="button" (click)="resumeAppraisal(row.appId)" class="text-xs font-semibold text-yellow-700 uppercase hover:underline cursor-pointer">
+            Resume
+          </button>
+        }
+
+        @if (row.status === 'rejected') {
+          <button type="button" (click)="goToReview(row.appId)" class="text-xs font-semibold text-yellow-700 uppercase hover:underline cursor-pointer">
+            Details
+            <!-- <img [src]="img.DOWNLOAD_GRAY" alt="download" class="w-4 h-4 grayscale" /> -->
+          </button>
+        }
+        <!-- conditional action -->
+
+        <!-- @if (row.status === 'Pending Review') {
+            <button class="px-3 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-md" (click)="goToReview(row.appId)">
+              Review Now
+            </button>
+          }
+
+          @if (row.status === 'Approved') {
+            <button class="px-3 py-1 text-xs bg-green-600 text-white rounded-md">✓ Approved</button>
+          } -->
+      </div>
+    </ng-template>
+
+    <!-- PAGINATION -->
+    <div
+      class="p-4 border border-gray-200 rounded-b-lg flex flex-wrap justify-between items-center"
+    >
+      <div class="text-sm text-gray-500">Showing 1 to 5 of 48 results</div>
+
+      <div class="flex gap-2">
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500"
+        >
+          <
+        </button>
+
+        <button class="w-8 h-8 flex items-center justify-center rounded bg-blue-600 text-white">
+          1
+        </button>
+
+        <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-200">
+          2
+        </button>
+
+        <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-200">
+          3
+        </button>
+
+        <span class="px-1 flex items-end">...</span>
+
+        <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-200">
+          10
+        </button>
+
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500"
+        >
+          >
+        </button>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- <div
+    class="fixed bottom-6 right-6 flex flex-col items-center gap-3 z-50 transition-all duration-300"
+    [class.opacity-0]="!showButtons"
+    [class.pointer-events-none]="!showButtons"
+    [class.translate-y-10]="!showButtons"
+  >
+
+
+    <button
+      (click)="onAdd()"
+      class="w-12 h-12 bg-yellow-700 text-white text-2xl rounded shadow-lg flex items-center justify-center hover:bg-yellow-700 transition"
+    >
+      +
+    </button>
+
+ 
+    <button
+      (click)="onSettings()"
+      class="w-12 h-12 bg-white text-yellow-600 border border-gray-300 rounded shadow flex items-center justify-center hover:bg-gray-100 transition"
+    >
+      <img [src]="img.SETTINGS"  class="w-6 h-6 filter brightness-0 saturate-100 invert-[42%] sepia-[92%] saturate-[620%] hue-rotate-[12deg] brightness-[95%] contrast-[95%]" >
+    </button>
+
+  </div> -->
+</div>

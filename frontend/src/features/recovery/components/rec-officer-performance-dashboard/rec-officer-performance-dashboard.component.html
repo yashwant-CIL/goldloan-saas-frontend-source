@@ -1,0 +1,331 @@
+<main class="space-y-6">
+  <section class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div class="flex flex-col">
+      <!-- <div class="iconbg p-3 rounded-lg">
+        <img src="assets/SVG/stack.svg" alt="Logo" class="w-6 h-6 brightness-0 invert" />
+      </div> -->
+      <h1 class="text-xl md:text-3xl font-semibold text-gray-900">Recovery Officers Performance</h1>
+      <p class="text-gray-500 mt-1">
+        Dashboard overview for case management and officer efficiency across all regions.
+      </p>
+    </div>
+    <div class="flex gap-3">
+      <!-- <app-button [label]="'New Application'" [icon]="img.PLUS_WHITE">
+      </app-button> -->
+      <app-dateinput placeholder="This Month"> [icon] </app-dateinput>
+      <app-button
+        [icon]="img.DOWNLOAD_GRAY"
+        [iconColor]="'#FFFFFF'"
+        [label]="'Export'"
+        className=" !bg-[#00685F] "
+        (action)="exportOfficersCsv()"
+      >
+      </app-button>
+      <!-- <button
+        class="flex items-center gap-2 px-4 py-1.5 bg-[#D97706] text-sm md:text-base border border-gray-300 text-white rounded-lg transition-colors"
+      >
+        <img [src]="img.REFRESH" alt="Export" class="w-4 h-4" />
+        Auto-Refresh: ON
+      </button> -->
+    </div>
+  </section>
+  <section>
+    <app-dashboard-metric-card [cardsConfig]="cards()"></app-dashboard-metric-card>
+  </section>
+
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="col-span-5 md:col-span-2">
+      <app-card
+        [title]="'Monthly Recovery Trends'"
+        [subtitle]="'Target vs Actual Recovered Value'"
+        className="!h-full "
+        headerClassName="!border-none !pb-0"
+        class="h-full"
+      >
+        <!-- Header -->
+        <!-- <div class="flex justify-between" card-actions>
+          <span class="text-gray-400"><app-icon [src]="img.INFO_GRAY"></app-icon></span>
+        </div> -->
+
+        <div class="relative h-80 w-full">
+          <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" [type]="'line'">
+          </canvas>
+        </div>
+      </app-card>
+    </div>
+    <div class="col-span-5 md:col-span-1">
+      <app-card
+        [title]="'Case Status Distribution'"
+        [subtitle]="'Current active pipeline'"
+        className="!h-full "
+        headerClassName="!border-none  !justify-start !flex-start !pb-0"
+        class="h-full"
+      >
+        <!-- <div class="flex" card-actions>
+          <span class="text-gray-400 text-sm cursor-pointer"
+            ><app-icon [src]="img.INFO_GRAY"></app-icon
+          ></span>
+        </div> -->
+
+        <app-pie-chart
+          [data]="reviewStatusData()"
+          [type]="'donut'"
+          [size]="'214px'"
+          [showLegend]="true"
+          [legendPosition]="'bottom'"
+          [legendAlign]="'center'"
+          [animated]="true"
+          [thickness]="5"
+        >
+        </app-pie-chart>
+      </app-card>
+    </div>
+  </section>
+
+  <!-- APPLICATION LIST -->
+  <app-card
+    title="Officer Performance List"
+    [subtitle]="'Detailed breakdown of active recovery officers'"
+  >
+    <!-- HEADER -->
+    <div class="flex items-center gap-3" card-actions>
+      <app-inputbox
+        placeholder="Search officers..."
+        [leftIcon]="img.SEARCH_ICON"
+        [size]="'sm'"
+        (valueChange)="onSearchOfficers($event)"
+      ></app-inputbox>
+
+      <button
+        type="button"
+        (click)="onFilterOfficers()"
+        class="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50"
+      >
+        <div class="flex flex-col items-center gap-[3px]">
+          <span class="w-4 h-[2px] bg-gray-500 rounded"></span>
+          <span class="w-3 h-[2px] bg-gray-500 rounded"></span>
+          <span class="w-2 h-[2px] bg-gray-500 rounded"></span>
+        </div>
+      </button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="border border-gray-200 rounded-b-2xl overflow-hidden">
+      @if (officerList$ | async; as rows) {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="rows"
+          [colTemplates]="{
+            officerTpl: officerTpl,
+            recoveredTpl: recoveredTpl,
+            escalatedTpl: escalatedTpl,
+            amountTpl: amountTpl,
+            statusTpl: statusTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+
+      <!-- OFFICER -->
+      <ng-template #officerTpl let-name let-row="row">
+        <div
+          class="flex items-center gap-3 py-1 hover:underline group hover:text-blue-700"
+          tabindex="0"
+          role="button"
+          (click)="viewApplication(row.id)"
+          (keydown.enter)="viewApplication(row.id)"
+          (keydown.space)="viewApplication(row.id)"
+        >
+          <div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden shrink-0">
+            @if (row.customerImg) {
+              <img [src]="row.customerImg" alt="" class="w-full h-full object-cover" />
+            } @else {
+              <div
+                class="w-full h-full flex items-center justify-center text-white text-xs font-bold"
+                [ngClass]="
+                  [
+                    'bg-teal-600',
+                    'bg-indigo-600',
+                    'bg-orange-600',
+                    'bg-pink-600',
+                    'bg-purple-800',
+                    'bg-blue-800',
+                    'bg-emerald-00',
+                    'bg-red-600',
+                    'bg-[#66768D]',
+                    'bg-[#5C647A]',
+                    'bg-[#E0E3E5]',
+                  ][row.officerName.length % 6]
+                "
+              >
+                {{ name.charAt(0) }}
+              </div>
+            }
+          </div>
+
+          <div>
+            <div class="text-[15px] font-semibold text-gray-900 group-hover:text-blue-700">
+              {{ name }}
+            </div>
+
+            <div class="text-xs text-gray-500 group-hover:text-blue-700">
+              ID: {{ row.officerId }}
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- RECOVERED -->
+      <ng-template #recoveredTpl let-value let-row="row">
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-medium text-gray-900">
+            {{ value }}
+          </span>
+
+          <div class="w-[58px] h-1.5 bg-gray-200 rounded-full overflow-hidden">
+            <div
+              class="h-full rounded-full"
+              [ngClass]="{
+                'bg-red-500': row.status === 'Escalated',
+                'bg-[#00685F]': row.status === 'Partial',
+                'bg-teal-600': row.status === 'Recovered',
+                'bg-blue-600': row.status === 'In-Progress',
+                'bg-purple-600': row.status === 'Legal',
+              }"
+              [style.width.%]="row.progress"
+            ></div>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- ESCALATED -->
+      <ng-template #escalatedTpl let-value>
+        <span
+          class="text-sm font-medium"
+          [ngClass]="{
+            'text-red-500': value >= 10,
+            'text-gray-800': value < 10,
+          }"
+        >
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <!-- AMOUNT -->
+      <ng-template #amountTpl let-amount>
+        <span class="text-sm font-medium text-gray-900">
+          {{ amount }}
+        </span>
+      </ng-template>
+
+      <!-- STATUS -->
+      <ng-template #statusTpl let-status>
+        <span
+          class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-medium border"
+          [ngClass]="{
+            'bg-yellow-50 text-yellow-700 border-yellow-200': status === 'Partial',
+
+            'bg-red-50 text-red-600 border-red-100': status === 'Escalated',
+
+            'bg-blue-50 text-blue-600 border-blue-100': status === 'In-Progress',
+
+            'bg-purple-50 text-purple-600 border-purple-100': status === 'Legal',
+
+            'bg-teal-50 text-teal-700 border-teal-100': status === 'Recovered',
+          }"
+        >
+          {{ status }}
+        </span>
+      </ng-template>
+
+      <!-- ACTIONS -->
+      <ng-template #actionsTpl let-row="row">
+        <div class="relative group flex justify-center">
+          <!-- 3 Dot Button -->
+          <button
+            class="flex flex-col gap-[3px] items-center justify-center p-2 rounded-md hover:bg-gray-100 transition"
+          >
+            <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+            <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+            <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+          </button>
+
+          <!-- Dropdown -->
+          <div
+            class="absolute right-0 top-9 z-20 hidden min-w-[140px] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg group-hover:block"
+          >
+            <!-- View -->
+            <button
+              class="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              (click)="viewApplication(row.id)"
+              role="button"
+              (keydown.enter)="viewApplication(row.id)"
+              (keydown.space)="viewApplication(row.id)"
+            >
+              <app-icon [src]="img.EYE" className="text-base h-4 w-4"></app-icon>
+              View
+            </button>
+
+            <!-- Edit -->
+            <button
+              class="flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              (click)="editApplication(row.id)"
+              role="button"
+              (keydown.enter)="viewApplication(row.id)"
+              (keydown.space)="viewApplication(row.id)"
+            >
+              <app-icon [src]="img.EDIT_DASH" className="text-base h-4 w-4"></app-icon>
+              Edit
+            </button>
+
+            <!-- Delete -->
+            <button
+              class="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+              (click)="deleteApplication(row.id)"
+              role="button"
+              (keydown.enter)="viewApplication(row.id)"
+              (keydown.space)="viewApplication(row.id)"
+            >
+              <app-icon [src]="img.DELETE_DUSTBIN" className="text-base h-4 w-4"></app-icon>
+              Delete
+            </button>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- PAGINATION -->
+      <div
+        class="px-5 py-4 border-t border-gray-200 flex items-center justify-between flex-wrap gap-4"
+      >
+        <div class="text-sm text-gray-600">Showing 1 to 5 of 24 Entries</div>
+
+        <div class="flex items-center gap-2">
+          <button
+            class="w-8 h-8 rounded-md border border-gray-300 flex items-center justify-center text-gray-500"
+          >
+            ‹
+          </button>
+
+          <button class="w-8 h-8 rounded-md bg-teal-700 text-white text-sm font-medium">1</button>
+
+          <button class="w-8 h-8 rounded-md border border-gray-300 text-sm text-gray-700">2</button>
+
+          <button class="w-8 h-8 rounded-md border border-gray-300 text-sm text-gray-700">3</button>
+
+          <span class="px-1 text-gray-500">...</span>
+
+          <button
+            class="w-8 h-8 rounded-md border border-gray-300 flex items-center justify-center text-gray-500"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+    </div>
+  </app-card>
+</main>

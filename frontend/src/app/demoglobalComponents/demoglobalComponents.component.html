@@ -1,0 +1,1081 @@
+<div class="p-8 space-y-8 bg-gray-50 min-h-full">
+  <h1 class="text-2xl font-bold text-gray-800">Atomic Component Demo</h1>
+
+  <!-- NEW SECTION: Stateless Demo (ValueChange) -->
+  <app-card
+    title="✨ New: Stateless Mode (ValueChange)"
+    className="bg-orange-50 border-orange-200"
+    headerClassName="border-orange-200 text-orange-900"
+    bodyClassName="space-y-4"
+    [compact]="true"
+  >
+    <div card-actions>
+      <span class="text-xs bg-orange-200 text-orange-800 px-2 py-1 rounded">No Forms Required</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+      <!-- Inputbox -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-medium text-gray-600">Inputbox</h3>
+        <app-inputbox
+          label="Search"
+          placeholder="Type here..."
+          (valueChange)="onDemoValueChange('input', $event)"
+        >
+        </app-inputbox>
+        <div
+          class="p-2 bg-white rounded border text-xs text-gray-500 font-mono overflow-hidden text-ellipsis"
+        >
+          Value: {{ demoValues['input'] || '(empty)' }}
+        </div>
+      </div>
+
+      <!-- Dropdown -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-medium text-gray-600">Dropdown</h3>
+        <app-dropdown
+          class="w-full"
+          label="Select Country"
+          [options]="countryOptions"
+          (valueChange)="onDemoValueChange('dropdown', $event)"
+          (selectionChange)="onSelectionChange('dropdown', $event)"
+        >
+        </app-dropdown>
+        <div class="p-2 bg-white rounded border text-xs text-gray-500 font-mono">
+          Value: {{ demoValues['dropdown'] || '(null)' }}
+        </div>
+      </div>
+
+      <!-- Checkbox -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-medium text-gray-600">Checkbox</h3>
+        <app-checkbox label="Confirm" (valueChange)="onDemoValueChange('checkbox', $event)">
+        </app-checkbox>
+        <div class="p-2 bg-white rounded border text-xs text-gray-500 font-mono">
+          State: {{ demoValues['checkbox'] }}
+        </div>
+      </div>
+
+      <!-- Toggle Switch -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-medium text-gray-600">Toggle</h3>
+        <app-toggleswitch label="Power" (valueChange)="onDemoValueChange('toggle', $event)">
+        </app-toggleswitch>
+        <div class="p-2 bg-white rounded border text-xs text-gray-500 font-mono">
+          State: {{ demoValues['toggle'] }}
+        </div>
+      </div>
+
+      <!-- Radio Button -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-medium text-gray-600">Radio</h3>
+        <app-radiobutton
+          [options]="sizeOptions"
+          size="sm"
+          (valueChange)="onDemoValueChange('radio', $event)"
+        >
+        </app-radiobutton>
+        <div class="p-2 bg-white rounded border text-xs text-gray-500 font-mono">
+          Value: {{ demoValues['radio'] || '(null)' }}
+        </div>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- NEW SECTION: Stateless Form Features Demo -->
+  <app-card
+    title="✨ New: Stateless Form Features (Validation & State)"
+    className="bg-purple-50 border-purple-200"
+    headerClassName="border-purple-200 text-purple-900"
+    bodyClassName="space-y-4"
+    [compact]="true"
+  >
+    <div card-actions>
+      <span class="text-xs bg-purple-200 text-purple-800 px-2 py-1 rounded"
+        >Validation • Dirty/Touched • Imperative Control</span
+      >
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Demo Input -->
+      <div class="space-y-4">
+        <h3 class="text-sm font-medium text-gray-700">Interactive Demo</h3>
+        <p class="text-xs text-gray-500">
+          Try typing (marks dirty), blurring (marks touched), or using the buttons below.
+          <br />Validators: Required, MinLength(3)
+        </p>
+
+        <app-inputbox
+          #demoInput
+          label="Validation Demo"
+          placeholder="Type at least 3 chars..."
+          [validators]="demoValidators"
+          helperText="I have internal validation state!"
+        ></app-inputbox>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button
+            (click)="resetDemoInput()"
+            class="px-3 py-1.5 text-xs font-medium bg-gray-200 hover:bg-gray-300 rounded transition"
+          >
+            Reset
+          </button>
+          <button
+            (click)="patchDemoValue()"
+            class="px-3 py-1.5 text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 rounded transition"
+          >
+            Patch Value
+          </button>
+          <button
+            (click)="markDemoDirty()"
+            class="px-3 py-1.5 text-xs font-medium bg-yellow-100 text-yellow-700 hover:bg-yellow-200 rounded transition"
+          >
+            Mark Dirty
+          </button>
+          <button
+            (click)="toggleDemoDisable()"
+            class="px-3 py-1.5 text-xs font-medium bg-gray-800 text-white hover:bg-gray-700 rounded transition"
+          >
+            {{ demoInput?.disabled ? 'Enable' : 'Disable' }}
+          </button>
+          <button
+            (click)="setDemoError()"
+            class="px-3 py-1.5 text-xs font-medium bg-red-100 text-red-700 hover:bg-red-200 rounded transition"
+          >
+            Set Custom Error
+          </button>
+        </div>
+      </div>
+
+      <!-- State Visualizer -->
+      <div class="bg-gray-900 rounded-lg p-4 font-mono text-xs text-green-400 overflow-hidden">
+        <h3 class="text-gray-400 mb-2 border-b border-gray-700 pb-1">Component State</h3>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-1">
+          <span class="text-gray-500">value:</span>
+          <span class="text-white">"{{ demoInput?.value }}"</span>
+
+          <span class="text-gray-500">valid:</span>
+          <span [class.text-green-500]="demoInput?.valid" [class.text-red-500]="!demoInput?.valid">
+            {{ demoInput?.valid }}
+          </span>
+
+          <span class="text-gray-500">invalid:</span>
+          <span
+            [class.text-red-500]="demoInput?.invalid"
+            [class.text-green-500]="!demoInput?.invalid"
+          >
+            {{ demoInput?.invalid }}
+          </span>
+
+          <span class="text-gray-500">dirty:</span>
+          <span [class.text-yellow-400]="demoInput?.dirty">{{ demoInput?.dirty }}</span>
+
+          <span class="text-gray-500">touched:</span>
+          <span [class.text-blue-400]="demoInput?.touched">{{ demoInput?.touched }}</span>
+
+          <span class="text-gray-500">pristine:</span>
+          <span>{{ demoInput?.pristine }}</span>
+
+          <span class="text-gray-500">untouched:</span>
+          <span>{{ demoInput?.untouched }}</span>
+
+          <span class="text-gray-500">disabled:</span>
+          <span [class.text-red-400]="demoInput?.disabled">{{ demoInput?.disabled }}</span>
+        </div>
+
+        <div class="mt-3 pt-2 border-t border-gray-700">
+          <span class="text-gray-500 block mb-1">errors:</span>
+          <pre class="text-red-400 whitespace-pre-wrap break-all">{{
+            demoInput?.errors | json
+          }}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- Section: Basic Variants -->
+      <app-card title="Basic Variants" bodyClassName="space-y-4" [compact]="true">
+        <app-inputbox
+          label="Default Input"
+          placeholder="Enter text..."
+          [formControl]="defaultInput"
+        ></app-inputbox>
+
+        <app-inputbox
+          label="Password Input"
+          type="password"
+          placeholder="Enter password..."
+          [formControl]="passwordInput"
+          helperText="Try toggling visibility"
+        ></app-inputbox>
+
+        <app-inputbox label="Number Input" type="number" placeholder="0.00"></app-inputbox>
+      </app-card>
+
+      <!-- Section: States -->
+      <app-card title="States" bodyClassName="space-y-4" [compact]="true">
+        <app-inputbox
+          label="Error State"
+          placeholder="Invalid input"
+          [formControl]="errorInput"
+          error="This field is required and has an error"
+          [required]="true"
+        ></app-inputbox>
+
+        <app-inputbox
+          label="Success State"
+          placeholder="Valid input"
+          [formControl]="successInput"
+          [success]="true"
+          helperText="Looks good!"
+        ></app-inputbox>
+
+        <app-inputbox label="Disabled State" [formControl]="disabledInput"></app-inputbox>
+
+        <app-inputbox
+          label="Read Only"
+          [formControl]="readonlyInput"
+          [readOnly]="true"
+        ></app-inputbox>
+      </app-card>
+
+      <!-- Section: Sizes & Icons -->
+      <app-card title="Sizes & Icons" bodyClassName="space-y-4" [compact]="true">
+        <app-inputbox
+          label="Results (Small)"
+          size="sm"
+          placeholder="Search..."
+          leftIcon="assets/SVG/Searchicon.svg"
+        ></app-inputbox>
+
+        <!-- Note: Using placeholder icons or assume assets exist. 
+            If assets don't exist, alt text will show or empty box. 
+            For demo, I'll assume standard paths or leave empty if not sure. 
+            User provided src/features, maybe I should check assets?
+            I'll use text placeholders if icons missing or generic urls. -->
+
+        <app-inputbox
+          label="Username (Medium)"
+          size="md"
+          placeholder="@username"
+          leftIcon="https://api.iconify.design/heroicons:user.svg"
+        ></app-inputbox>
+
+        <app-inputbox
+          label="Large Input (Large)"
+          size="lg"
+          placeholder="Big text here"
+        ></app-inputbox>
+
+        <app-inputbox
+          label="With Action Icon"
+          placeholder="Click the icon ->"
+          rightIcon="https://api.iconify.design/heroicons:bell.svg"
+          (rightIconClick)="onRightIconClick()"
+          helperText="Click the bell icon"
+        ></app-inputbox>
+
+        <div class="flex items-end gap-2">
+          <app-inputbox
+            class="flex-1"
+            label="Loading State"
+            placeholder="Processing..."
+            [loading]="isLoading"
+          ></app-inputbox>
+          <button (click)="toggleLoading()" class="px-4 py-2 bg-blue-500 text-white rounded mb-1">
+            Toggle
+          </button>
+        </div>
+      </app-card>
+    </div>
+
+    <!-- Buttons Demo Section -->
+    <app-card title="Buttons Demo" bodyClassName="space-y-4" [compact]="true">
+      <div class="space-y-4">
+        <div>
+          <h3 class="text-sm font-medium mb-2">Variants</h3>
+          <div class="flex flex-wrap gap-4">
+            <app-button label="Primary"></app-button>
+            <app-button label="Secondary" variant="secondary"></app-button>
+            <app-button label="Danger" variant="danger"></app-button>
+            <app-button label="Outline" variant="outline"></app-button>
+            <app-button label="Ghost" variant="ghost"></app-button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-medium mb-2">Sizes</h3>
+          <div class="flex flex-wrap items-center gap-4">
+            <app-button label="Small" size="sm"></app-button>
+            <app-button label="Medium" size="md"></app-button>
+            <app-button label="Large" size="lg"></app-button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-medium mb-2">States & Icons</h3>
+          <div class="flex flex-wrap gap-4">
+            <app-button label="Disabled" [disabled]="true"></app-button>
+            <app-button label="Loading" [loading]="true"></app-button>
+
+            <app-button label="Left Icon" icon="assets/SVG/Searchicon.svg"></app-button>
+
+            <app-button
+              label="Right Icon"
+              iconPosition="right"
+              icon="https://api.iconify.design/heroicons:arrow-right.svg"
+            ></app-button>
+
+            <app-button icon="assets/SVG/Searchicon.svg" ariaLabel="Search"></app-button>
+
+            <app-button
+              label="Custom Icon Size"
+              icon="https://api.iconify.design/heroicons:user.svg"
+              iconSize="w-6 h-6"
+              variant="outline"
+            ></app-button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-medium mb-2">Full Width & Shapes</h3>
+          <div class="space-y-2 max-w-md">
+            <app-button label="Full Width Button" [isFullWidth]="true"></app-button>
+            <div class="flex gap-2">
+              <app-button label="Pill Shape" rounded="full"></app-button>
+              <app-button label="Square" rounded="none"></app-button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-medium mb-2">Link (Anchor)</h3>
+          <div class="flex gap-4">
+            <app-button label="Go to Dashboard" href="/dashboard" variant="outline"></app-button>
+            <app-button
+              label="External Link"
+              href="https://google.com"
+              target="_blank"
+              variant="ghost"
+            ></app-button>
+          </div>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Dropdowns Demo Section -->
+    <app-card title="Dropdown Demo" bodyClassName="space-y-4" [compact]="true">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <app-dropdown
+          label="Basic Dropdown"
+          [options]="countryOptions"
+          [formControl]="dropdownControl"
+          placeholder="Select a country"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="Searchable"
+          [options]="countryOptions"
+          [isSearchable]="true"
+          [formControl]="searchableControl"
+          placeholder="Search country..."
+        ></app-dropdown>
+
+        <app-dropdown
+          label="Multi-Select"
+          [options]="statusOptions"
+          [isMulti]="true"
+          [formControl]="multiSelectControl"
+          placeholder="Select statuses"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="With Icons"
+          [options]="countryOptions"
+          size="lg"
+          placeholder="Select with icon"
+          leftIcon="assets/SVG/Globe.svg"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="Disabled"
+          [options]="countryOptions"
+          [disabled]="true"
+          placeholder="Disabled dropdown"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="Loading"
+          [options]="[]"
+          [isLoading]="true"
+          placeholder="Loading data..."
+        ></app-dropdown>
+
+        <div class="col-span-full border-t pt-4 mt-2">
+          <h3 class="text-sm font-medium text-gray-700 mb-2">✨ New: Editable Dropdown</h3>
+          <p class="text-xs text-gray-500 mb-4">
+            Type any value that isn't in the list (e.g., "Dragonfruit") and select the "Add..."
+            option.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <app-dropdown
+              label="Select or Add Fruit"
+              [options]="fruitOptions"
+              [formControl]="fruitControl"
+              [allowCustomValue]="true"
+              placeholder="Type to add new..."
+              helperText="Try typing a new fruit name"
+            ></app-dropdown>
+
+            <div class="p-3 bg-blue-50 rounded border border-blue-100 flex items-center">
+              <span class="text-sm text-blue-800">
+                Selected Value: <span class="font-bold">{{ fruitControl.value || '(none)' }}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Checkbox Demo Section -->
+    <app-card title="Checkbox Demo" bodyClassName="space-y-4" [compact]="true">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Basic Variants -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Variants</h3>
+          <div class="flex flex-col gap-3">
+            <app-checkbox label="Primary (Default)" [formControl]="checkboxControl"></app-checkbox>
+            <app-checkbox label="Secondary" variant="secondary" [checked]="true"></app-checkbox>
+            <app-checkbox label="Success" variant="success" [checked]="true"></app-checkbox>
+            <app-checkbox label="Danger" variant="danger" [checked]="true"></app-checkbox>
+          </div>
+        </div>
+
+        <!-- States -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">States</h3>
+          <div class="flex flex-col gap-3">
+            <app-checkbox label="Unchecked" [checked]="false"></app-checkbox>
+            <app-checkbox label="Checked" [checked]="true"></app-checkbox>
+            <app-checkbox label="Indeterminate" [indeterminate]="true"></app-checkbox>
+            <app-checkbox
+              label="Disabled & Checked"
+              [formControl]="disabledCheckboxControl"
+            ></app-checkbox>
+            <app-checkbox label="Disabled & Unchecked" [disabled]="true"></app-checkbox>
+          </div>
+        </div>
+
+        <!-- Sizes & Extras -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Sizes & Description</h3>
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center gap-4">
+              <app-checkbox label="Small" size="sm"></app-checkbox>
+              <app-checkbox label="Medium" size="md"></app-checkbox>
+              <app-checkbox label="Large" size="lg"></app-checkbox>
+            </div>
+
+            <app-checkbox
+              label="With Description"
+              description="This is a helpful description text below the label."
+              [checked]="true"
+            ></app-checkbox>
+
+            <app-checkbox
+              label="With Error"
+              error="You must agree to terms"
+              [required]="true"
+            ></app-checkbox>
+          </div>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Radio Button Demo Section -->
+    <app-card title="Radio Button Demo" bodyClassName="space-y-4" [compact]="true">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Vertical Layout -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Vertical Layout</h3>
+          <p class="text-xs text-gray-500">Selected: {{ radioControl.value | titlecase }}</p>
+          <app-radiobutton
+            label="Select Option"
+            [options]="colorOptions"
+            [formControl]="radioControl"
+          >
+          </app-radiobutton>
+        </div>
+
+        <!-- Horizontal Layout -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Horizontal Layout</h3>
+          <p class="text-xs text-gray-500">Selected: {{ sizeControl.value | titlecase }}</p>
+          <app-radiobutton
+            label="Select Size"
+            [options]="sizeOptions"
+            layout="horizontal"
+            [formControl]="sizeControl"
+          >
+          </app-radiobutton>
+        </div>
+
+        <!-- States -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">States & Validation</h3>
+          <div class="flex flex-col gap-6">
+            <app-radiobutton
+              label="With Description"
+              [options]="[
+                { label: 'Option A', value: 'a', description: 'Detailed info' },
+                { label: 'Option B', value: 'b' },
+              ]"
+              name="descGroup"
+              helperText="This is a group helper text"
+            >
+            </app-radiobutton>
+
+            <app-radiobutton
+              label="Disabled Group"
+              [options]="[
+                { label: 'Option 1', value: 1 },
+                { label: 'Option 2', value: 2 },
+              ]"
+              [disabled]="true"
+              name="disabledGroup"
+            >
+            </app-radiobutton>
+
+            <app-radiobutton
+              label="Error State"
+              [options]="[
+                { label: 'Choice X', value: 'x' },
+                { label: 'Choice Y', value: 'y' },
+              ]"
+              error="Please select a valid option"
+              name="errorGroup"
+            >
+            </app-radiobutton>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Layout & Real-time Selection -->
+      <div class="mt-8 border-t pt-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-medium text-gray-800">Card Layout (Real-time)</h3>
+          <button
+            (click)="resetPaymentSelection()"
+            class="text-xs text-red-600 hover:text-red-700 font-medium underline"
+          >
+            Reset Selection
+          </button>
+        </div>
+
+        <div class="p-4 bg-blue-50/50 rounded-lg space-y-4">
+          <p class="text-sm font-medium text-blue-900">
+            Selected Payment:
+            <span class="font-bold">
+              {{ paymentMethodControl.value ? (paymentMethodControl.value | titlecase) : 'None' }}
+            </span>
+          </p>
+
+          <app-radiobutton
+            [options]="paymentOptions"
+            layout="card"
+            [formControl]="paymentMethodControl"
+          >
+          </app-radiobutton>
+        </div>
+      </div>
+    </app-card>
+    <!-- Toggle Switch Demo Section -->
+    <app-card title="Toggle Switch Demo" bodyClassName="space-y-4" [compact]="true">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Basic & Sizes -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Sizes</h3>
+          <div class="flex flex-col gap-4">
+            <app-toggleswitch
+              [formControl]="basicToggle"
+              label="Small Toggle"
+              size="sm"
+            ></app-toggleswitch>
+
+            <app-toggleswitch
+              [formControl]="basicToggle"
+              label="Medium Toggle (Default)"
+              size="md"
+            ></app-toggleswitch>
+
+            <app-toggleswitch
+              [formControl]="basicToggle"
+              label="Large Toggle"
+              size="lg"
+            ></app-toggleswitch>
+          </div>
+        </div>
+
+        <!-- With Icons -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">With Icons</h3>
+          <div class="flex flex-col gap-4">
+            <app-toggleswitch
+              [formControl]="themeToggle"
+              label="Dark Mode"
+              iconType="theme"
+            ></app-toggleswitch>
+
+            <app-toggleswitch
+              [formControl]="notificationsToggle"
+              label="Enable Notifications"
+              iconType="check"
+            ></app-toggleswitch>
+          </div>
+        </div>
+
+        <!-- States -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">States</h3>
+          <div class="flex flex-col gap-4">
+            <app-toggleswitch
+              [formControl]="disabledToggle"
+              label="Disabled (On)"
+            ></app-toggleswitch>
+
+            <app-toggleswitch label="Disabled (Off)" [disabled]="true"></app-toggleswitch>
+
+            <app-toggleswitch
+              label="Read Only"
+              [readonly]="true"
+              [checked]="true"
+            ></app-toggleswitch>
+
+            <div class="flex items-center gap-2">
+              <app-toggleswitch
+                label="Loading State"
+                [loading]="isToggleLoading"
+              ></app-toggleswitch>
+              <button
+                (click)="toggleSwitchLoading()"
+                class="px-3 py-1 bg-blue-500 text-white text-xs rounded"
+              >
+                Toggle
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Labels & Custom Colors -->
+      <div class="mt-6 border-t pt-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Dual Labels (Pricing Toggle) -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-medium text-gray-500">Dual Labels (Pricing)</h3>
+            <div class="flex items-center justify-center p-4 bg-gray-50 rounded-lg">
+              <app-toggleswitch
+                [formControl]="billingToggle"
+                [showDualLabels]="true"
+                offLabel="Monthly"
+                onLabel="Yearly"
+                size="lg"
+              ></app-toggleswitch>
+            </div>
+            <p class="text-xs text-center text-gray-500">
+              Selected: {{ billingToggle.value ? 'Yearly' : 'Monthly' }} Billing
+            </p>
+          </div>
+
+          <!-- Before Change Guard -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-medium text-gray-500">Before Change Guard</h3>
+            <div class="p-4 bg-amber-50 rounded-lg space-y-3">
+              <app-toggleswitch
+                [formControl]="publicToggle"
+                label="Make Public"
+                [useBeforeChangeGuard]="true"
+                (beforeChange)="onBeforeToggleChange($event)"
+                trackOnColor="bg-green-500"
+              ></app-toggleswitch>
+              <p class="text-xs text-amber-700">
+                ⚠️ This will show a confirmation dialog before toggling.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Label Positions -->
+      <div class="mt-6 border-t pt-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-4">Label Positions</h3>
+        <div class="flex flex-wrap gap-8">
+          <app-toggleswitch label="Label on Right" labelPosition="right"></app-toggleswitch>
+
+          <app-toggleswitch label="Label on Left" labelPosition="left"></app-toggleswitch>
+        </div>
+      </div>
+    </app-card>
+
+    <app-card title="Card Demo" bodyClassName="space-y-4" [compact]="true">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Basic Card -->
+        <app-card title="Basic Card" subtitle="Simple card with title and subtitle">
+          <p class="text-gray-600">This is the body content of a basic card.</p>
+        </app-card>
+
+        <!-- Card with Icon & Hover -->
+        <app-card
+          title="Feature Card"
+          subtitle="Hover to see effect"
+          icon="https://api.iconify.design/heroicons:sparkles.svg"
+          [hoverable]="true"
+          (cardClick)="onCardClick()"
+        >
+          <p class="text-gray-600">Clicking this card will trigger an alert.</p>
+        </app-card>
+
+        <!-- Loading Card -->
+        <app-card title="Loading Card" [loading]="isCardLoading">
+          <p class="text-gray-600">This content won't be visible until loading is false.</p>
+        </app-card>
+
+        <!-- Expandable Card -->
+        <app-card
+          title="Expandable Card"
+          subtitle="Click arrow to toggle"
+          [expandable]="true"
+          [expanded]="true"
+        >
+          <div class="space-y-2">
+            <p class="text-gray-600">This content is collapsible.</p>
+            <p class="text-gray-600">You can toggle the visibility using the header arrow.</p>
+          </div>
+        </app-card>
+
+        <!-- Custom Style Card -->
+        <app-card
+          title="Custom Style"
+          headerClassName="bg-blue-50 text-blue-700"
+          className="border-blue-200"
+        >
+          <p class="text-blue-600">This card applies custom classes to the header and wrapper.</p>
+        </app-card>
+      </div>
+
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8 pt-8 border-t border-gray-200"
+      >
+        <!-- Icon Background Card -->
+        <app-card
+          title="Icon Background"
+          subtitle="Custom icon style"
+          icon="https://api.iconify.design/heroicons:cube.svg"
+          iconClassName="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-lg p-2"
+        >
+          <p class="text-gray-600">
+            This card uses <code>iconClassName</code> to add a background to the icon.
+          </p>
+        </app-card>
+      </div>
+    </app-card>
+
+    <!-- Toast Notification Demo Section -->
+    <app-card title="Toast Notification Demo" bodyClassName="space-y-4" [compact]="true">
+      <p class="text-sm text-gray-600 mb-4">
+        Click the buttons below to test different toast notification scenarios. Try triggering
+        multiple toasts to see the stacking behavior!
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Toast Types -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Toast Types</h3>
+          <div class="flex flex-wrap gap-3">
+            <button
+              (click)="showSuccessToast()"
+              class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              ✓ Success
+            </button>
+            <button
+              (click)="showErrorToast()"
+              class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              ✕ Error
+            </button>
+            <button
+              (click)="showWarningToast()"
+              class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              ⚠ Warning
+            </button>
+            <button
+              (click)="showInfoToast()"
+              class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              ℹ Info
+            </button>
+          </div>
+        </div>
+
+        <!-- Special Features -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Special Features</h3>
+          <div class="flex flex-wrap gap-3">
+            <button
+              (click)="showActionableToast()"
+              class="px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              With Undo Action
+            </button>
+            <button
+              (click)="showRichToast()"
+              class="px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              Rich Theme
+            </button>
+          </div>
+        </div>
+
+        <!-- Advanced Scenarios -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Advanced Scenarios</h3>
+          <div class="flex flex-wrap gap-3">
+            <button
+              (click)="showStackingDemo()"
+              class="px-4 py-2 bg-violet-500 hover:bg-violet-600 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              Stacking Demo (4x)
+            </button>
+            <button
+              (click)="showPromiseToast()"
+              class="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              Promise (Success)
+            </button>
+            <button
+              (click)="showPromiseErrorToast()"
+              class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              Promise (Error)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dismiss All -->
+      <div class="mt-6 pt-4 border-t">
+        <button
+          (click)="dismissAllToasts()"
+          class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium rounded-lg transition-colors"
+        >
+          Dismiss All Toasts
+        </button>
+        <span class="ml-3 text-xs text-gray-500">
+          Tip: Hover over the toast stack to expand. Swipe or click ✕ to dismiss individual toasts.
+        </span>
+      </div>
+    </app-card>
+
+    <!-- File Upload Demo Section -->
+    <app-card title="File Upload Demo" bodyClassName="space-y-4" [compact]="true">
+      <p class="text-sm text-gray-600 mb-4">
+        A comprehensive file upload component supporting drag-and-drop, validation, previews, and
+        progress tracking. Try uploading images, documents, or test the avatar variant!
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Zone Variant - Single File -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Single File Upload</h3>
+          <app-uploadinput
+            [formControl]="singleFileControl"
+            accept="image/*,.pdf,.doc,.docx"
+            [maxSize]="5242880"
+            helperText="Images, PDF, Word (max 5MB)"
+            (filesChange)="uploadedFiles = $event"
+          ></app-uploadinput>
+          <p class="text-xs text-gray-400">
+            Value: {{ singleFileControl.value ? singleFileControl.value.name : 'None' }}
+          </p>
+        </div>
+
+        <!-- Zone Variant - Multiple Files -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Multiple Files</h3>
+          <app-uploadinput
+            [formControl]="multiFileControl"
+            [multiple]="true"
+            [maxFiles]="5"
+            accept="image/*"
+            label="Upload your photos"
+            helperText="Up to 5 images, max 5MB each"
+          ></app-uploadinput>
+        </div>
+
+        <!-- Avatar Variant -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Avatar Upload</h3>
+          <div class="flex items-center gap-6">
+            <app-uploadinput
+              [formControl]="avatarControl"
+              variant="avatar"
+              accept="image/*"
+              [maxSize]="2097152"
+              avatarSize="lg"
+            ></app-uploadinput>
+            <div>
+              <p class="text-sm font-medium text-gray-700">Profile Photo</p>
+              <p class="text-xs text-gray-400">Click or drag to upload</p>
+              <p class="text-xs text-gray-400">PNG, JPG (max 2MB)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Validation States -->
+      <div class="mt-6 border-t pt-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-4">Validation States</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Disabled -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-medium text-gray-400">Disabled</h4>
+            <app-uploadinput [disabled]="true" helperText="Upload is disabled"></app-uploadinput>
+          </div>
+
+          <!-- Error State -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-medium text-gray-400">Error State</h4>
+            <app-uploadinput
+              error="Please upload a valid document"
+              helperText="Required field"
+            ></app-uploadinput>
+          </div>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Date Input Demo Section -->
+    <app-card title="Date Input Demo" bodyClassName="space-y-4" [compact]="true">
+      <p class="text-sm text-gray-600 mb-4">
+        Demonstration of the Date Input component with various configurations.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Basic Date Input -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Basic Date Input</h3>
+          <app-dateinput label="Select a Date" [formControl]="dateControl1"></app-dateinput>
+          <p class="text-xs text-gray-400">Selected: {{ dateControl1.value | date: 'fullDate' }}</p>
+        </div>
+
+        <!-- With Min/Max Constraints -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Min/Max Constraints</h3>
+          <p class="text-xs text-gray-400">Min: Today, Max: 7 days from now</p>
+          <app-dateinput
+            label="Delivery Date"
+            [formControl]="dateControl2"
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+          ></app-dateinput>
+          <p class="text-xs text-gray-400">Selected: {{ dateControl2.value | date: 'fullDate' }}</p>
+        </div>
+
+        <!-- Disabled Dates -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Disabled Dates</h3>
+          <p class="text-xs text-gray-400">Weekends are disabled</p>
+          <app-dateinput
+            label="Work Day"
+            [formControl]="dateControl3"
+            [isDateDisabled]="disableWeekends"
+          ></app-dateinput>
+          <p class="text-xs text-gray-400">Selected: {{ dateControl3.value | date: 'fullDate' }}</p>
+        </div>
+
+        <!-- Date Range Selection -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Date Range</h3>
+          <p class="text-xs text-gray-400">Select start and end dates</p>
+          <app-dateinput
+            label="Statement Period"
+            mode="range"
+            [formControl]="rangeControl"
+          ></app-dateinput>
+          <p class="text-xs text-gray-400">
+            Selected: {{ rangeControl.value?.start | date: 'mediumDate' }} -
+            {{ rangeControl.value?.end | date: 'mediumDate' }}
+          </p>
+        </div>
+
+        <!-- Quick Select -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Quick Select</h3>
+          <p class="text-xs text-gray-400">With sidebar presets</p>
+          <app-dateinput
+            label="Filter By"
+            mode="range"
+            [showQuickSelect]="true"
+            [formControl]="quickSelectControl"
+          ></app-dateinput>
+          <p class="text-xs text-gray-400">
+            Selected: {{ quickSelectControl.value?.start | date: 'mediumDate' }} -
+            {{ quickSelectControl.value?.end | date: 'mediumDate' }}
+          </p>
+        </div>
+      </div>
+    </app-card>
+    <!-- Icon Component Demo Section -->
+    <app-card title="Icon Component Demo" bodyClassName="space-y-4" [compact]="true">
+      <p class="text-sm text-gray-600 mb-4">
+        Dynamic SVG icon component that supports custom colors using CSS masking.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Basic Usage -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Basic Usage (Default Behavior)</h3>
+          <p class="text-xs text-gray-400">Renders exactly like a normal img tag.</p>
+          <div class="p-4 border rounded-lg flex items-center justify-center bg-gray-50">
+            <app-icon [src]="img.GRAPH_BLUE" className="w-12 h-12"></app-icon>
+          </div>
+        </div>
+
+        <!-- Custom Color (HEX) -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Custom Color (HEX & Names)</h3>
+          <p class="text-xs text-gray-400">
+            Pass any valid CSS color string like '#3B82F6' or 'red'.
+          </p>
+          <div class="p-4 border rounded-lg flex gap-6 items-center justify-center bg-gray-50">
+            <app-icon [src]="img.GRAPH_BLUE" color="#3B82F6" className="w-12 h-12"></app-icon>
+            <app-icon [src]="img.GRAPH_BLUE" color="red" className="w-12 h-12"></app-icon>
+          </div>
+        </div>
+
+        <!-- Multiple Icons with Different Colors -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-gray-500">Global Uniformity</h3>
+          <p class="text-xs text-gray-400">Easily theme application icons using mask-image.</p>
+          <div class="p-4 border rounded-lg flex gap-4 items-center justify-center bg-gray-50">
+            <app-icon [src]="img.CHECK" color="#10B981" className="w-10 h-10"></app-icon>
+            <app-icon
+              [src]="img.CROSS_ROUND_HOLLOW"
+              color="#EF4444"
+              className="w-10 h-10"
+            ></app-icon>
+            <app-icon [src]="img.HAMMER_GRAY" color="#8B5CF6" className="w-10 h-10"></app-icon>
+            <app-icon
+              [src]="img.CLOCK_GRAY_ROUNDED_HALF"
+              color="#F59E0B"
+              className="w-10 h-10"
+            ></app-icon>
+          </div>
+        </div>
+      </div>
+    </app-card>
+  </app-card>
+</div>

@@ -1,0 +1,137 @@
+<app-card title="Loan Summary & Final Calculations" [icon]="img.ICON_3_GREEN" class="block w-full">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 mb-8">
+    <!-- Left: Loan Details -->
+    <div>
+      <h4 class="font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">Loan Details</h4>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between">
+          <span class="text-gray-500">Final Loan Amount:</span>
+          <span class="font-bold text-gray-900">{{
+            summary().finalLoanAmount | currency: 'INR' : 'symbol' : '1.0-0'
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">Tenure Selected:</span>
+          <span class="font-bold text-gray-900">{{ summary().tenureSelected }} months</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">Interest Rate Applied:</span>
+          <span class="font-bold text-gray-900">{{ summary().interestRate }}% p.a.</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">Penal Interest Rate:</span>
+          <span class="font-semibold text-red-500">{{ summary().penalInterestRate }}% p.m.</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">EMI Amount:</span>
+          <span class="font-bold text-green-600">{{
+            summary().emiAmount | currency: 'INR' : 'symbol' : '1.0-0'
+          }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Financial Summary -->
+    <div>
+      <h4 class="font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">Financial Summary</h4>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between">
+          <span class="text-gray-500">Total Interest Payable:</span>
+          <span class="font-bold text-gray-900">{{
+            summary().totalInterestPayable | currency: 'INR' : 'symbol' : '1.0-0'
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">Processing Fee (1%):</span>
+          <span class="font-bold text-gray-900">{{
+            summary().processingFee | currency: 'INR' : 'symbol' : '1.0-0'
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">Other Charges:</span>
+          <span class="font-bold text-gray-900">{{
+            summary().otherCharges | currency: 'INR' : 'symbol' : '1.0-0'
+          }}</span>
+        </div>
+
+        <div class="pt-3 mt-1 border-t border-gray-100 flex justify-between text-base">
+          <span class="font-bold text-gray-700">Total Payable:</span>
+          <span class="font-bold text-blue-600">{{
+            summary().totalPayable | currency: 'INR' : 'symbol' : '1.0-0'
+          }}</span>
+        </div>
+
+        <div class="flex justify-between text-base">
+          <span class="font-bold text-gray-700">Disbursement Amount:</span>
+          <span class="font-bold text-green-600">{{
+            summary().disbursementAmount | currency: 'INR' : 'symbol' : '1.0-0'
+          }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Table -->
+  <div class="bg-gray-50 rounded-xl p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h4 class="font-bold text-gray-800">EMI Payment Schedule (Preview)</h4>
+      <button class="text-blue-600 text-sm font-medium hover:underline flex items-center gap-1">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Download Complete Schedule
+      </button>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead>
+          <tr class="text-gray-500 border-b border-gray-200">
+            <th class="pb-3 font-semibold">EMI No.</th>
+            <th class="pb-3 font-semibold">Due Date</th>
+            <th class="pb-3 font-semibold text-right">Principal</th>
+            <th class="pb-3 font-semibold text-right">Interest</th>
+            <th class="pb-3 font-semibold text-right">EMI Amount</th>
+            <th class="pb-3 font-semibold text-right">Balance</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          @for (item of schedule(); track item.no) {
+            <tr>
+              <td class="py-3 text-gray-600">{{ item.no }}</td>
+              <td class="py-3 text-gray-600">{{ item.dueDate }}</td>
+              <td class="py-3 text-right text-gray-900">
+                {{ item.principal | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </td>
+              <td class="py-3 text-right text-gray-900">
+                {{ item.interest | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </td>
+              <td class="py-3 text-right font-medium text-gray-900">
+                {{ item.emi | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </td>
+              <td class="py-3 text-right text-gray-600">
+                {{ item.balance | currency: 'INR' : 'symbol' : '1.0-0' }}
+              </td>
+            </tr>
+          }
+          @if (schedule().length > 3) {
+            <tr>
+              <td colspan="6" class="py-2 text-center text-gray-400 text-xs">...</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</app-card>

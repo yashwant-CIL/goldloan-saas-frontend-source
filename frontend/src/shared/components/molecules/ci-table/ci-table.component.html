@@ -1,0 +1,76 @@
+<div class="w-[100%] flex flex-wrap overflow-x-auto">
+  <table class="w-[100%] border-collapse">
+    <!-- HEADER -->
+    <thead
+      class="top-0 w-[100%] shadow-sm z-10"
+      [class.sticky]="config.stickyHeader"
+      [ngStyle]="{ background: config.headerBg || '#F9FAFB' }"
+    >
+      <tr>
+        @for (col of columns; track col.key) {
+          <th
+            (click)="sort(col)"
+            [ngClass]="col.headerClass"
+            [ngStyle]="col.headerStyle"
+            class="px-4 py-3 text-xs font-semibold text-gray-500 cursor-pointer select-none whitespace-nowrap border-b border-gray-200"
+          >
+            {{ col.label }}
+
+            <!-- sorting -->
+            @if (col.sortable) {
+              @if (sortKey === col.key && sortDirection === 'asc') {
+                <span></span>
+              }
+              @if (sortKey === col.key && sortDirection === 'desc') {
+                <span></span>
+              }
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <!-- BODY -->
+    <tbody>
+      @for (row of rows; let i = $index; track i) {
+        <tr
+          class="border-b border-gray-200"
+          [ngClass]="[getRowClass(row), config.zebra && i % 2 !== 0 ? 'bg-gray-50' : '']"
+        >
+          @for (col of columns; track col.key) {
+            <td class="px-4 py-3 whitespace-nowrap fs-sm" [ngClass]="getCellClass(col, row)">
+              <!-- Template rendering (dynamic keys safe) -->
+              @if (col['template'] && colTemplates[col['template']]) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    colTemplates[col['template']];
+                    context: { $implicit: row[col.key], row: row }
+                  "
+                ></ng-container>
+              } @else {
+                @if (isPipeFormat(col)) {
+                  {{ getCellValue(row, col) | ciFormat: col.format }}
+                } @else {
+                  {{
+                    typeof col.format === 'function' ? col.format(row[col.key], row) : row[col.key]
+                  }}
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+    @if (footerTemplate()) {
+      <tfoot>
+        <tr class="bg-gray-50 border-t-2 border-gray-300">
+          <td [attr.colspan]="columns.length" class="p-0">
+            <ng-container
+              *ngTemplateOutlet="footerTemplate(); context: { rows: rows }"
+            ></ng-container>
+          </td>
+        </tr>
+      </tfoot>
+    }
+  </table>
+</div>

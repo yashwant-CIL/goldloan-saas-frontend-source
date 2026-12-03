@@ -1,0 +1,74 @@
+<main class="p-6">
+  <!-- <app-card custom-card bodyClassName=""> -->
+  <!-- <app-card bodyClassName="flex items-center justify-center  min-h-screen bg-white px-4"> -->
+
+  <app-card>
+    <div class="min-h-[78vh] flex flex-col items-center justify-center">
+      <!-- Illustration -->
+      <section class="flex flex-col w-full items-center justify-center">
+        <div
+          class="relative flex items-center justify-center w-40 h-40 md:w-50 md:h-50 rounded-full border border-10 border-[#EFF6FF] bg-white shadow-[0_0_50px_rgba(59,130,246,0.08)]"
+        >
+          <!-- Icon -->
+          <div class="relative z-10 flex items-center justify-center w-20 h-20 rounded-full">
+            <app-icon
+              [src]="img.BUILDING_FILL"
+              className="w-20 h-20 mt-1"
+              color="#BFDBFE"
+            ></app-icon>
+
+            <!-- Lock -->
+            <div
+              class="absolute -bottom-1 -right-0.5 flex items-center justify-center w-9 h-9 rounded-full bg-white shadow-lg border border-slate-100"
+            >
+              <app-icon
+                [src]="img.FILL_TRIANGLE_INFO"
+                className="w-5 h-5 mt-1"
+                color="#F59E0B"
+              ></app-icon>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Title -->
+
+      <h2 class="mt-6 text-xl md:text-3xl font-bold text-[#111827]">
+        No Cities or Villages Available
+      </h2>
+
+      <!-- Description -->
+
+      <p class="mt-4 max-w-sm text-center text-sm md:text-base leading-relaxed text-[#6B7280]">
+        It looks like you haven't added any districts to your geographic database yet. Start
+        building your data hierarchy by adding your first district.
+      </p>
+      <!-- Buttons -->
+
+      <div class="mt-8 flex flex-wrap justify-center gap-5">
+        <!-- Primary -->
+
+        <button
+          type="button"
+          (click)="addNewCityVilage()"
+          class="flex h-12 min-w-[250px] items-center justify-center gap-2 rounded-xl bg-[#3B82F6] px-8 text-base font-semibold text-white shadow-lg transition hover:-translate-y-1 hover:bg-[#003EC7]"
+        >
+          <app-icon [src]="img.PLUS" className="w-4 h-4 mt-2" color="#FFFFFF"></app-icon>
+
+          Add New City / Village
+        </button>
+
+        <!-- Secondary -->
+
+        <button
+          class="flex h-12 min-w-[250px] items-center justify-center gap-2 rounded-xl border border-gray-400 bg-white px-8 text-[17px] font-semibold text-slate-700 transition hover:-translate-y-1 hover:border-slate-400 hover:bg-slate-50"
+        >
+          <app-icon [src]="img.STARS_SHINE" className="w-5 h-5 mt-1"></app-icon>
+
+          Import City / Village Data
+        </button>
+      </div>
+      <!-- </div> -->
+    </div>
+  </app-card>
+  <!-- </app-card> -->
+</main>

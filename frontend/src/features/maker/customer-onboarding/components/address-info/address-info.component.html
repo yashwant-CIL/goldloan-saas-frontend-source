@@ -1,0 +1,156 @@
+<div class="space-y-6">
+  @if (isLoading) {
+    <div class="loader-container">
+      <div class="spinner"></div>
+      <p>Loading address information...</p>
+    </div>
+  } @else {
+    @if (addressForm) {
+      <div class="px-2 md:px-4" [formGroup]="addressForm">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-1 h-8 section-indicator rounded-full"></div>
+          <h2 class="text-xl font-bold text-gray-900">Address Information</h2>
+        </div>
+
+        <!-- ================= PERMANENT ================= -->
+        @if (permanentAddress) {
+          <div [formGroup]="permanentAddress" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2 font-semibold">Permanent Address</div>
+
+            @for (field of permanentFields; track field.key) {
+              <div
+                [ngClass]="field.key.includes('addressLine') ? 'md:col-span-2' : 'md:col-span-1'"
+              >
+                <!-- TEXT -->
+                @if (field.type === 'text') {
+                  <app-inputbox
+                    [formControlName]="field.key"
+                    type="text"
+                    [label]="field.label || ''"
+                    [placeholder]="'Enter ' + field.label"
+                    [error]="getError(field.key, permanentAddress)"
+                  >
+                  </app-inputbox>
+                }
+
+                <!-- DROPDOWN -->
+                @if (field.type === 'dropdown') {
+                  <app-dropdown
+                    [formControlName]="field.key"
+                    [label]="field.label || ''"
+                    [options]="field.options || []"
+                    [placeholder]="'Select ' + field.label"
+                    (selectionChange)="selectionChange($event, field.key, 'permanent')"
+                    [error]="getError(field.key, permanentAddress)"
+                  >
+                  </app-dropdown>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- CHECKBOX -->
+        <div class="mt-6">
+          <app-checkbox
+            formControlName="currentSameAsPermanent"
+            label="Current address same as permanent"
+            (valueChange)="onSameAsPermanentToggle()"
+          >
+          </app-checkbox>
+        </div>
+
+        <!-- ================= CURRENT ================= -->
+        @if (currentAddress) {
+          <div [formGroup]="currentAddress" class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+            <div class="md:col-span-2 font-semibold">Current Address</div>
+
+            @for (field of currentFields; track field.key) {
+              @if (field.type === 'text') {
+                <app-inputbox
+                  [formControlName]="field.key"
+                  type="text"
+                  [label]="field.label || ''"
+                  [placeholder]="'Enter ' + field.label"
+                  [error]="getError(field.key, currentAddress)"
+                >
+                </app-inputbox>
+              }
+
+              @if (field.type === 'dropdown') {
+                <app-dropdown
+                  [formControlName]="field.key"
+                  [label]="field.label || ''"
+                  [options]="field.options || []"
+                  [placeholder]="'Select ' + field.label"
+                  (selectionChange)="selectionChange($event, field.key, 'current')"
+                  [error]="getError(field.key, currentAddress)"
+                >
+                </app-dropdown>
+              }
+            }
+          </div>
+        }
+
+        <!-- ================= ADDITIONAL ================= -->
+        @if (additionalAddresses.controls.length > 0) {
+          <div formArrayName="additionalAddresses">
+            @for (group of additionalAddresses.controls; let i = $index; track i) {
+              <div [formGroupName]="i" class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <!-- HEADER -->
+                <div class="md:col-span-2 flex justify-between items-center font-semibold">
+                  <span>{{ getAddressTypeLabel(group.get('type')?.value) }} Address</span>
+                  <app-button
+                    [variant]="'outline'"
+                    [icon]="img.DELETE_DUSTBIN"
+                    [className]="'border-none'"
+                    (action)="removeBusinessAddress(i)"
+                  >
+                  </app-button>
+                </div>
+
+                @for (field of getAdditionalFields(i); track field.key) {
+                  <div [ngClass]="field.key.includes('type') ? 'md:col-span-2' : 'md:col-span-1'">
+                    @if (field.type === 'text') {
+                      <app-inputbox
+                        [formControlName]="field.key"
+                        type="text"
+                        [label]="field.label || ''"
+                        [placeholder]="'Enter ' + field.label"
+                        [error]="getError(field.key, group)"
+                      >
+                      </app-inputbox>
+                    }
+
+                    @if (field.type === 'dropdown') {
+                      <app-dropdown
+                        [formControlName]="field.key"
+                        [label]="field.label || ''"
+                        [options]="field.options || []"
+                        [placeholder]="'Select ' + field.label"
+                        (selectionChange)="selectionChange($event, field.key, 'additional', i)"
+                        [error]="getError(field.key, group)"
+                      >
+                      </app-dropdown>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ADD BUTTON -->
+        <app-button
+          [variant]="'outline'"
+          [className]="'w-full mt-4 border-2 border-blue-700 border-dashed'"
+          [label]="' Add Address'"
+          [icon]="img.PLUS"
+          (action)="addBusinessAddress()"
+        >
+        </app-button>
+      </div>
+    }
+  }
+</div>

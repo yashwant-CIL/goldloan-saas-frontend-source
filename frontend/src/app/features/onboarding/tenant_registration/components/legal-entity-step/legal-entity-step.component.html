@@ -1,0 +1,460 @@
+<div [formGroup]="form" class="space-y-6">
+  <!-- Section 1: Statutory Entity Identity -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-lg bg-indigo-600/10 text-indigo-600 flex items-center justify-center font-bold text-lg"
+        >
+          🏛️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-bold text-slate-800">Statutory Legal Entity Constitution</h2>
+            <span
+              class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200"
+            >
+              ★ Primary Operating Entity
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Legal entity code, registered legal name, brand trade name, and corporate classification
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- legal_entity_code -->
+      <div>
+        <app-inputbox
+          label="Legal Entity Code *"
+          formControlName="legal_entity_code"
+          placeholder="e.g. PRIMARY_RE or LE001"
+          helperText="Immutable tenant-local code. Unique per tenant."
+          [required]="true"
+        ></app-inputbox>
+      </div>
+
+      <!-- 1. legal_name -->
+      <div class="lg:col-span-2">
+        <app-inputbox
+          label="Legal Name *"
+          formControlName="legal_name"
+          placeholder="e.g. Mulyank Financial Services Private Limited"
+          helperText="Name exactly as established by incorporation/constituting evidence."
+          [required]="true"
+        ></app-inputbox>
+      </div>
+
+      <!-- 2. trade_name -->
+      <div>
+        <app-inputbox
+          label="Trade Name (Brand Name)"
+          formControlName="trade_name"
+          placeholder="e.g. Mulyank Gold Loans"
+          helperText="Brand or trade name when different from the legal name."
+        ></app-inputbox>
+      </div>
+
+      <!-- former_legal_name -->
+      <div>
+        <app-inputbox
+          label="Former Legal Name"
+          formControlName="former_legal_name"
+          placeholder="e.g. Mulyank Credit Pvt Ltd"
+          helperText="Most recent previous legal name for historical corporate traceability."
+        ></app-inputbox>
+      </div>
+
+      <!-- brand_logo_object_key -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-sm font-medium text-gray-700">Brand Logo</span>
+        <app-uploadinput
+          formControlName="brand_logo_object_key"
+          [multiple]="false"
+          [maxFiles]="1"
+          [maxSize]="3145728"
+          accept=".png,.svg,.jpg,.jpeg,.webp,.ico,image/png,image/svg+xml,image/jpeg,image/webp,image/x-icon"
+          label="Upload Brand Logo"
+          helperText="PNG, SVG, or logo formats up to 3MB (1 file max)"
+        ></app-uploadinput>
+      </div>
+
+      <!-- 3. constitution_type -->
+      <div>
+        <app-dropdown
+          label="Constitution Type *"
+          [options]="constitutionOptions"
+          formControlName="constitution_type"
+          placeholder="Select constitution"
+          helperText="Statutory legal structure (e.g. Private Limited, Public Limited, Banking Company)."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- 4. company_class -->
+      <div>
+        <app-dropdown
+          label="Company Class (MCA)"
+          [options]="companyClassOptions"
+          formControlName="company_class"
+          placeholder="Select company class"
+          helperText="MCA-style class: Public, Private, or One Person Company."
+        ></app-dropdown>
+      </div>
+
+      <!-- 5. company_subcategory -->
+      <div>
+        <app-dropdown
+          label="Company Subcategory"
+          [options]="companySubcategoryOptions"
+          formControlName="company_subcategory"
+          placeholder="Select subcategory"
+          helperText="Additional statutory classification (e.g. Non-Government Company)."
+        ></app-dropdown>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 2: Incorporation & Jurisdiction -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+      <div
+        class="w-10 h-10 rounded-lg bg-teal-600/10 text-teal-600 flex items-center justify-center font-bold text-lg"
+      >
+        📜
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">Incorporation & Jurisdiction</h2>
+        <p class="text-xs text-slate-500">
+          Date of incorporation, business commencement, sovereign country, and registering State/UT
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- 6. incorporation_date -->
+      <div>
+        <app-dateinput
+          label="Incorporation Date *"
+          formControlName="incorporation_date"
+          placeholder="Select date of incorporation"
+          helperText="Date of incorporation/constitution. Required before approval."
+          [required]="true"
+        ></app-dateinput>
+      </div>
+
+      <!-- business_commencement_date -->
+      <div>
+        <app-dateinput
+          label="Business Commencement Date"
+          formControlName="business_commencement_date"
+          placeholder="Select commencement date"
+          helperText="Date business operations legally commenced, if distinct."
+        ></app-dateinput>
+      </div>
+
+      <!-- 7. incorporation_country_code -->
+      <div>
+        <app-dropdown
+          label="Country of Incorporation *"
+          [options]="countryOptions"
+          formControlName="incorporation_country_code"
+          helperText="Country of incorporation/constitution. Default: IN."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- 8. incorporation_state_ut_code -->
+      <div>
+        <app-dropdown
+          label="State / UT of Incorporation *"
+          [options]="stateOptions"
+          formControlName="incorporation_state_ut_code"
+          placeholder="Select State/UT"
+          helperText="Controlled India State/UT code of incorporation registry."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 3: RBI Regulatory Classification & Scale-Based Regulation -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+      <div
+        class="w-10 h-10 rounded-lg bg-amber-600/10 text-amber-600 flex items-center justify-center font-bold text-lg"
+      >
+        🏦
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">RBI Regulatory Classification</h2>
+        <p class="text-xs text-slate-500">
+          RBI-facing lender category, NBFC scale-based regulation layer, deposit status, and
+          activities
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- 9. regulated_entity_type -->
+      <div>
+        <app-dropdown
+          label="Regulated Entity Type *"
+          [options]="regulatedEntityTypeOptions"
+          formControlName="regulated_entity_type"
+          placeholder="Select RBI lender category"
+          helperText="RBI-facing lender category (NBFC, Commercial Bank, SFB, HFC, etc.)."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- 10. nbfc_layer (Conditional if NBFC) -->
+      @if (isNbfc) {
+        <div class="animate-fade-in">
+          <app-dropdown
+            label="NBFC Regulatory Layer *"
+            [options]="nbfcLayerOptions"
+            formControlName="nbfc_layer"
+            placeholder="Select scale-based layer"
+            helperText="Scale-based regulation layer: Base, Middle, Upper, or Top Layer."
+            [required]="true"
+          ></app-dropdown>
+        </div>
+      }
+
+      <!-- deposit_taking_flag -->
+      <div>
+        <app-dropdown
+          label="Deposit-Taking Classification *"
+          [options]="depositTakingOptions"
+          formControlName="deposit_taking_flag"
+          placeholder="Select deposit authorization"
+          helperText="Authorised deposit-taking classification (NBFC-D or NBFC-ND)."
+        ></app-dropdown>
+      </div>
+
+      <!-- 11. listed_status -->
+      <div>
+        <app-dropdown
+          label="Exchange Listed Status"
+          [options]="listedStatusOptions"
+          formControlName="listed_status"
+          helperText="Listed, Unlisted, or Not Applicable."
+        ></app-dropdown>
+      </div>
+
+      <!-- 12. nic_code -->
+      <div>
+        <app-inputbox
+          label="NIC Code"
+          formControlName="nic_code"
+          placeholder="e.g. 64920 (Other credit granting)"
+          helperText="Applicable National Industrial Classification code used for reporting."
+        ></app-inputbox>
+      </div>
+
+      <!-- 13. website_url -->
+      <div>
+        <app-inputbox
+          label="Corporate Website URL"
+          formControlName="website_url"
+          placeholder="https://www.acmefinance.in"
+          helperText="Canonical HTTPS corporate website."
+        ></app-inputbox>
+      </div>
+
+      <!-- business_description -->
+      <div class="lg:col-span-3">
+        <app-inputbox
+          label="Business Description"
+          formControlName="business_description"
+          placeholder="e.g. Gold loan NBFC providing retail loans"
+          helperText="Concise approved description of lending/business activities."
+        ></app-inputbox>
+      </div>
+
+      <!-- rbi_regulated_flag Toggle Banner -->
+      <div
+        class="lg:col-span-3 p-3.5 bg-amber-50/70 rounded-xl border border-amber-200 flex items-center justify-between"
+      >
+        <div>
+          <span class="text-xs font-bold text-slate-800"
+            >RBI Regulated Entity Checks Mandatory</span
+          >
+          <p class="text-xs text-slate-500">
+            Indicates whether RBI-regulated-entity checks are mandatory. Live gold lending requires
+            true.
+          </p>
+        </div>
+        <app-toggleswitch
+          formControlName="rbi_regulated_flag"
+          size="sm"
+          label="RBI Regulated"
+        ></app-toggleswitch>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 4: DPDP Act & Privacy Governance -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+      <div
+        class="w-10 h-10 rounded-lg bg-purple-600/10 text-purple-600 flex items-center justify-center font-bold text-lg"
+      >
+        🔒
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">DPDP Act & Data Privacy Governance</h2>
+        <p class="text-xs text-slate-500">
+          Digital Personal Data Protection Act (2023) classification, DPO mandate, and privacy
+          notice disclosures
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- dpdp_role -->
+      <div>
+        <app-dropdown
+          label="DPDP Role Classification *"
+          [options]="dpdpRoleOptions"
+          formControlName="dpdp_role"
+          helperText="DATA_FIDUCIARY, DATA_PROCESSOR, or BOTH based on processing arrangement."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- privacy_notice_version -->
+      <div>
+        <app-inputbox
+          label="Privacy Notice Version"
+          formControlName="privacy_notice_version"
+          placeholder="e.g. 1.0"
+          helperText="Immutable business version of the notice used for consent evidence."
+        ></app-inputbox>
+      </div>
+
+      <!-- privacy_notice_effective_date -->
+      <div>
+        <app-dateinput
+          label="Privacy Notice Effective Date"
+          formControlName="privacy_notice_effective_date"
+          placeholder="Select effective date"
+          helperText="Effective date of the current notice version."
+        ></app-dateinput>
+      </div>
+
+      <!-- privacy_notice_url -->
+      <div class="lg:col-span-3">
+        <app-inputbox
+          label="Privacy Notice URL"
+          formControlName="privacy_notice_url"
+          placeholder="https://www.acmefinance.in/privacy"
+          helperText="URL of the current approved privacy notice shown to data principals."
+        ></app-inputbox>
+      </div>
+
+      <!-- SDF & DPO Toggles -->
+      <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <div
+          class="p-3 bg-purple-50/50 rounded-xl border border-purple-100 flex items-center justify-between"
+        >
+          <div>
+            <span class="text-xs font-bold text-slate-800">Significant Data Fiduciary (SDF)</span>
+            <p class="text-[11px] text-slate-500">
+              Records formal designation/status under DPDP Act where applicable.
+            </p>
+          </div>
+          <app-toggleswitch
+            formControlName="significant_data_fiduciary_flag"
+            size="sm"
+            label="SDF Flag"
+          ></app-toggleswitch>
+        </div>
+
+        <div
+          class="p-3 bg-purple-50/50 rounded-xl border border-purple-100 flex items-center justify-between"
+        >
+          <div>
+            <span class="text-xs font-bold text-slate-800"
+              >Data Protection Officer (DPO) Required</span
+            >
+            <p class="text-[11px] text-slate-500">
+              Operational control indicating whether DPO appointment is mandatory.
+            </p>
+          </div>
+          <app-toggleswitch
+            formControlName="dpo_required_flag"
+            size="sm"
+            label="DPO Required"
+          ></app-toggleswitch>
+        </div>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 5: Validity & Verification Lifecycle -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+      <div
+        class="w-10 h-10 rounded-lg bg-blue-600/10 text-blue-600 flex items-center justify-center font-bold text-lg"
+      >
+        🛡️
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">Verification & Record Status</h2>
+        <p class="text-xs text-slate-500">
+          Legal entity record effective validity window and statutory verification status
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- 14. verification_status (Under Review)
+      <div>
+        <app-dropdown
+          label="Verification Status *"
+          [options]="verificationStatusOptions"
+          formControlName="verification_status"
+          helperText="Current verification milestone for the legal entity."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+      -->
+
+      <!-- 15. valid_from -->
+      <div>
+        <app-dateinput
+          label="Valid From"
+          formControlName="valid_from"
+          placeholder="Record start date"
+          helperText="Start of this legal-entity record’s effective period."
+        ></app-dateinput>
+      </div>
+
+      <!-- 16. valid_to -->
+      <div>
+        <app-dateinput
+          label="Valid To"
+          formControlName="valid_to"
+          placeholder="Current / Perpetual"
+          helperText="End of effective period; null/empty indicates currently active."
+        ></app-dateinput>
+      </div>
+
+      <!-- 17. record_status (Under Review)
+      <div>
+        <app-dropdown
+          label="Record Status *"
+          [options]="recordStatusOptions"
+          formControlName="record_status"
+          helperText="ACTIVE, INACTIVE, or ARCHIVED."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+      -->
+    </div>
+  </app-card>
+</div>

@@ -1,0 +1,68 @@
+<div [formGroup]="contactForm" class="space-y-6">
+  <div class="px-2 md:px-4">
+    <!-- Header -->
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 section-indicator rounded-full"></div>
+      <h2 class="text-xl font-bold text-gray-900">Contact Information</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
+      <!-- Mobile Number -->
+      <div class="flex flex-col gap-2">
+        <label for="mobileNumber" class="text-sm font-semibold text-gray-700">
+          Mobile Number (OTP Required)
+        </label>
+        <div class="flex items-center w-full relative border border-gray-300 rounded-lg">
+          <input
+            id="mobileNumber"
+            type="text"
+            placeholder="Enter mobile number"
+            class="flex-1 p-2.5 outline-none"
+            formControlName="mobileNumber"
+          />
+          <app-button
+            [icon]="img.PHONE"
+            [label]="'OTP'"
+            [iconPosition]="'left'"
+            [className]="
+              'h-full absolute top-0 right-0 px-3 bg-lime-500 text-white text-sm rounded-none rounded-r-lg'
+            "
+          ></app-button>
+        </div>
+      </div>
+
+      <!-- Alternate Mobile -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="number"
+          label="Alternate Mobile Number"
+          placeholder="Enter Alternate Mobile Number"
+          formControlName="alternateMobile"
+        ></app-inputbox>
+      </div>
+
+      <!-- Email -->
+      <div class="flex flex-col md:col-span-2 lg:col-span-2 gap-2">
+        <label for="email" class="text-sm font-semibold text-gray-700">Email ID</label>
+        <div class="flex items-center w-full relative border border-gray-200 rounded-lg">
+          <input
+            id="email"
+            type="email"
+            placeholder="Enter email address"
+            class="flex-1 p-2.5 outline-none bg-transparent"
+            formControlName="email"
+          />
+          <app-button
+            [icon]="img.PHONE"
+            [iconPosition]="'left'"
+            [label]="'Verify Email'"
+            size="sm"
+            [className]="
+              'h-full bg-lime-500 text-white text-xs md:text-sm absolute top-0 right-0 rounded-none rounded-r-lg py-1'
+            "
+          ></app-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,644 @@
+<div class="space-y-6">
+  <!-- Submission Confirmation Banner -->
+  @if (isSubmitted) {
+    <div
+      class="p-6 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-center space-y-4 animate-fade-in shadow-md"
+    >
+      <div
+        class="w-16 h-16 bg-emerald-500 text-white rounded-full flex items-center justify-center text-3xl mx-auto shadow-md"
+      >
+        ✓
+      </div>
+      <div>
+        <h2 class="text-2xl font-black text-emerald-900">
+          Tenant Registration Successfully Submitted!
+        </h2>
+        <p class="text-sm text-emerald-700 max-w-xl mx-auto mt-1">
+          The tenant onboarding profile for
+          <strong class="underline">{{ payload.display_name }}</strong> has been registered in the
+          system. A compliance audit dossier and verification workflow has been initiated.
+        </p>
+      </div>
+
+      <div
+        class="inline-flex items-center gap-3 p-3 bg-white rounded-xl border border-emerald-200 text-xs text-slate-700 shadow-xs"
+      >
+        <span
+          ><strong>Target Go-Live:</strong>
+          <span class="text-emerald-700 font-semibold">{{
+            (payload.target_go_live_date | date: 'mediumDate') || 'Not scheduled'
+          }}</span></span
+        >
+        <span>•</span>
+        <span><strong>Submission:</strong> Complete</span>
+      </div>
+    </div>
+  }
+
+  <!-- Review Header Card -->
+  <div
+    class="p-5 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4"
+  >
+    <div class="space-y-1">
+      <div class="flex items-center gap-2">
+        <span
+          class="px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-200 text-xs font-semibold uppercase tracking-wider"
+          >Audit & Review</span
+        >
+        <span class="text-xs text-slate-300">Executive Summary</span>
+      </div>
+      <h2 class="text-xl md:text-2xl font-extrabold tracking-tight">
+        {{ payload.display_name || 'New Tenant Registration' }}
+      </h2>
+      <p class="text-xs text-slate-300">
+        {{ primaryLegalEntity.legal_name || 'Legal entity pending' }} •
+        {{ primaryLegalEntity.regulated_entity_type }} ({{ primaryLegalEntity.constitution_type }})
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button
+        type="button"
+        (click)="toggleJsonPreview()"
+        class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer backdrop-blur-xs border border-white/10"
+      >
+        <span>{{ '{ }' }}</span>
+        <span>{{ showJsonPreview() ? 'Hide Raw Payload' : 'View JSON Payload' }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="copyJson()"
+        class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+      >
+        <span>📋</span>
+        <span>{{ jsonCopied() ? 'Copied!' : 'Copy Payload' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- JSON Payload Preview Drawer (Collapsible) -->
+  @if (showJsonPreview()) {
+    <div
+      class="p-4 bg-slate-900 text-emerald-400 font-mono text-xs rounded-xl shadow-inner max-h-80 overflow-auto border border-slate-700 animate-fade-in"
+    >
+      <pre>{{ payload | json }}</pre>
+    </div>
+  }
+
+  <!-- Section 1: Tenant Profile Summary -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">🏢</span>
+        <h3 class="text-base font-bold text-slate-800">
+          1. Tenant Profile & Platform Configuration
+        </h3>
+      </div>
+      <button
+        type="button"
+        (click)="goToStep(0)"
+        class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer flex items-center gap-1"
+      >
+        <span>Edit Section</span>
+        <span>✏️</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+      <div>
+        <span class="text-slate-400 block font-medium">Display Name</span>
+        <span class="text-slate-800 font-semibold text-sm">{{ payload.display_name || '-' }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Short Name</span>
+        <span class="text-slate-800 font-semibold">{{ payload.short_name || '-' }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Category</span>
+        <span
+          class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold inline-block mt-0.5"
+          >{{ payload.tenant_category }}</span
+        >
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Deployment Model</span>
+        <span class="text-slate-800 font-medium">{{ payload.deployment_model }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Environment</span>
+        <span class="text-slate-800 font-medium">{{ payload.environment_class }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Country & Currency</span>
+        <span class="text-slate-800 font-medium"
+          >{{ payload.default_country_code }} / {{ payload.default_currency_code }}</span
+        >
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Data Residency</span>
+        <span class="text-slate-800 font-medium">{{
+          payload.data_residency_country_code || 'IN'
+        }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Language & Timezone</span>
+        <span class="text-slate-800 font-medium"
+          >{{ payload.default_language_tag }} ({{ payload.default_timezone }})</span
+        >
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Subscription Plan</span>
+        <span class="text-slate-800 font-medium">{{
+          payload.subscription_plan_code || 'STANDARD'
+        }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Risk Tier</span>
+        <span class="text-slate-800 font-medium">{{ payload.risk_tier || 'STANDARD' }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Contract Reference</span>
+        <span class="text-slate-800 font-medium">{{ payload.contract_reference || '-' }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">External Reference</span>
+        <span class="text-slate-800 font-medium">{{ payload.external_reference || '-' }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Target Go-Live Date</span>
+        <span class="text-slate-800 font-medium">{{
+          (payload.target_go_live_date | date: 'mediumDate') || '-'
+        }}</span>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 2: Legal Entity Summary -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">🏛️</span>
+        <h3 class="text-base font-bold text-slate-800">
+          2. Legal Entity & RBI Regulatory Classification
+        </h3>
+      </div>
+      <button
+        type="button"
+        (click)="goToStep(1)"
+        class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer flex items-center gap-1"
+      >
+        <span>Edit Section</span>
+        <span>✏️</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+      <div>
+        <span class="text-slate-400 block font-medium">Entity Code & Status</span>
+        <span class="text-slate-800 font-mono font-bold text-sm flex items-center gap-1.5">
+          <span>{{ primaryLegalEntity.legal_entity_code || '-' }}</span>
+          @if (primaryLegalEntity.is_primary) {
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-100 text-indigo-700"
+              >Primary</span
+            >
+          }
+        </span>
+      </div>
+      <div class="col-span-2 md:col-span-1">
+        <span class="text-slate-400 block font-medium">Full Legal Entity Name</span>
+        <span class="text-slate-800 font-bold text-sm">{{
+          primaryLegalEntity.legal_name || '-'
+        }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Trade Name</span>
+        <span class="text-slate-800 font-medium">{{ primaryLegalEntity.trade_name || '-' }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Former Legal Name</span>
+        <span class="text-slate-800 font-medium">{{
+          primaryLegalEntity.former_legal_name || '-'
+        }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Constitution Type</span>
+        <span class="text-slate-800 font-medium">{{ primaryLegalEntity.constitution_type }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Company Class & Subcategory</span>
+        <span class="text-slate-800 font-medium"
+          >{{ primaryLegalEntity.company_class || '-' }} /
+          {{ primaryLegalEntity.company_subcategory || '-' }}</span
+        >
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Incorporation Date & State</span>
+        <span class="text-slate-800 font-medium"
+          >{{ primaryLegalEntity.incorporation_date || '-' }} ({{
+            primaryLegalEntity.incorporation_state_ut_code
+          }}, {{ primaryLegalEntity.incorporation_country_code }})</span
+        >
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Commencement Date</span>
+        <span class="text-slate-800 font-medium">{{
+          primaryLegalEntity.business_commencement_date || '-'
+        }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">RBI Regulated Category</span>
+        <span
+          class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold inline-block mt-0.5"
+        >
+          {{ primaryLegalEntity.regulated_entity_type }}
+          @if (primaryLegalEntity.nbfc_layer) {
+            <span>({{ primaryLegalEntity.nbfc_layer }} Layer)</span>
+          }
+        </span>
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">RBI Mandate & Deposit Status</span>
+        <span class="text-slate-800 font-medium"
+          >{{ primaryLegalEntity.rbi_regulated_flag ? 'RBI Regulated' : 'Non-Regulated' }} •
+          {{ primaryLegalEntity.deposit_taking_flag ? 'Deposit-Taking' : 'Non-Deposit' }}</span
+        >
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">Listed Status & NIC</span>
+        <span class="text-slate-800 font-medium"
+          >{{ primaryLegalEntity.listed_status }} • NIC:
+          {{ primaryLegalEntity.nic_code || '-' }}</span
+        >
+      </div>
+      <div>
+        <span class="text-slate-400 block font-medium">DPDP Act Governance</span>
+        <span class="text-slate-800 font-medium"
+          >{{ primaryLegalEntity.dpdp_role }} (DPO:
+          {{ primaryLegalEntity.dpo_required_flag ? 'Req' : 'No' }})</span
+        >
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 3: Statutory Registrations Summary -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">📑</span>
+        <h3 class="text-base font-bold text-slate-800">
+          3. Statutory Registrations & Licences ({{ payload.registrations.length }})
+        </h3>
+      </div>
+      <button
+        type="button"
+        (click)="goToStep(2)"
+        class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer flex items-center gap-1"
+      >
+        <span>Edit Section</span>
+        <span>✏️</span>
+      </button>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+            <th class="py-2.5 px-3 font-semibold">Type & Priority</th>
+            <th class="py-2.5 px-3 font-semibold">Label / Qualifier</th>
+            <th class="py-2.5 px-3 font-semibold">Classification</th>
+            <th class="py-2.5 px-3 font-semibold">Registration Number</th>
+            <th class="py-2.5 px-3 font-semibold">Jurisdiction & Issuer</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (reg of payload.registrations; track $index) {
+            <tr class="hover:bg-slate-50/50">
+              <td class="py-2.5 px-3 font-bold text-slate-800">
+                <div class="flex items-center gap-1.5">
+                  <span>{{ reg.registration_type }}</span>
+                  @if (reg.is_primary) {
+                    <span
+                      class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-100 text-blue-700"
+                      >★ Primary</span
+                    >
+                  }
+                </div>
+              </td>
+              <td class="py-2.5 px-3 text-slate-600">{{ reg.registration_label || '-' }}</td>
+              <td class="py-2.5 px-3">
+                <span
+                  class="px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                  [ngClass]="{
+                    'bg-purple-50 text-purple-700 border border-purple-200':
+                      reg.data_classification === 'PUBLIC',
+                    'bg-blue-50 text-blue-700 border border-blue-200':
+                      reg.data_classification === 'CONFIDENTIAL',
+                    'bg-rose-50 text-rose-700 border border-rose-200':
+                      reg.data_classification === 'RESTRICTED',
+                  }"
+                >
+                  {{ reg.data_classification }}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 font-mono font-medium text-slate-900">
+                <div>{{ reg.registration_number_public || '-' }}</div>
+              </td>
+              <td class="py-2.5 px-3 text-slate-600">
+                <div>
+                  {{ reg.issuing_authority_code || '-' }}
+                  {{ reg.licence_category ? '(' + reg.licence_category + ')' : '' }}
+                </div>
+                <div class="text-[10px] text-slate-400">
+                  {{ reg.jurisdiction_state_ut_code ? reg.jurisdiction_state_ut_code + ', ' : ''
+                  }}{{ reg.jurisdiction_country_code }}
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </app-card>
+
+  <!-- Section 4: Operating Addresses Summary -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">📍</span>
+        <h3 class="text-base font-bold text-slate-800">
+          4. Physical & Operating Addresses ({{ payload.addresses.length }})
+        </h3>
+      </div>
+      <button
+        type="button"
+        (click)="goToStep(3)"
+        class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer flex items-center gap-1"
+      >
+        <span>Edit Section</span>
+        <span>✏️</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      @for (addr of payload.addresses; track $index; let i = $index) {
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 text-xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800 flex items-center gap-1.5">
+              <span>{{ addr.address_type }}</span>
+              @if (addr.is_primary) {
+                <span
+                  class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold"
+                  >Primary</span
+                >
+              }
+              @if (!addr.operational_flag) {
+                <span
+                  class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-medium"
+                  >Non-Operational</span
+                >
+              }
+            </span>
+            <span class="text-slate-500 font-mono text-[11px]"
+              >{{ addr.state_ut_code }} - {{ addr.pin_code }}</span
+            >
+          </div>
+
+          @if (addr.care_of_name) {
+            <p class="text-[11px] text-slate-500 italic">C/O: {{ addr.care_of_name }}</p>
+          }
+
+          <p class="text-slate-600">
+            {{ addr.unit_flat_office_no }} {{ addr.floor }} {{ addr.building_premise_name }},
+            {{ addr.plot_house_number }} {{ addr.street_road }}, {{ addr.locality_area }},
+            {{ addr.village_town_city }}, {{ addr.district }}, {{ addr.state_ut_code }} -
+            {{ addr.pin_code }}
+            @if (addr.digipin) {
+              <span class="font-mono text-slate-500 text-[11px]">
+                (DIGIPIN: {{ addr.digipin }})</span
+              >
+            }
+          </p>
+
+          <div
+            class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-200"
+          >
+            <span
+              >Coordinates: {{ addr.latitude || 'N/A' }}, {{ addr.longitude || 'N/A' }}
+              @if (addr.geocode_source) {
+                <span>
+                  • {{ addr.geocode_source }} (±{{ addr.geocode_accuracy_metres || 0 }}m)</span
+                >
+              }
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  </app-card>
+
+  <!-- Section 5: Key Contacts Summary -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">👥</span>
+        <h3 class="text-base font-bold text-slate-800">
+          5. Key Contacts & Officers ({{ payload.contacts.length }})
+        </h3>
+      </div>
+      <button
+        type="button"
+        (click)="goToStep(4)"
+        class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer flex items-center gap-1"
+      >
+        <span>Edit Section</span>
+        <span>✏️</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      @for (c of payload.contacts; track $index) {
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 text-xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800 flex items-center gap-1.5">
+              <span>{{ c.contact_display_name }}</span>
+              @if (c.is_primary) {
+                <span
+                  class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold"
+                  >Primary</span
+                >
+              }
+            </span>
+            <span
+              class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200"
+            >
+              {{ c.contact_type }}
+            </span>
+          </div>
+
+          <div class="text-slate-600 space-y-0.5">
+            <p>
+              <strong>Designation:</strong> {{ c.designation || '-' }} ({{ c.department || '-' }})
+              @if (c.employee_reference_id) {
+                <span class="text-slate-400 font-mono text-[10px]">
+                  • Ref: {{ c.employee_reference_id }}</span
+                >
+              }
+            </p>
+            <p>
+              <strong>Officer Name:</strong>
+              {{ c.person_name_public || '-' }}
+            </p>
+            <p>
+              <strong>Email:</strong>
+              <a [href]="'mailto:' + c.email_public" class="text-blue-600 underline">{{
+                c.email_public
+              }}</a>
+            </p>
+            <p>
+              <strong>Phone:</strong>
+              {{
+                c.mobile_public_e164 ||
+                  (c.landline_std_code ? c.landline_std_code + '-' : '') +
+                    (c.landline_number || c.toll_free_number || '-')
+              }}
+            </p>
+          </div>
+
+          <div
+            class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200"
+          >
+            <span
+              >Lang: {{ c.preferred_language_tag || 'en-IN' }} •
+              {{ c.availability_text || 'Standard Hours' }}</span
+            >
+            <span class="font-medium text-slate-700"
+              >Classification: {{ c.data_classification }}</span
+            >
+          </div>
+        </div>
+      }
+    </div>
+  </app-card>
+
+  <!-- Section 6: TENANT SUPERUSER (Super Admin) Credentials -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">🔑</span>
+        <h3 class="text-base font-bold text-slate-800">
+          6. TENANT SUPERUSER (Super Admin) Credentials
+        </h3>
+      </div>
+      <button
+        type="button"
+        (click)="goToStep(5)"
+        class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer flex items-center gap-1"
+      >
+        <span>Edit Section</span>
+        <span>✏️</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+      <div>
+        <span class="text-slate-400 block font-medium">Root Superuser Name</span>
+        <span class="text-slate-900 font-bold text-sm">{{ payload.full_name || '-' }}</span>
+      </div>
+
+      <div>
+        <span class="text-slate-400 block font-medium">Login Username</span>
+        <span class="text-blue-700 font-mono font-bold text-sm">{{ payload.username || '-' }}</span>
+      </div>
+
+      <div>
+        <span class="text-slate-400 block font-medium">Super Admin Email</span>
+        <span class="text-slate-900 font-bold text-sm">{{ payload.email || '-' }}</span>
+      </div>
+
+      <div>
+        <span class="text-slate-400 block font-medium">Platform Role & Auth</span>
+        <span
+          class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-xs mt-0.5"
+        >
+          <span>🛡️</span>
+          <span>TENANT_SUPER_ADMIN + TOTP MFA</span>
+        </span>
+      </div>
+
+      <div>
+        <span class="text-slate-400 block font-medium">Master Password</span>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span class="font-mono text-slate-800 font-medium">
+            {{ showPassword() ? payload.password || '-' : '••••••••••••' }}
+          </span>
+          @if (payload.password) {
+            <button
+              type="button"
+              (click)="togglePassword()"
+              class="text-slate-400 hover:text-slate-700 cursor-pointer text-xs p-1"
+              title="Toggle password visibility"
+            >
+              {{ showPassword() ? '🙈 Hide' : '👁️ Show' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 7: Statutory Declaration & Final Action -->
+  <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-4">
+    <div class="flex items-start gap-3">
+      <input
+        type="checkbox"
+        id="statutoryDeclaration"
+        [checked]="confirmedDeclaration()"
+        (change)="toggleDeclaration()"
+        class="w-5 h-5 mt-0.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
+      />
+      <label for="statutoryDeclaration" class="text-xs text-slate-700 cursor-pointer">
+        <strong class="text-slate-900 block text-sm"
+          >Statutory Declaration & Verification Confirmation *</strong
+        >
+        I solemnly affirm that the particulars stated herein (display name, legal entity
+        constitution, statutory registrations, addresses, and authorized officers) are accurate,
+        complete, and true to the best of my knowledge. I understand that falsification is subject
+        to statutory penalties and platform termination.
+      </label>
+    </div>
+
+    <div
+      class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-amber-200"
+    >
+      <div class="text-xs text-slate-500">
+        All mandatory parameters validated across all 5 sections. Ready for platform onboarding
+        submission.
+      </div>
+
+      <button
+        type="button"
+        (click)="submit()"
+        [disabled]="isSubmitting || isSubmitted || !confirmedDeclaration()"
+        class="w-full sm:w-auto px-8 py-3 rounded-xl font-bold text-sm text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+        [ngClass]="{
+          'bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 shadow-blue-500/20':
+            !isSubmitting && !isSubmitted && confirmedDeclaration(),
+          'bg-slate-400 cursor-not-allowed opacity-60':
+            isSubmitting || isSubmitted || !confirmedDeclaration(),
+        }"
+      >
+        @if (isSubmitting) {
+          <span
+            class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+          ></span>
+          <span>Registering Tenant...</span>
+        } @else if (isSubmitted) {
+          <span>✓ Registration Submitted</span>
+        } @else {
+          <span>Confirm & Submit Tenant Registration</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>

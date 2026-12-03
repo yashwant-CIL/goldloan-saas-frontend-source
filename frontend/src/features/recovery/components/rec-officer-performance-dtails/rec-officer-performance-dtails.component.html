@@ -1,0 +1,492 @@
+<section
+  class="flex flex-col md:flex-row justify-between items-start md:items-center p-3 md:p-6 bg-blue-900 gradient gap-4"
+>
+  <div class="flex flex-col">
+    <!-- <div class="iconbg p-3 rounded-lg">
+      <img src="assets/SVG/stack.svg" alt="Logo" class="w-6 h-6 brightness-0 invert" />
+    </div> -->
+    <h1 class="text-xl md:text-3xl font-bold text-white">Officer Performance Details</h1>
+    <p class="text-gray-300 mt-1">Comprehensive performance analysis and case tracking.</p>
+  </div>
+</section>
+<div class="min-h-screen bg-blue-50/40 font-sans space-y-6 p-3 md:p-6">
+  <!-- HEADER -->
+  <section>
+    <!-- profile-card.component.html -->
+    <!-- profile-card.component.html -->
+    <div class="w-full rounded-lg shadow-lg border border-gray-300 p-3 md:p-6 bg-white">
+      <!-- Header with avatar -->
+      <div class="flex w-full mb-4">
+        <div class="flex flex-col md:flex-row gap-3 items-center w-full">
+          <img
+            [src]="img.PROFILE_GRAY"
+            alt="Profile picture"
+            class="w-18 h-18 rounded-full border object-fit p-2 border-gray-300 shadow-sm"
+          />
+          <div class="flex flex-col md:flex-row justify-between w-full">
+            <div
+              class="flex flex-col w-full space-x-3 space-y-2 text-xs md:text-base font-medium text-gray-500"
+            >
+              <div class="flex flex-col items-center md:items-start space-y-1">
+                <h2 class="text-lg md:text-2xl font-bold text-gray-800">{{ officer.name }}</h2>
+                <p>
+                  {{ officer.role }} <span class="text-gray-700">ID:{{ officer.id }}</span>
+                </p>
+              </div>
+
+              <!-- ======== -->
+              <div
+                class="flex flex-wrap space-x-6 text-sm md:text-base items-center md:items-start mt-3 md:mt-0 font-medium text-gray-500"
+              >
+                <div class="flex space-x-2 border-r-2 border-gray-300 pr-4">
+                  <span class="flex gap-2">
+                    <app-icon [src]="img.LANDLINE_FILL_WHITE" [color]="'#475569'"></app-icon
+                    >{{ officer.phone }}</span
+                  >
+                </div>
+
+                <div class="flex space-x-2 border-r-2 border-gray-300 pr-4">
+                  <span class="flex gap-2">
+                    <app-icon [src]="img.CALENDAR_BLUE" [color]="'#475569'"></app-icon> Joined:
+                    {{ officer.joined }}</span
+                  >
+                </div>
+
+                <div class="flex space-x-2">
+                  <span class="flex gap-2">
+                    <app-icon [src]="img.LOCATION_HOLLOW_ORANGE" [color]="'#475569'"></app-icon
+                    >{{ officer.region }}</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="flex items-end flex-col w-full">
+              <span
+                class="flex flex-col px-3 py-1 rounded-full text-xs md:text-sm font-semibold"
+                [ngClass]="getStatusClass(officer.status)"
+              >
+                {{ officer.status }}
+              </span>
+              <div class="flex text-xs md:text-sm space-x-2">
+                <!-- <svg
+                    class="w-4 h-4 text-gray-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M12 8v4l3 3" />
+                  </svg> -->
+                <span class="font-normal text-gray-500"
+                  >Last updated: {{ officer.lastUpdated }}</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details with icons -->
+    </div>
+  </section>
+
+  <!-- section 2 -->
+  <section class="flex flex-col py-3 md:flex-row justify-between items-start md:items-center">
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 w-full gap-4">
+      @for (card of cards; track card.label) {
+        <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition">
+          <!-- Title -->
+          <p class="text-sm text-gray-600 font-medium">
+            {{ card.label }}
+          </p>
+
+          <!-- Value -->
+          <h2
+            class="text-xl md:text-2xl font-bold text-gray-900 mt-1"
+            [ngClass]="getColorClass(card.key)"
+          >
+            {{ card.value }}
+          </h2>
+
+          <!-- Change -->
+          <div
+            class="flex items-center mt-2 text-xs font-normal"
+            [ngClass]="getColorClass(card.changeType)"
+          >
+            <!-- Arrow -->
+
+            <!-- Label -->
+
+            @if (card.changeType) {
+              @if (card.label === 'Total Assigned Cases' || card.label === 'Closed Cases') {
+                <span class="ml-1 text-gray-400" [ngClass]="getColorClass(card.changeType)">
+                  <span class="mr-1">
+                    {{ getArrow(card.changeType) }}
+                  </span>
+
+                  <!-- Change -->
+                  <span>{{ card.change }}</span>
+                  from last month
+                </span>
+              } @else if (card.label === 'Pending Cases') {
+                <span
+                  class="ml-1 text-gray-400"
+                  [ngClass]="getColorClass(card.changeType, card.label)"
+                >
+                  with leagal team
+                </span>
+              } @else if (card.label === 'Active Cases') {
+                <span
+                  class="ml-1 text-gray-400"
+                  [ngClass]="getColorClass(card.changeType, card.label)"
+                >
+                  In progress
+                </span>
+              } @else if (card.label === 'Escalated Cases') {
+                <span class="ml-1 text-gray-400" [ngClass]="getColorClass(card.changeType)">
+                  Action required
+                </span>
+              } @else if (card.label === 'Auctioned Cases') {
+                <span class="ml-1 text-gray-400" [ngClass]="getColorClass(card.changeType)">
+                  Valuation Complete
+                </span>
+              } @else if (card.label === 'Success Rate') {
+                <span class="ml-1 text-gray-400" [ngClass]="getColorClass(card.changeType)">
+                  Valuation Complete</span
+                >
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ================section 3=========== -->
+  <app-card
+    [title]="'Cases Closed vs Escalated Ratio'"
+    class="md:col-span-2 h-full"
+    className=" !h-full"
+  >
+    <app-vertical-bar-chart
+      [yAxisLabel]="'No of Cases'"
+      [categories]="categories()"
+      [series]="series()"
+      [forceMaxY]="100"
+      [yAxisTicksCount]="5"
+      [showLegend]="true"
+      [showGridLines]="true"
+      [legendPosition]="'top'"
+    >
+    </app-vertical-bar-chart>
+  </app-card>
+
+  <!-- =============section4 =================== -->
+  <app-card [title]="'Comparative Performance Insights'">
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 contain-intrinsic-size-[300px]"
+    >
+      @if (performanceInsightsCardConfig()) {
+        @for (config of performanceInsightsCardConfig(); track config.key) {
+          <app-performance-insight [config]="config" [data]="getMetricForKey(config.key)">
+          </app-performance-insight>
+        }
+      }
+    </div>
+  </app-card>
+  <!-- ============section 5========== -->
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <app-card
+      [title]="' Case Status Distribution'"
+      class="md:col-span-1 h-full"
+      className=" !h-full"
+    >
+      <app-pie-chart
+        [data]="caseStatusDistributionData()"
+        [type]="'pie'"
+        [size]="'214px'"
+        [showLegend]="true"
+        [legendPosition]="'bottom'"
+        [legendAlign]="'center'"
+        [animated]="true"
+      >
+      </app-pie-chart>
+    </app-card>
+
+    <app-card [title]="'Monthly Review Activity'" class="md:col-span-2 h-full" className=" !h-full">
+      <app-vertical-bar-chart
+        [yAxisLabel]="'Ammount (₹L)'"
+        [categories]="monthlyCategories()"
+        [series]="monthlySeries()"
+        [forceMaxY]="100"
+        [yAxisTicksCount]="5"
+        [showLegend]="true"
+        [showGridLines]="true"
+      >
+      </app-vertical-bar-chart>
+    </app-card>
+  </div>
+
+  <!-- APPLICATION LIST -->
+  <app-card title="Cases List">
+    <!-- HEADER -->
+    <div class="flex gap-1" card-actions>
+      <app-inputbox
+        placeholder="Search Cases"
+        [rightIcon]="img.SEARCH_ICON"
+        [size]="'sm'"
+      ></app-inputbox>
+
+      <app-button
+        iconPosition="right"
+        [iconColor]="'#9CA3AF'"
+        [label]="'Refresh'"
+        [icon]="img.REFRESH"
+        [iconSize]="'w-4 h-4 mt-1'"
+        [size]="'sm'"
+        [variant]="'outline'"
+        className=" !border-none"
+      ></app-button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="border border-gray-300">
+      @if (recentApplications$ | async; as rows) {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="rows"
+          [colTemplates]="{
+            appIdTpl: caseIdTpl,
+            customerTpl: customerTpl,
+            daysTpl: daysTpl,
+            statusTpl: statusTpl,
+            staffTpl: staffTpl,
+            amountTpl: amountTpl,
+            priorityTpl: priorityTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+    </div>
+
+    <ng-template #caseIdTpl let-appId>
+      <span class="text-gray-800 items-center font-medium text-sm">
+        {{ appId }}
+      </span>
+    </ng-template>
+    <!-- CUSTOMER -->
+
+    <ng-template #customerTpl let-name let-row="row">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden shrink-0">
+          @if (row.customerImg) {
+            <img [src]="row.customerImg" alt="{{ name }}" class="w-full h-full object-cover" />
+          } @else {
+            <div
+              class="w-full h-full flex items-center justify-center bg-teal-500 text-white text-xs font-bold"
+            >
+              {{ name.charAt(0) }}
+            </div>
+          }
+        </div>
+
+        <div>
+          <div class="font-semibold text-gray-900 text-sm">
+            {{ name }}
+          </div>
+
+          <div class="text-xs md:text-sm text-gray-500">
+            {{ row.customerPhone }}
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- DATE -->
+
+    <!-- <ng-template #lastContactTpl let-lastContact let-row="row">
+        <span class="text-sm text-gray-700">
+          {{ lastContact }}
+        </span>
+      </ng-template> -->
+
+    <!-- STATUS -->
+    <ng-template #daysTpl let-days>
+      <span
+        class="text-xs md:text-sm font-medium items-center"
+        [ngClass]="{
+          'text-red-600': days >= 120,
+          'text-orange-600': days >= 90 && days < 120,
+          'text-gray-800': days < 90,
+        }"
+      >
+        {{ days }}
+      </span>
+    </ng-template>
+    <ng-template #statusTpl let-status>
+      <span
+        class="inline-flex items-center justify-center min-w-[110px] px-3 py-1 rounded-full text-xs md:text-sm font-medium border"
+        [ngClass]="{
+          'bg-red-50 text-red-700 border-red-100': status === 'Legal',
+          'bg-blue-50 text-blue-700 border-blue-100': status === 'In-Progress',
+          'bg-yellow-50 text-yellow-600 border-yellow-100': status === 'Unassigned',
+          'bg-green-50 text-green-700 border-green-100': status === 'Assigned',
+          'bg-gray-100 text-gray-700 border-gray-200': status === 'Failed',
+        }"
+      >
+        @switch (status) {
+          @case ('Legal') {
+            Legal
+          }
+          @case ('In-Progress') {
+            Under Review
+          }
+          @case ('Unassigned') {
+            Escalated
+          }
+          @case ('Assigned') {
+            Recovered
+          }
+          @case ('Failed') {
+            Action Required
+          }
+          @default {
+            Unknown Status
+          }
+        }
+      </span>
+    </ng-template>
+
+    <!-- STAFF -->
+
+    <ng-template #staffTpl let-staff>
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-full overflow-hidden bg-gray-200">
+          <img
+            [src]="'https://i.pravatar.cc/150?u=' + staff"
+            alt="{{ staff }}"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <span class="text-sm text-gray-700">
+          {{ staff }}
+        </span>
+      </div>
+    </ng-template>
+
+    <!-- AMOUNT -->
+
+    <ng-template #amountTpl let-amount>
+      <span class="font-semibold text-gray-900 text-sm">
+        {{ amount }}
+      </span>
+    </ng-template>
+
+    <!-- PRIORITY -->
+
+    <ng-template #priorityTpl let-priority>
+      <span
+        class="px-3 py-1 rounded-md text-xs font-medium"
+        [ngClass]="{
+          'bg-red-100 text-red-700': priority === 'High',
+          'bg-yellow-100 text-yellow-700': priority === 'Medium',
+          'bg-green-100 text-green-700': priority === 'Low',
+        }"
+      >
+        {{ priority }}
+      </span>
+    </ng-template>
+
+    <!-- ACTIONS -->
+
+    <ng-template #actionsTpl let-row="row">
+      <button class="p-1 text-gray-600 transition-colors" title="Download">
+        <!-- Fallback to View or just blank if download not found, assuming edit-pencile for now as placeholder for others if needed, but user asked for specific folder usage -->
+        <!-- Since I didn't find clear download, I'll use file.svg if available or just leave blank/dots -->
+        <div class="w-1 h-4 flex flex-col justify-between items-center px-1">
+          <div class="w-1 h-1 bg-gray-400 rounded-full"></div>
+          <div class="w-1 h-1 bg-gray-400 rounded-full"></div>
+          <div class="w-1 h-1 bg-gray-400 rounded-full"></div>
+        </div>
+      </button>
+    </ng-template>
+
+    <!-- PAGINATION -->
+
+    <div class="p-4 border-t border-gray-100 flex flex-wrap justify-between items-center">
+      <div class="text-sm text-gray-500 md:flex-1 sm:w-full">Showing 1 to 5 of 48 results</div>
+
+      <div class="flex md:flex-1 md:justify-end sm:w-full gap-2 sm:mt-2">
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:bg-gray-50"
+        >
+          <
+        </button>
+
+        <button class="w-8 h-8 flex items-center justify-center rounded bg-blue-600 text-white">
+          1
+        </button>
+
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+        >
+          2
+        </button>
+
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+        >
+          3
+        </button>
+
+        <span class="flex items-end px-1"> ... </span>
+
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+        >
+          10
+        </button>
+
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:bg-gray-50"
+        >
+          >
+        </button>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- ==============Section 8=========== -->
+
+  <!-- <app-card title="  Comparative Performance Analytics" class="min-h-screen bg-slate-50 p-6 md:p-10 font-sans antialiased">
+      -->
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    @let layouts = pageLayouts();
+    @let data = apiMetrics();
+
+    @if (layouts && data) {
+      @for (config of layouts; track config.key) {
+        <app-card class="h-full" [title]="config.title">
+          <!-- Container prevents Cumulative Layout Shift (CLS) for Lighthouse -->
+          <div class="relative h-[340px] w-full tabular-nums">
+            <canvas #chartCanvas></canvas>
+          </div>
+        </app-card>
+      }
+    } @else {
+      <!-- Optimized Skeleton state -->
+      @for (i of [1, 2]; track i) {
+        <div class="h-[440px] bg-slate-200 animate-pulse rounded-lg opacity-40"></div>
+      }
+    }
+  </div>
+
+  <!-- </app-card> -->
+</div>

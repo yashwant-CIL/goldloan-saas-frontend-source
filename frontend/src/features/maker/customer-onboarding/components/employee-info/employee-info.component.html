@@ -1,0 +1,71 @@
+<div [formGroup]="employeeInfoForm" class="space-y-6">
+  <div class="px-2 md:px-4">
+    <!-- Header with Blue Dark Line -->
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 section-indicator rounded-full"></div>
+      <h2 class="text-xl font-bold text-gray-900">Employment/Professional Information</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
+      <!-- Occupation Type -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          label="Occupation Type"
+          [options]="OccupationType || []"
+          placeholder="Select Occupation Type"
+          formControlName="occupation_type"
+        ></app-dropdown>
+      </div>
+
+      <!-- Occupation -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          label="Occupation"
+          [options]="Salaried || []"
+          placeholder="Select Occupation"
+          formControlName="occupation"
+        ></app-dropdown>
+      </div>
+
+      <!-- Company/Organization Name -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="text"
+          label="Company/Organization Name"
+          placeholder="Enter Company/Organization Name"
+          formControlName="company_name"
+        ></app-inputbox>
+      </div>
+
+      <!-- Designation -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="text"
+          label="Designation"
+          placeholder="Enter Designation"
+          formControlName="designation"
+        ></app-inputbox>
+      </div>
+
+      <!-- Total Working Experience -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="number"
+          label="Total Working Experience"
+          placeholder="Enter Total Working Experience"
+          formControlName="total_experience"
+        ></app-inputbox>
+      </div>
+
+      <!-- Education Qualification (Optional) -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="text"
+          label="Education Qualification (Optional)"
+          placeholder="Enter Education Qualification"
+          formControlName="education_qualification"
+        ></app-inputbox>
+      </div>
+    </div>
+  </div>
+</div>

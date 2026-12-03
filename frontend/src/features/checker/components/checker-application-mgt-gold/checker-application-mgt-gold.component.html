@@ -1,0 +1,475 @@
+<div class="inventory-container p-6 bg-white rounded-lg shadow-sm">
+  <!-- Gold Details Section (Newly Added) -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <!-- Card 1: Valuation Summary -->
+    <app-card
+      title="Valuation Summary"
+      icon="assets/SVG/SingelPage.svg"
+      className="!bg-amber-50 !border-amber-200 !text-amber-800 valuation-card-custom h-full"
+      headerClassName="!bg-amber-100"
+    >
+      <div class="text-center mb-6">
+        <p class="text-xs font-bold text-amber-700 tracking-wide uppercase mb-1">
+          Max Loan Eligibility ({{ valuationSummary().ltv }} LTV)
+        </p>
+        <h2 class="text-5xl font-bold text-amber-800">{{ valuationSummary().maxLoan }}</h2>
+        <p class="text-sm text-amber-600 mt-2">Based on current market valuation</p>
+      </div>
+
+      <div class="space-y-3 pt-4 border-t border-amber-200/60">
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-gray-600">Total Articles</span>
+          <span class="font-bold text-gray-700">{{ valuationSummary().totalArticles }}</span>
+        </div>
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-gray-600">Total Net Weight</span>
+          <span class="font-bold text-gray-700">{{ valuationSummary().totalNetWeight }}</span>
+        </div>
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-gray-600">Gold Rate (22K)</span>
+          <span class="font-bold text-gray-700">{{ valuationSummary().goldRate }}</span>
+        </div>
+
+        <div class="pt-3 flex justify-between items-center text-base border-t border-amber-200/60">
+          <span class="text-gray-600">Total Market Value</span>
+          <span class="font-bold text-gray-700">{{ valuationSummary().marketValue }}</span>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Card 2: Security & Storage Details -->
+    <app-card
+      title="Security & Storage Details"
+      icon="assets/SVG/Shieldicon.svg"
+      className="h-full"
+    >
+      <div class="space-y-5">
+        <div>
+          <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+            >Packet/Locker Number</span
+          >
+          <p class="text-lg font-bold text-gray-800">{{ securityDetails().packetNumber }}</p>
+        </div>
+
+        <div>
+          <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+            >Storage Location</span
+          >
+          <p class="text-sm font-semibold text-gray-800">{{ securityDetails().location }}</p>
+        </div>
+
+        <div>
+          <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-2"
+            >Security Level</span
+          >
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-semibold border border-green-100"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              ></path>
+            </svg>
+            High Security
+          </span>
+        </div>
+
+        <div class="pt-4 border-t border-gray-100">
+          <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+            >Insurance Coverage</span
+          >
+          <p class="text-lg font-bold text-gray-800">{{ securityDetails().insurance }}</p>
+          <p class="text-xs text-gray-400">Policy {{ securityDetails().policy }}</p>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Card 3: Appraiser Details -->
+    <app-card title="Appraiser Details" icon="assets/SVG/Profile.svg" className="h-full">
+      <div class="flex items-center gap-4 mb-6">
+        <img
+          [src]="appraiserDetails().image"
+          class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
+          alt="Appraiser"
+        />
+        <div>
+          <h4 class="font-bold text-gray-900">{{ appraiserDetails().name }}</h4>
+          <p class="text-sm text-gray-500">{{ appraiserDetails().role }}</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+              >Appraiser ID</span
+            >
+            <p class="text-sm font-semibold text-gray-800">{{ appraiserDetails().id }}</p>
+          </div>
+          <div>
+            <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+              >Experience</span
+            >
+            <p class="text-sm font-semibold text-gray-800">{{ appraiserDetails().experience }}</p>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+            >Certification</span
+          >
+          <p class="text-sm font-semibold text-gray-800">{{ appraiserDetails().certification }}</p>
+        </div>
+
+        <div class="pt-2">
+          <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+            >Contact</span
+          >
+          <p class="text-sm font-semibold text-gray-800">{{ appraiserDetails().contact }}</p>
+        </div>
+      </div>
+    </app-card>
+  </div>
+
+  <!-- Context Card -->
+  <app-card title="Valuation Context" icon="assets/SVG/SingelPage.svg" className="w-full mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+      <div>
+        <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+          >Valuation Date</span
+        >
+        <p class="text-sm font-bold text-gray-800">{{ valuationContext().date }}</p>
+      </div>
+
+      <div>
+        <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+          >Valuation Time</span
+        >
+        <p class="text-sm font-bold text-gray-800">{{ valuationContext().time }}</p>
+      </div>
+
+      <div class="lg:col-span-2 flex justify-end items-end pb-1">
+        <div>
+          <span
+            class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1 text-right"
+            >Gold Rate Used (24K)</span
+          >
+          <div class="flex items-center justify-end gap-3">
+            <span class="text-xl font-bold text-amber-600">{{
+              valuationContext().goldRateUsed
+            }}</span>
+            <span
+              class="bg-green-50 text-green-700 text-xs font-bold px-2 py-1 rounded border border-green-100"
+              >{{ valuationContext().rateChange }}</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 pt-4 border-t border-gray-100">
+      <div>
+        <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+          >Branch Location</span
+        >
+        <p class="text-sm font-bold text-gray-800">{{ valuationContext().branch }}</p>
+      </div>
+      <div>
+        <span class="block text-xs uppercase text-gray-400 font-semibold tracking-wider mb-1"
+          >Application Type</span
+        >
+        <p class="text-sm font-bold text-gray-800">{{ valuationContext().appType }}</p>
+      </div>
+    </div>
+  </app-card>
+
+  <div
+    class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pt-6 border-t border-gray-100"
+  >
+    <div class="flex items-center gap-2">
+      <div class="grid-icon text-amber-500">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold text-gray-800">
+        Gold Articles Inventory ({{ articles().length }} Items)
+      </h2>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+      <div class="relative w-full sm:w-auto">
+        <input
+          type="text"
+          placeholder="Search items..."
+          class="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm w-full sm:w-64 focus:outline-none focus:border-amber-400"
+        />
+        <svg
+          class="w-4 h-4 text-gray-400 absolute left-3 top-3"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          ></path>
+        </svg>
+      </div>
+
+      <div class="flex gap-2 w-full sm:w-auto">
+        <button
+          class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 whitespace-nowrap"
+        >
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+            ></path>
+          </svg>
+          Filter
+        </button>
+
+        <button
+          class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 whitespace-nowrap"
+        >
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+            ></path>
+          </svg>
+          Export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    @for (article of articles(); track article.id; let i = $index) {
+      <div
+        class="article-card border border-gray-200 rounded-xl overflow-hidden transition-all duration-300"
+        [class.shadow-md]="article.expanded"
+      >
+        <!-- Collapsed Header / Summary View -->
+        <div
+          class="p-4 flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-0 cursor-pointer hover:bg-gray-50 transition-colors"
+        >
+          <div class="flex items-center gap-4 w-full md:w-auto md:flex-1">
+            <div
+              class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-lg shadow-sm"
+            >
+              {{ article.id }}
+            </div>
+
+            <!-- <div
+              class="w-10 h-10 rounded-full bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M20 12a8 8 0 11-16 0 8 8 0 0116 0z"
+                ></path>
+              </svg>
+            </div> -->
+
+            <div class="min-w-[150px]">
+              <h3 class="font-bold text-gray-800">{{ article.name }}</h3>
+              <p class="text-xs text-gray-500">{{ article.design }}</p>
+            </div>
+          </div>
+
+          <div
+            class="grid grid-cols-2 sm:grid-cols-3 md:flex items-center gap-4 md:gap-8 w-full md:w-auto md:flex-[2]"
+          >
+            <div class="text-center">
+              <span class="block text-xs text-gray-400 mb-1">Purity</span>
+              <span
+                class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full border border-amber-200"
+                >{{ article.purity }}</span
+              >
+            </div>
+
+            <div class="text-center">
+              <span class="block text-xs text-gray-400 mb-1">Gross Wt</span>
+              <span class="text-sm font-semibold text-gray-700">{{ article.grossWt }}</span>
+            </div>
+
+            <div class="text-center">
+              <span class="block text-xs text-gray-400 mb-1">Impurity</span>
+              <span class="text-sm font-semibold text-red-500">{{ article.impurity }}</span>
+            </div>
+
+            <div
+              class="text-center bg-green-50 px-4 py-2 rounded-lg border border-green-100 col-span-2 sm:col-span-1"
+            >
+              <span class="block text-xs text-green-600 font-medium mb-0">Net Weight</span>
+              <span class="text-lg font-bold text-green-700">{{ article.netWt }}</span>
+            </div>
+
+            <div
+              class="text-center bg-purple-50 px-4 py-2 rounded-lg border border-purple-100 min-w-[100px] col-span-2 sm:col-span-1"
+            >
+              <span class="block text-xs text-purple-600 font-medium mb-0">Value</span>
+              <span class="text-lg font-bold text-purple-700">{{ article.value }}</span>
+            </div>
+          </div>
+
+          <div
+            class="flex items-center gap-2 md:ml-4 w-full md:w-auto justify-end md:justify-start hover:cursor-pointer hover:border-b hover:border-blue-600 outline-none focus:ring-2 focus:ring-blue-500 rounded-sm"
+            (click)="toggleDetails(i)"
+            (keydown.enter)="toggleDetails(i)"
+            (keydown.space)="toggleDetails(i)"
+            tabindex="0"
+          >
+            <span class="text-blue-600 text-sm font-medium">Details</span>
+            <svg
+              class="w-5 h-5 text-blue-600 transform transition-transform duration-300"
+              [class.rotate-180]="article.expanded"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              ></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Expanded Details View -->
+        @if (article.expanded) {
+          <div
+            class="p-6 bg-gray-50 border-t border-gray-100 grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in-down"
+          >
+            <!-- Description Card -->
+            <div class="md:col-span-1 bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+              <div class="flex items-center gap-2 mb-4">
+                <svg
+                  class="w-5 h-5 text-blue-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 011.414.586l4 4a1 1 0 01.586 1.414V19a2 2 0 01-2 2z"
+                  ></path>
+                </svg>
+                <h4 class="font-bold text-gray-800">Description & Notes</h4>
+              </div>
+
+              <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                {{ article.description || 'No description available.' }}
+              </p>
+
+              @if (article.valuerNotes) {
+                <div class="pt-4 border-t border-gray-100">
+                  <span class="block text-xs font-semibold text-gray-500 mb-1">Valuer Notes:</span>
+                  <p class="text-sm text-gray-600">{{ article.valuerNotes }}</p>
+                </div>
+              }
+            </div>
+
+            <!-- Documentation / Images Card -->
+            <div class="md:col-span-2 bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+              <div class="flex items-center gap-2 mb-4">
+                <svg
+                  class="w-5 h-5 text-purple-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  ></path>
+                </svg>
+                <h4 class="font-bold text-gray-800">Item Documentation</h4>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                @if (article.images) {
+                  @for (img of article.images; track img.label) {
+                    <div class="group cursor-pointer">
+                      <div
+                        class="aspect-square bg-gray-100 rounded-lg mb-2 overflow-hidden border border-gray-200 relative"
+                      >
+                        <img
+                          [src]="img.src"
+                          class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300"
+                          alt="{{ img.label }}"
+                        />
+                      </div>
+                      <p class="text-center text-xs text-gray-600 font-medium">{{ img.label }}</p>
+                    </div>
+                  }
+                } @else {
+                  <p class="col-span-full text-center text-gray-400 py-8">No images uploaded.</p>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <app-card>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <app-button
+          [isFullWidth]="true"
+          [variant]="'danger'"
+          [size]="'sm'"
+          className=" !bg-white !text-red-500 !border border-red-500 "
+          (action)="handleAssessment('INCORRECT')"
+        >
+          <img [src]="img.CROSS_ROUND_HOLLOW" alt="mark as Incorrect" class="pr-1" />
+          Mark as Incorrect
+        </app-button>
+        <app-button [isFullWidth]="true" [variant]="'outline'" [size]="'sm'" (action)="handleAssessment('CLARIFICATION')">
+          <img [src]="img.COMMENT_BOX" alt=" Request Clarification" class="pr-1" />
+          Request Clarification
+        </app-button>
+        <app-button [isFullWidth]="true" [variant]="'outline'" [size]="'sm'" (action)="handleAssessment('SUGGEST')">
+          <img [src]="img.EDIT_DASH" alt="Suggest Changes" class="pr-1" />
+          Suggest Changes
+        </app-button>
+        <app-button [isFullWidth]="true" [variant]="'success'" [size]="'sm'" (action)="handleAssessment('APPROVED')">
+          <img [src]="img.SAVE_ROUND_TICK" alt=" Approve Assessment" class="pr-1" />
+          Approve Assessment
+        </app-button>
+      </div>
+    </app-card>
+  </div>
+</div>

@@ -1,0 +1,1316 @@
+<div class="space-y-6">
+  <app-card [customCard]="true">
+    <!-- <div class="w-full max-w-7xl mx-auto p-6 space-y-4 bg-gray-50/50"> -->
+
+    @if (cases$ | async; as caseList) {
+      @for (item of caseList; track $index) {
+        <!-- Grid layout mapping the asset fields -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4">
+          <div class="flex flex-col space-y-1">
+            <span class="text-xs md:text-sm font-medium text-gray-500 tracking-wider uppercase"
+              >Case ID</span
+            >
+            <span class="text-base md:text-lg font-bold text-gray-800 tracking-tight">{{
+              item.caseId
+            }}</span>
+          </div>
+
+          <div class="flex flex-col space-y-1">
+            <span class="text-xs md:text-sm font-medium text-gray-500 tracking-wider uppercase"
+              >Borrower Name</span
+            >
+            <span class="text-base md:text-lg font-bold text-gray-800">{{
+              item.borrowerName
+            }}</span>
+          </div>
+
+          <!-- Column 3: Category -->
+          <div class="flex flex-col space-y-1">
+            <span class="text-xs md:text-sm font-medium text-gray-500 tracking-wider uppercase"
+              >Loan Type</span
+            >
+            <span class="text-base md:text-lg font-bold text-gray-800">{{ item.loanType }}</span>
+          </div>
+
+          <!-- Column 4: Days Past Due Risk Metrics -->
+          <div class="flex flex-col space-y-1">
+            <span class="text-xs md:text-sm font-medium text-gray-500 tracking-wider uppercase"
+              >DPD</span
+            >
+            <span
+              class="text-base md:text-lg font-bold transition-colors duration-300"
+              [ngClass]="item.dpd > 30 ? 'text-red-600' : 'text-orange-500'"
+            >
+              {{ item.dpd }} Days
+            </span>
+          </div>
+        </div>
+
+        <!-- Component Rule Separator -->
+        <hr class="my-5 border-gray-100" />
+
+        <!-- Sub-Grid Metadata Fields -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4 items-center">
+          <!-- Metadata 1: Risk Priority Tag -->
+          <div class="flex flex-col space-y-1.5 items-start">
+            <span class="text-xs md:text-sm font-medium text-gray-500 tracking-wider uppercase"
+              >Priority</span
+            >
+            <span [class]="getPriorityClasses(item.priority)">
+              <span
+                class="w-1.5 h-1.5 rounded-full mr-1.5"
+                [ngClass]="{
+                  'bg-red-500': item.priority === 'High',
+                  'bg-yellow-500': item.priority === 'Medium',
+                  'bg-green-500': item.priority === 'Low',
+                }"
+              >
+              </span>
+              {{ item.priority }} Priority
+            </span>
+          </div>
+
+          <!-- Metadata 2: Processing Workflow Tag -->
+          <div class="flex flex-col space-y-1.5 items-start">
+            <span class="text-xs md:text-sm font-medium text-gray-500 tracking-wider uppercase"
+              >Case Status</span
+            >
+            <span [class]="getStatusClasses(item.caseStatus)">
+              {{ item.caseStatus }}
+            </span>
+          </div>
+
+          <!-- Metadata 3: Allocation Timestamp -->
+          <div class="flex flex-col space-y-1">
+            <span class="text-xs md:text-sm font-medium text-gray-500 tracking-wider uppercase"
+              >Assigned Date</span
+            >
+            <span class="text-sm md:text-base font-medium text-gray-800">{{
+              item.assignedDate | date: 'dd MMM yyyy'
+            }}</span>
+          </div>
+
+          <!-- Metadata 4: Target Currency Fields -->
+          <div class="flex flex-col space-y-1">
+            <span class="text-xs md:text-sm font-medium text-gray-500 tracking-wider uppercase"
+              >Recovery Target</span
+            >
+            <span class="text-lg font-bold text-emerald-600 tracking-tight">
+              <!-- {{ item.recoveryTarget | currency: 'INR' : 'symbol' : '1.0-0' }} -->
+              {{
+                item.recoveryTarget
+                  | ciFormat
+                    : {
+                        type: 'currency',
+                        currency: 'INR',
+                        locale: 'en-IN',
+                        minDecimals: 0,
+                        maxDecimals: 0,
+                      }
+              }}
+            </span>
+          </div>
+        </div>
+      } @empty {
+        <!-- Empty State handling -->
+        <div class="bg-white rounded-xl border border-gray-100 p-12 text-center text-gray-400">
+          No active recovery loan cases found.
+        </div>
+      }
+    } @else {
+      <!-- Streaming State Placeholder -->
+      <div class="w-full flex items-center justify-center p-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600"></div>
+      </div>
+    }
+
+    <!-- </div> -->
+  </app-card>
+
+  <!-- ------------section 2 -->
+
+  @if (dashboardData$ | async; as data) {
+    <!-- 3-Column Responsive Grid Structure -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <!-- ==================== COLUMN 1: BORROWER PROFILE INFORMATION ==================== -->
+      <app-card
+        [title]="'Borrower Information'"
+        headerClassName="!border-none !pb-0 "
+        class="h-full"
+        className="!h-full "
+      >
+        <!-- <h3 class="text-base md:text-lg font-bold text-gray-800">Borrower Information</h3>  -->
+        <div class="space-y-6">
+          <div class="flex items-center gap-4">
+            <div class="h-16 w-16 flex justify-center items-center p-1 bg-gray-100 rounded-xl">
+              <img [src]="img.PROFILE_GRAY" alt="Avatar" class="w-full h-full object-fit" />
+            </div>
+            <div class="space-y-1">
+              <h4 class="text-base md:text-lg font-semibold text-gray-800 tracking-tight">
+                {{ data.borrower.name }}
+              </h4>
+
+              <!-- Conditional Handling for KYC Badge Status -->
+              <span [class]="getKycBadgeClasses(data.borrower.kycStatus)">
+                @if (data.borrower.kycStatus === 'Verified') {
+                  <!-- <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> -->
+                  <app-icon
+                    [src]="img.Right_Round_Tick"
+                    [color]="'#15803D'"
+                    className="w-3 h-3 mt-1"
+                  ></app-icon>
+                } @else if (data.borrower.kycStatus === 'Pending') {
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                } @else {
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                }
+                KYC {{ data.borrower.kycStatus }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Field Info Block List -->
+          <div class="space-y-5">
+            <div class="flex items-center justify-between group">
+              <div class="space-y-1">
+                <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+                  >Mobile Number</span
+                >
+                <span class="text-sm md:text-base font-medium text-gray-700">{{
+                  data.borrower.mobile
+                }}</span>
+              </div>
+              <button
+                class="text-emerald-600 hover:bg-emerald-50 p-2 rounded-full transition-colors"
+              >
+                <span class="material-icons text-lg">
+                  <app-icon
+                    [src]="img.LANDLINE_FILL_WHITE"
+                    [color]="'#16A34A'"
+                    className="w-6 h-6 mt-1"
+                  ></app-icon>
+                </span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between group">
+              <div class="space-y-1">
+                <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+                  >Email Address</span
+                >
+                <span class="text-sm md:text-base font-medium text-gray-700">{{
+                  data.borrower.email
+                }}</span>
+              </div>
+              <button
+                class="text-emerald-600 hover:bg-emerald-50 p-2 rounded-full transition-colors"
+              >
+                <span class="material-icons text-lg">
+                  <app-icon
+                    [src]="img.ENVELOPE"
+                    [color]="'#16A34A'"
+                    className="w-4 h-4 mt-1"
+                  ></app-icon
+                ></span>
+              </button>
+            </div>
+
+            <div class="space-y-1 border-t border-gray-100/80 pt-4">
+              <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+                >Permanent Address</span
+              >
+              <p class="text-sm md:text-base text-gray-700 font-medium">
+                {{ data.borrower.address }}
+              </p>
+            </div>
+
+            <div class="space-y-1 border-t border-gray-100/80 pt-4">
+              <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+                >Alternate Contact</span
+              >
+              <div class="text-sm md:text-base font-medium text-gray-700">
+                {{ data.borrower.alternateContactName }}
+              </div>
+              <div
+                class="text-sm md:text-base font-medium text-gray-500 flex items-center gap-1 mt-0.5"
+              >
+                <span class="material-icons text-xs"
+                  ><app-icon
+                    [src]="img.LANDLINE_FILL_WHITE"
+                    [color]="'#4B5563'"
+                    className="w-5 h-5 mt-1"
+                  ></app-icon
+                ></span>
+                {{ data.borrower.alternateContactPhone }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </app-card>
+
+      <!-- ==================== COLUMN 2: LOAN AND FINANCIAL DEBITS ==================== -->
+      <app-card
+        [title]="'Loan & Payment Details'"
+        headerClassName="!border-none !pb-0"
+        class="h-full"
+        className="!h-full"
+      >
+        <!-- <h3 class="text-base md:text-lg font-bold text-gray-800">Loan & Payment Details</h3>  -->
+        <div class="space-y-4">
+          <!-- Details Grid Section -->
+          <div class="grid grid-cols-2 gap-x-4 gap-y-5">
+            <div class="space-y-1">
+              <span class="text-xs font-normal tracking-wider text-gray-500 uppercase block"
+                >Loan Type</span
+              >
+              <span class="text-sm md:text-base font-medium text-gray-700">{{
+                data.payment.loanType
+              }}</span>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+                >Sanctioned Amount</span
+              >
+              <span class="text-sm md:text-base font-medium text-gray-700">{{
+                data.payment.sanctionedAmount
+                  | ciFormat
+                    : {
+                        type: 'currency',
+                        currency: 'INR',
+                        locale: 'en-IN',
+                        minDecimals: 0,
+                        maxDecimals: 0,
+                      }
+              }}</span>
+            </div>
+            <div class="space-y-1 border-t border-gray-50 pt-3">
+              <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+                >Disbursement Date</span
+              >
+              <span class="text-sm md:text-base font-medium text-gray-700">{{
+                data.payment.disbursementDate | date: 'dd MMM yyyy' : '' : 'en-IN'
+              }}</span>
+            </div>
+            <div class="space-y-1 border-t border-gray-50 pt-3">
+              <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+                >Interest Rate</span
+              >
+              <span class="text-sm md:text-base font-medium text-gray-700">{{
+                data.payment.interestRate
+              }}</span>
+            </div>
+          </div>
+
+          <!-- Highlight Box Banner: Outstanding Liability -->
+          <div class="bg-blue-50 rounded-lg p-4 flex flex-col space-y-1">
+            <span class="text-xs font-normal tracking-wider text-red-500 uppercase"
+              >Outstanding Amount</span
+            >
+            <span class="text-3xl font-bold text-red-600 tracking-tight">
+              {{
+                data.payment.outstandingAmount
+                  | ciFormat
+                    : {
+                        type: 'currency',
+                        currency: 'INR',
+                        locale: 'en-IN',
+                        minDecimals: 0,
+                        maxDecimals: 0,
+                      }
+              }}
+            </span>
+          </div>
+
+          <!-- Secondary Financial Schedule Sub-Grid -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1 bg-gray-50 rounded-lg p-4">
+              <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+                >Next Due Date</span
+              >
+              <span class="text-sm md:text-base font-medium text-gray-700">{{
+                data.payment.nextDueDate | date: 'dd MMM yyyy' : '' : 'en-IN'
+              }}</span>
+            </div>
+            <div class="space-y-1 bg-gray-50 rounded-lg p-4">
+              <span class="text-xs font-normal tracking-wider text-red-500 uppercase block"
+                >Penalty/Late Fees</span
+              >
+              <span class="text-sm md:text-base font-medium text-red-600">{{
+                data.payment.penaltyFees
+                  | ciFormat
+                    : {
+                        type: 'currency',
+                        currency: 'INR',
+                        locale: 'en-IN',
+                        minDecimals: 0,
+                        maxDecimals: 0,
+                      }
+              }}</span>
+            </div>
+          </div>
+
+          <!-- Collateral Details Section -->
+          <div class="space-y-2 border-t border-gray-100 pt-4">
+            <span class="text-xs font-normal text-gray-500 tracking-wider uppercase block"
+              >Collateral Details</span
+            >
+            <div
+              class="bg-amber-50/60 border border-amber-100 rounded-xl p-3 flex items-center gap-3"
+            >
+              <span class="text-xl mt-0.5"
+                ><app-icon [src]="img.DIAMOND_YELLOW" [color]="'#C2410C'" className="w-6 h-6"
+              /></span>
+              <div class="space-y-0.5">
+                <div class="font-medium text-amber-900 text-base">
+                  {{ data.payment.collateral.type }}
+                </div>
+                <div class="text-amber-800/80 font-normal text-sm">
+                  Weight:
+                  <strong class="text-amber-900">{{ data.payment.collateral.weight }}</strong> |
+                  Purity:
+                  <strong class="text-amber-900">{{ data.payment.collateral.purity }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </app-card>
+
+      <!-- ==================== COLUMN 3: HISTORICAL ACTIVITY RECORDS ==================== -->
+      <app-card
+        [title]="'Activity Summary'"
+        headerClassName="!border-none !pb-0"
+        class="h-full"
+        className="!h-full"
+      >
+        <!-- <h3 class="text-base md:text-lg font-bold text-gray-800">Activity Summary</h3>  -->
+
+        <div class="space-y-4">
+          <!-- Activity Stat Widget 1 -->
+          <div class="bg-blue-50 rounded-xl p-4 flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-xs font-normal tracking-wider text-blue-600 uppercase block"
+                >Total Follow-ups</span
+              >
+              <span class="text-3xl font-bold text-blue-700 tracking-tight">{{
+                data.activity.totalFollowUps
+              }}</span>
+            </div>
+            <div class="">
+              <app-icon
+                [src]="img.LANDLINE_VIBRATE"
+                [color]="'#93C5FD'"
+                className=" w-6 h-6 "
+              ></app-icon>
+            </div>
+          </div>
+
+          <!-- Activity Stat Widget 2 -->
+          <div class="bg-purple-50 rounded-xl p-4 flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-xs font-normal tracking-wider text-purple-600 uppercase block"
+                >Total Visits</span
+              >
+              <span class="text-3xl font-bold text-purple-700 tracking-tight">{{
+                data.activity.totalVisits
+              }}</span>
+            </div>
+            <div class="">
+              <app-icon
+                [src]="img.LOCATION_FILL"
+                [color]="'#D8B4FE'"
+                className=" w-8 h-8 "
+              ></app-icon>
+            </div>
+          </div>
+
+          <!-- Activity Stat Widget 3 -->
+          <div class="bg-emerald-50 rounded-xl p-4 flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-xs font-normal tracking-wider text-green-600 uppercase block"
+                >Total Paid Amount</span
+              >
+              <span class="text-3xl font-bold text-green-600 tracking-tight">
+                {{
+                  data.activity.totalPaidAmount
+                    | ciFormat
+                      : {
+                          type: 'currency',
+                          currency: 'INR',
+                          locale: 'en-IN',
+                          minDecimals: 0,
+                          maxDecimals: 0,
+                        }
+                }}
+              </span>
+            </div>
+            <div class="text-4xl font-extrabold text-[#86EFAC]">
+              <app-icon [src]="img.RUPEE" [color]="'#86EFAC'" [className]="'w-10 h-12'"></app-icon>
+            </div>
+          </div>
+
+          <!-- Linear Metrics Tracking Slider Base Progress Bar -->
+          <div class="space-y-2 border-t border-gray-100 pt-4">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-gray-500 tracking-wider uppercase text-xs md:text-sm fornt-normal"
+                >Recovery Progress</span
+              >
+              <span class="text-emerald-600 font-semibold text-lg"
+                >{{ data.activity.recoveryProgressPercentage }}%</span
+              >
+            </div>
+
+            <!-- Outer Tracking Slider Base Track -->
+            <div>
+              <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
+                <div
+                  class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500 ease-out"
+                  [style.width.%]="data.activity.recoveryProgressPercentage"
+                ></div>
+              </div>
+              <span class="text-gray-500 font-normal text-sm">
+                {{
+                  data.activity.totalPaidAmount
+                    | ciFormat
+                      : {
+                          type: 'currency',
+                          currency: 'INR',
+                          locale: 'en-IN',
+                          minDecimals: 0,
+                          maxDecimals: 0,
+                        }
+                }}
+                of
+                {{
+                  data.activity.recoveredText
+                    | ciFormat
+                      : {
+                          type: 'currency',
+                          currency: 'INR',
+                          locale: 'en-IN',
+                          minDecimals: 0,
+                          maxDecimals: 0,
+                        }
+                }}
+                recovered</span
+              >
+            </div>
+          </div>
+        </div>
+      </app-card>
+    </div>
+  }
+
+  <!-- section 3  -->
+  <app-card title="Payment & Transaction Summary">
+    <div class="flex" card-actions>
+      <!-- <h2 class="text-lg font-bold text-gray-800">Follow-Up Timeline</h2> -->
+      <button
+        (click)="onExecuteAction('Add Follow-up')"
+        class="text-green-600 text-sm font-semibold flex items-center gap-1 hover:text-green-700 transition"
+      >
+        <span class="text-base flex"
+          ><app-icon
+            [src]="img.DOWNLOAD_GRAY"
+            [color]="'#16A34A'"
+            className="w-4 h-4 mt-1 mr-1 "
+          ></app-icon>
+          Export History</span
+        >
+      </button>
+    </div>
+    <div class="space-y-6">
+      <!-- payment-summary.component.html -->
+
+      <!-- Network Status Notifications -->
+      @if (errorMessage$ | async; as error) {
+        <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm">
+          {{ error }}
+        </div>
+      }
+
+      @if (isLoading$ | async) {
+        <!-- Skeleton loader structural matching -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
+          <div class="h-24 bg-gray-200 rounded-lg"></div>
+          <div class="h-24 bg-gray-200 rounded-lg"></div>
+          <div class="h-24 bg-gray-200 rounded-lg"></div>
+        </div>
+      } @else {
+        @if (paymentData$ | async; as data) {
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 tracking-normal">
+            <!-- Total Amount Card -->
+            <div
+              class="bg-gray-50 rounded-xl p-4 shadow-sm transition-all duration-200 hover:shadow-md"
+            >
+              <span class="block text-xs font-normal text-gray-500 uppercase tracking-wider mb-2">
+                Total Amount
+              </span>
+              <div class="text-3xl font-bold text-gray-900">
+                {{
+                  data.totalAmount
+                    | ciFormat
+                      : {
+                          type: 'currency',
+                          currency: 'INR',
+                          locale: 'en-IN',
+                          minDecimals: 0,
+                          maxDecimals: 0,
+                        }
+                }}
+              </div>
+            </div>
+
+            <!-- Paid Amount Card -->
+            <div
+              class="bg-blue-50 rounded-xl p-4 shadow-sm transition-all duration-200 hover:shadow-md"
+            >
+              <span class="block text-xs font-normal text-green-600 uppercase tracking-wider mb-2">
+                Paid Amount
+              </span>
+              <div class="text-3xl font-bold text-green-600">
+                {{
+                  data.paidAmount
+                    | ciFormat
+                      : {
+                          type: 'currency',
+                          currency: 'INR',
+                          locale: 'en-IN',
+                          minDecimals: 0,
+                          maxDecimals: 0,
+                        }
+                }}
+              </div>
+            </div>
+
+            <!-- Due Amount Card -->
+            <div
+              class="bg-blue-50 rounded-xl p-4 shadow-sm transition-all duration-200 hover:shadow-md relative overflow-hidden"
+            >
+              <span class="block text-xs font-normal text-red-600 uppercase tracking-wider mb-2">
+                Due Amount
+              </span>
+              <div class="text-3xl font-bold text-red-600">
+                {{
+                  data.dueAmount
+                    | ciFormat
+                      : {
+                          type: 'currency',
+                          currency: 'INR',
+                          locale: 'en-IN',
+                          minDecimals: 0,
+                          maxDecimals: 0,
+                        }
+                }}
+              </div>
+
+              <!-- Dynamic Status Indicators based on modern state blocks -->
+              <!-- <div class="mt-2 flex items-center gap-1.5">
+            @if (data.status === 'FULLY_PAID') {
+              <span class="inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">Settled</span>
+            } @else if (data.status === 'PARTIALLY_PAID') {
+              <span class="inline-flex items-center rounded-full bg-yellow-50 px-2 py-0.5 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">Partially Paid</span>
+            } @else if (data.status === 'OVERDUE') {
+              <span class="inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/10">Overdue Notice</span>
+            }
+          </div> -->
+            </div>
+          </div>
+        }
+      }
+
+      <div class="overflow-hidden rounded-2xl border border-[#E5E7EB]">
+        @if (emiHistory$ | async; as rows) {
+          <app-ci-table
+            [columns]="tableColumns"
+            [rows]="rows"
+            [colTemplates]="{
+              emiNoTpl: emiNoTpl,
+              dueDateTpl: dueDateTpl,
+              amountTpl: amountTpl,
+              statusTpl: statusTpl,
+              paidOnTpl: paidOnTpl,
+              receiptTpl: receiptTpl,
+            }"
+            [config]="{
+              zebra: false,
+              stickyHeader: false,
+            }"
+          >
+          </app-ci-table>
+        }
+      </div>
+
+      <!-- EMI NO -->
+
+      <ng-template #emiNoTpl let-value>
+        <div class="whitespace-nowrap py-1 text-sm font-semibold text-[#374151]">
+          {{ value }}
+        </div>
+      </ng-template>
+
+      <!-- DUE DATE -->
+
+      <ng-template #dueDateTpl let-value>
+        <div class="whitespace-nowrap text-sm font-medium text-[#6B7280]">
+          {{ value }}
+        </div>
+      </ng-template>
+
+      <!-- AMOUNT -->
+
+      <ng-template #amountTpl let-value>
+        <div class="whitespace-nowrap text-sm font-semibold text-[#374151]">
+          {{
+            value
+              | ciFormat
+                : {
+                    type: 'currency',
+                    currency: 'INR',
+                    locale: 'en-IN',
+                    minDecimals: 0,
+                    maxDecimals: 0,
+                  }
+          }}
+        </div>
+      </ng-template>
+
+      <!-- STATUS -->
+
+      <ng-template #statusTpl let-value>
+        <span
+          class="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold leading-none"
+          [ngClass]="{
+            'bg-[#DCFCE7] text-[#16A34A]': value === 'Paid',
+            'bg-[#FEF3C7] text-[#D97706]': value === 'Partial',
+            'bg-[#FEE2E2] text-[#DC2626]': value === 'Overdue',
+          }"
+        >
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <!-- PAID ON -->
+
+      <ng-template #paidOnTpl let-value>
+        <div
+          class="whitespace-nowrap text-sm"
+          [ngClass]="{
+            'text-[#6B7280]': value !== '—',
+            'text-[#9CA3AF]': value === '—',
+          }"
+        >
+          {{ value }}
+        </div>
+      </ng-template>
+
+      <!-- RECEIPT -->
+
+      <ng-template #receiptTpl let-value>
+        <div class="flex justify-center">
+          <button
+            class="flex h-8 w-8 items-center justify-center rounded-full transition-all"
+            [disabled]="!value"
+          >
+            <app-icon
+              [src]="value ? img.DOWNLOAD_GRAY : img.DOWNLOAD_GRAY"
+              alt="download"
+              class="h-4 w-4"
+              [color]="value ? '#16A34A' : '#D1D5DB'"
+            />
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </app-card>
+
+  <!-- section 4  -->
+
+  <app-card
+    [title]="'Follow-Up & Escalation Management'"
+    class="min-h-screen bg-[#FAFAFC] font-sans antialiased text-slate-800"
+  >
+    @if (isLoading() || !accountData) {
+      <!-- Full screen structural spinner layout while async data is loading -->
+      <div class="flex h-96 items-center justify-center">
+        <div
+          class="h-10 w-10 animate-spin rounded-full border-4 border-[#D44A13] border-t-transparent"
+        ></div>
+      </div>
+    } @else {
+      <!-- Top KPI Row Grid Matrix Layout -->
+      <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <!-- Panel Card: Last Follow-Up -->
+        <div class="rounded-xl border border-[#DCE4FA] bg-[#EFF6FF] p-4 shadow-sm">
+          <div class="flex items-center justify-between text-[#2563EB]">
+            <span class="text-sm font-bold tracking-wide text-[#2B3674]">Last Follow-Up</span>
+
+            <app-icon [src]="img.FILL_CLOCK" [color]="'#2563EB'"></app-icon>
+          </div>
+          <div class="mt-2">
+            <div class="text-2xl font-bold text-[#2B3674]">
+              {{ accountData.lastFollowUpDate | date: 'dd MMM yyyy' }}
+            </div>
+            <div class="text-xs text-[#2B3674] mt-1">
+              {{ accountData.lastFollowUpType }} - {{ accountData.lastFollowUpTime }}
+            </div>
+            <div class="mt-5 border-t border-[#E9EDF7]">
+              <p class="text-xs py-4 font-normal text-[#2B3674]">
+                {{ accountData.lastFollowUpNotes }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Card: Next Follow-Up Due -->
+        <div
+          class="rounded-xl border border-[#FDE68A] bg-[#FEFCE8] p-4 shadow-sm flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between text-[#D44A13]">
+              <span class="text-sm font-bold tracking-wide text-[#2B3674]">Next Follow-Up Due</span>
+              <app-icon [src]="img.CALENDER_TICK_FILL" [color]="'#C2410C'"></app-icon>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl font-bold text-[#713F12]">
+                {{ accountData.nextFollowUpDate | date: 'dd MMM yyyy' }}
+              </div>
+              <div class="text-xs font-medium text-[#713F12] mt-1">
+                In {{ accountData.daysRemaining }} days
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="onUpdateFollowUpDate()"
+            class="mt-5 w-full rounded-lg bg-[#C2410C] py-2.5 text-center text-sm font-medium text-white transition hover:bg-[#B93E0E] shadow-sm"
+          >
+            Update Follow-Up Date
+          </button>
+        </div>
+
+        <!-- Panel Card: System Alerts -->
+        <div class="rounded-xl border border-[#FEE2E2] bg-[#EFF6FF] p-4 shadow-sm">
+          <div class="flex items-center justify-between text-[#EF4444]">
+            <span class="text-sm font-bold tracking-wide text-[#2B3674]">System Alerts</span>
+            <app-icon [src]="img.FILL_TRIANGLE_INFO" [color]="'#DC2626'"></app-icon>
+          </div>
+          <div class="mt-4 space-y-2">
+            @for (alert of accountData.alerts; track alert) {
+              <div
+                class="rounded-lg border border-[#FEE2E2] bg-white px-4 py-2 text-xs font-medium text-[#B8144B] flex items-center justify-between"
+              >
+                <span>{{ alert }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dynamic Splitting Workspace Grid Matrix Layout -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Module Column Left: Schedule Follow-Up Form Area with soft vertical gradient -->
+        <app-card
+          [title]="'Schedule Follow-Up Activity'"
+          className=" border !border-[#E9D5FF] !bg-[linear-gradient(135deg,_#F9FAFB_0%,_#FEFCE8_100%)] !h-full "
+          [icon]="img.SHEDULE_LIST"
+          [iconClassName]="'mt-1 h-4 w-4 '"
+          class="h-full"
+        >
+          <form [formGroup]="followUpForm" (ngSubmit)="onSubmitFollowUp()" class="space-y-4">
+            <div>
+              <app-dropdown
+                label="Activity Type"
+                [options]="activityTypeOptions"
+                formControlName="activityType"
+              />
+            </div>
+
+            <div>
+              <app-dateinput
+                label="Follow-Up Date"
+                placeholder="dd/mm/yyyy"
+                [mode]="'single'"
+                formControlName="followUpDate"
+              />
+            </div>
+
+            <div>
+              <app-dropdown
+                label="Priority"
+                [options]="priorityOptions"
+                formControlName="priority"
+              />
+            </div>
+
+            <div>
+              <label for="notes" class="block text-sm font-medium text-gray-700 mb-1.5">
+                Notes
+              </label>
+
+              <textarea
+                id="notes"
+                rows="4"
+                formControlName="notes"
+                placeholder="Add follow-up notes..."
+                class="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-sm outline-none transition focus:border-[#4F46E5] shadow-sm resize-none placeholder-slate-300"
+              ></textarea>
+
+              <!-- @if (
+      notesControl.invalid &&
+      notesControl.touched
+    ) {
+
+      <p class="mt-1 text-xs text-red-500">
+
+        @if (notesControl.hasError('required')) {
+          Notes are required
+        }
+
+        @if (notesControl.hasError('maxlength')) {
+          Maximum 500 characters allowed
+        }
+
+      </p>
+
+    } -->
+            </div>
+
+            <button
+              type="submit"
+              class="w-full rounded-lg bg-[#9333EA] py-3 text-center text-sm font-semibold text-white transition hover:bg-[#6D28D9] shadow-sm"
+            >
+              Schedule Follow-Up
+            </button>
+          </form>
+        </app-card>
+
+        <!-- Module Column Right: Escalation Logic Component with exact lavender gradient -->
+        <app-card
+          [title]="'Escalation Management'"
+          className=" !h-full !border-[#FED7AA] !bg-[linear-gradient(135deg,_#F0F9F4_0%,_#E9D5FF_100%)] "
+          [icon]="img.RIGHT_NEXT_ARROW"
+          [iconClassName]="'mt-1 h-4 w-4 rotate-135 '"
+          [iconColor]="'#EA580C'"
+          class="h-full"
+        >
+          <div>
+            <!-- Status Condition Eligibility Logic Matrix Block Area -->
+            <div class="rounded-xl border border-[#FDBA74] bg-white p-5 shadow-sm mb-4">
+              <h3 class="text-sm font-medium text-gray-800 mb-4 tracking-wider">
+                Escalation Eligibility Check
+              </h3>
+              <div class="space-y-4">
+                <!-- Check Rule 1 -->
+                <div class="flex items-center justify-between text-sm font-normal">
+                  <span class="text-gray-500">DPD &gt; 60 days</span>
+                  <!-- @if (accountData.criteria.dpdGreaterThan60Days) { -->
+                  <span class="text-[#10B981]">
+                    <app-icon
+                      [src]="
+                        !accountData.criteria.dpdGreaterThan60Days
+                          ? 'assets/SVG/cross-reject-round.svg'
+                          : img.Right_Round_Tick
+                      "
+                      [color]="!accountData.criteria.dpdGreaterThan60Days ? '#EF4444' : '#22C55E'"
+                      className="w-4 h-4 mt-1"
+                    ></app-icon>
+                  </span>
+                  <!-- } -->
+                </div>
+
+                <!-- Check Rule 2 -->
+                <div class="flex items-center justify-between text-sm font-normal">
+                  <span class="font-normal text-gray-500">DPD 45-60 days</span>
+                  <app-icon
+                    [src]="
+                      !accountData.criteria.dpd45To60Days
+                        ? 'assets/SVG/cross-reject-round.svg'
+                        : img.Right_Round_Tick
+                    "
+                    [color]="!accountData.criteria.dpd45To60Days ? '#EF4444' : '#22C55E'"
+                    className="w-4 h-4 mt-1"
+                  ></app-icon>
+                </div>
+
+                <!-- Check Rule 3 -->
+                <div class="flex items-center justify-between text-sm font-normal">
+                  <span class="text-gray-500">Multiple failed contacts</span>
+                  <app-icon
+                    [src]="
+                      !accountData.criteria.multipleFailedContacts
+                        ? 'assets/SVG/cross-reject-round.svg'
+                        : img.Right_Round_Tick
+                    "
+                    [color]="!accountData.criteria.dpd45To60Days ? '#EF4444' : '#22C55E'"
+                    className="w-4 h-4 mt-1"
+                  ></app-icon>
+                </div>
+
+                <!-- Check Rule 4 -->
+                <div class="flex items-center justify-between text-sm font-normal">
+                  <span class="text-gray-500">Payment commitment broken</span>
+                  <app-icon
+                    [src]="
+                      !accountData.criteria.paymentCommitmentBroken
+                        ? 'assets/SVG/cross-reject-round.svg'
+                        : img.Right_Round_Tick
+                    "
+                    [color]="!accountData.criteria.paymentCommitmentBroken ? '#EF4444' : '#22C55E'"
+                    className="w-4 h-4 mt-1"
+                  ></app-icon>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alert Context Informative Banner -->
+            <div
+              class="mb-5 flex items-center gap-3 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] p-4 text-sm text-[#9A3412] shadow-sm"
+            >
+              <span
+                ><app-icon
+                  [src]="img.INFO_BLUE"
+                  [color]="'#C2410C'"
+                  className="w-4 h-4 mt-1"
+                ></app-icon
+              ></span>
+              <p class="leading-relaxed font-normal">{{ accountData.infoMessage }}</p>
+            </div>
+
+            <!-- Active Management Input Form Layout Fields -->
+            <form [formGroup]="escalationForm" class="space-y-4">
+              <div>
+                <app-inputbox
+                  label="Escalation Reason"
+                  placeholder="Enter escalation reason"
+                  formControlName="escalationReason"
+                >
+                </app-inputbox>
+              </div>
+
+              <div>
+                <label for="escalationNotes" class="mb-1.5 block text-sm font-medium text-gray-700">
+                  Escalation Notes
+                </label>
+
+                <textarea
+                  id="escalationNotes"
+                  rows="3"
+                  formControlName="escalationNotes"
+                  placeholder="Provide detailed escalation reason..."
+                  class="w-full resize-none rounded-lg border border-slate-200 bg-white p-2.5 text-sm shadow-sm outline-none transition focus:border-[#D44A13] placeholder-slate-300"
+                ></textarea>
+              </div>
+            </form>
+          </div>
+
+          <!-- Orange Escalation Execution Action Target Control Button Element -->
+          <button
+            type="button"
+            (click)="onEscalateCase()"
+            class="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#EA580C] py-3 text-sm font-semibold text-white transition hover:bg-[#B93E0E] shadow-sm"
+          >
+            <app-icon
+              [src]="img.FILL_TRIANGLE_INFO"
+              [color]="'#FFFFFF'"
+              className="w-4 h-4 mt-1"
+            ></app-icon>
+            Escalate Case
+          </button>
+        </app-card>
+      </div>
+    }
+  </app-card>
+
+  <!-- section 5 -->
+  <!-- <div class="min-h-screen bg-gray-50 p-6 flex justify-center items-start">
+   -->
+  @if (isLoading()) {
+    <div class="flex justify-center items-center h-64 w-full">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600"></div>
+    </div>
+  } @else if (errorMessage()) {
+    <div
+      class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg w-full max-w-xl text-center"
+    >
+      {{ errorMessage() }}
+    </div>
+  } @else if (dashboardData(); as data) {
+    <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <!-- LEFT COLUMN: Follow-Up Timeline -->
+      <!-- <div class="md:col-span-7 "> -->
+      <app-card [title]="'Follow-Up Timeline'" class="h-full" className="!h-full">
+        <!-- Vertical Timeline Segment -->
+        <div class="relative border-l-2 border-green-200 ml-3 space-y-8">
+          @for (log of data.followUpTimeline; track log.id; let last = $last) {
+            <div class="relative pl-6">
+              <!-- Timeline Bullet Marker -->
+              <div
+                class="absolute -left-[9px] top-1.5 h-4 w-4 rounded-full bg-green-500 border-2 border-white"
+              ></div>
+
+              <div class="bg-gray-50 p-4 rounded-xl">
+                <!-- Log Metadata Row -->
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-1.5">
+                  <span class="text-sm font-bold text-gray-800">{{ log.dateTime }}</span>
+                  <span [className]="getTypeBadgeClasses(log.type)">
+                    <!-- Conditional Icon placeholders based on log type -->
+                    @if (log.type === 'Call') {
+                      <app-icon
+                        [src]="img.LANDLINE_FILL_WHITE"
+                        [color]="'#16A34A'"
+                        className=" w-4 h-4 mt-1"
+                      ></app-icon>
+                    }
+                    @if (log.type === 'Visit') {
+                      <app-icon
+                        [src]="img.LOCATION_FILL"
+                        [color]="'#2563EB'"
+                        className=" w-3 h-3 mt-1"
+                      ></app-icon>
+                    }
+                    @if (log.type === 'Email') {
+                      <app-icon
+                        [src]="img.ENVELOPE"
+                        [color]="'#9810FA'"
+                        className=" w-3 h-3 mt-1 "
+                      ></app-icon>
+                    }
+                    @if (log.type === 'SMS') {
+                      <app-icon
+                        [src]="img.FILL_COMMENT"
+                        [color]="'#F44336'"
+                        className=" w-3 h-3 mt-1 "
+                      ></app-icon>
+                    }
+                    {{ log.type }}
+                  </span>
+                </div>
+
+                <!-- Log Main Body Context -->
+                <p class="text-sm text-gray-600 leading-relaxed mb-2">
+                  {{ log.description }}
+                </p>
+
+                <!-- Extended System Meta Footer Details -->
+                <div class="flex flex-col gap-0.5 text-xs font-normal text-gray-500">
+                  <div>
+                    <span class="font-medium text-gray-700">Next Action:</span> {{ log.nextAction }}
+                  </div>
+                  <div class="self-end -mt-4 font-normal text-gray-500">
+                    <span class="">By:</span> {{ log.updatedBy }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </app-card>
+      <!-- </div> -->
+      <!-- RIGHT COLUMN: Actions & Status Panels -->
+      <!-- <div class="md:col-span-5 space-y-6"> -->
+
+      <!-- Section: Communication & Actions -->
+      <app-card [title]="'Communication & Actions'" class="h-full" className="!h-full ">
+        <div class="space-y-4">
+          <!-- Alert Container: Next Action Due -->
+          <div class="bg-amber-50 border border-amber-100 rounded-lg p-3 flex items-center gap-3">
+            <span class="text-amber-600 font-bold mt-0.5"
+              ><app-icon [src]="img.FILL_TRIANGLE_INFO" [color]="'#C2410C'"></app-icon
+            ></span>
+            <div>
+              <h4 class="text-base font-medium text-amber-800 tracking-wider">Follow-up Alert</h4>
+              <p class="text-sm text-amber-700 mt-0.5">
+                Next follow-up due: {{ data.alerts.nextFollowUpDue }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Alert Container: Status Logic Integration -->
+          @if (data.alerts.isEscalationEligible) {
+            <div class="bg-red-50 border border-red-100 rounded-lg p-3 flex items-center gap-3">
+              <span class="text-red-500 mt-0.5"
+                ><app-icon
+                  [src]="img.FILL_CLOCK"
+                  [color]="'#DC2626'"
+                  className="mt-1 h-4 w-4"
+                ></app-icon
+              ></span>
+              <div>
+                <h4 class="text-base font-medium text-red-800 tracking-wider">
+                  Escalation Eligible
+                </h4>
+                <p class="text-sm text-red-700 mt-0.5">
+                  Case meets escalation criteria (DPD &gt; 30 days)
+                </p>
+              </div>
+            </div>
+          }
+
+          <!-- Block Grid layout for interaction elements -->
+          <div>
+            <h3 class="text-base font-medium text-gray-800 mb-3">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <app-button
+                [icon]="img.LANDLINE_FILL_WHITE"
+                [iconColor]="'#1D4ED8'"
+                (action)="onExecuteAction('Call')"
+                [iconSize]="'w-6 h-6 mt-2'"
+                className=" !border-none !bg-blue-50"
+                variant="outline"
+                [isFullWidth]="true"
+                label="Call"
+              >
+              </app-button>
+              <app-button
+                [icon]="img.ENVELOPE"
+                [iconColor]="'#15803D'"
+                (action)="onExecuteAction('Email')"
+                [iconSize]="'w-4 h-4 flex mt-2'"
+                className=" !text-[#15803D] !border-none !bg-blue-50"
+                variant="outline"
+                [isFullWidth]="true"
+                label="Email"
+              >
+              </app-button>
+              <app-button
+                [icon]="img.LOCATION_FILL"
+                [iconColor]="'#7E22CE'"
+                [iconSize]="'w-4 h-4 flex mt-1'"
+                (action)="onExecuteAction('Mark Visit')"
+                className=" !text-[#7E22CE] !border-none !bg-[#F9FAFB]"
+                variant="outline"
+                [isFullWidth]="true"
+                label="Mark Visit"
+              >
+              </app-button>
+              <app-button
+                [icon]="img.CHAT_OVEL_FIll_DOT"
+                [iconColor]="'#C2410C'"
+                (action)="onExecuteAction('Add log')"
+                className="  !text-[#C2410C] !border-none !bg-[#F0F9F4]"
+                [iconSize]="'w-4 h-4 flex mt-2'"
+                variant="outline"
+                [isFullWidth]="true"
+                label="Add Log"
+              >
+              </app-button>
+            </div>
+          </div>
+
+          <!-- Schedule Input Widget Block -->
+          <form [formGroup]="scheduleVisitForm" class="pt-2 space-y-3">
+            <h3 class="text-base font-medium text-gray-800">Schedule Next Visit</h3>
+
+            <div class="space-y-2">
+              <app-dateinput formControlName="nextVisitDate" />
+
+              <div class="relative">
+                <input
+                  type="time"
+                  formControlName="nextVisitTime"
+                  class="w-full bg-gray-50/50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white transition shadow-sm"
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              (click)="onScheduleVisit()"
+              class="w-full bg-[#16A34A] hover:bg-green-700 text-white text-sm font-medium py-2.5 rounded-lg transition shadow-sm mt-1"
+            >
+              Schedule Visit
+            </button>
+          </form>
+
+          <!-- Nested sublist: Recent Communications Metrics -->
+          <div class="pt-4 border-t border-gray-100">
+            <h3 class="text-base font-medium text-gray-800 mb-3">Recent Communications</h3>
+            <div class="space-y-3">
+              @for (comm of data.recentCommunications; track comm.type + comm.timeLabel) {
+                <div class="flex items-center justify-between text-sm bg-gray-50 p-2 rounded-lg">
+                  <div class="flex items-center font-medium gap-2 text-gray-700">
+                    <span class="text-gray-400">
+                      <!-- @if (comm.type === 'Call') { -->
+                      <app-icon
+                        [src]="comm.type === 'Call' ? img.LANDLINE_FILL_WHITE : img.LOCATION_FILL"
+                        [color]="comm.type === 'Call' ? '#2563EB' : '#9333EA'"
+                        [className]="comm.type === 'Call' ? 'w-5 h-5 mt-1' : 'w-4 h-4 mt-1'"
+                      ></app-icon>
+                      <!-- }  -->
+                    </span>
+                    <span>{{ comm.type }} - {{ comm.timeLabel }}</span>
+                  </div>
+                  <span class="text-gray-500 text-sm">{{ comm.dateLabel }}</span>
+                </div>
+              }
+            </div>
+            <div class="text-center pt-4">
+              <button
+                (click)="onExecuteAction('View Full Inbox')"
+                class="text-sm font-semibold text-green-600 hover:text-green-700 inline-flex items-center gap-1"
+              >
+                View Full Inbox &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </app-card>
+    </div>
+
+    <!-- </div> -->
+  }
+  <!-- </div> -->
+
+  <app-card [title]="'Case Actions'">
+    <div class="grid grid-cols-1 md:grid-cols-9 gap-2">
+      <div class="md:col-span-2">
+        <app-button [isFullWidth]="true" [variant]="'success'">
+          <app-icon [src]="img.PLUS" [color]="'#FFFFFF'" className="mr-2 h-4 w-4 mt-1" />
+          Add Follow-up
+        </app-button>
+      </div>
+      <div class="md:col-span-2">
+        <app-button [isFullWidth]="true" [variant]="'danger'">
+          <app-icon
+            [src]="img.EXTERNAL_LINK"
+            [color]="'#FFFFFF'"
+            className=" flex mr-2 w-4 h-4 items-center mt-1"
+          />
+          Escalate Case
+        </app-button>
+      </div>
+
+      <div class="md:col-span-2">
+        <app-button [isFullWidth]="true" [variant]="'outline'" className=" !bg-[#F0F9F4]">
+          <app-icon [src]="img.DOWNLOAD_GRAY" className="mr-2 w-4 h-4 mt-1 " />
+          Download Summary
+        </app-button>
+      </div>
+      <div class="md:col-span-2">
+        <app-button
+          [isFullWidth]="true"
+          [variant]="'outline'"
+          className=" !bg-[#DBEAFE] text-[#15803D]"
+        >
+          <app-icon [src]="img.CHECK" [color]="'#15803D'" className="mr-2 w-4 h-4 mt-1" />
+          Close Cases
+        </app-button>
+      </div>
+
+      <div class="md:col-span-1 md:justify-end">
+        <app-button
+          [variant]="'outline'"
+          [isFullWidth]="true"
+          [icon]="img.CROSS"
+          [iconSize]="' h-3 w-3 mt-1'"
+          [iconColor]="'#374151'"
+          className="!bg-[#F0F9F4]"
+        >
+          <!-- <app-icon [src]="img.CROSS_ROUND_HOLLOW"  [color]="'#15803D'" class="mr-4 w-4 h-4 mb-1 " />
+    -->
+        </app-button>
+      </div>
+    </div>
+  </app-card>
+</div>

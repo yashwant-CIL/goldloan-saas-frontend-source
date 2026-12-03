@@ -1,0 +1,114 @@
+<div
+  class="stepper-container w-[90%] mx-auto"
+  [style.font-family]="config().fontFamily"
+  [class.flex-col]="config().orientation === 'vertical'"
+  [class.flex]="config().orientation === 'vertical'"
+>
+  <!-- Stepper Header/Indicators -->
+  <!-- Stepper Header/Indicators -->
+  <div
+    class="stepper-header flex items-center w-full mb-8 relative"
+    [class.flex-col]="config().orientation === 'vertical'"
+    [class.h-full]="config().orientation === 'vertical'"
+    [class.w-auto]="config().orientation === 'vertical'"
+    [class.mr-8]="config().orientation === 'vertical'"
+    [class.mb-0]="config().orientation === 'vertical'"
+  >
+    @for (step of steps(); track $index; let i = $index; let last = $last) {
+      <!-- Step Item -->
+      <div
+        class="step-item relative z-10 flex cursor-pointer group flex-none"
+        [class.flex-col]="config().orientation !== 'vertical'"
+        [class.items-center]="config().orientation !== 'vertical'"
+        [class.flex-row]="config().orientation === 'vertical'"
+        [class.items-center]="config().orientation === 'vertical'"
+        [class.mb-8]="config().orientation === 'vertical'"
+        (click)="goToStep(i)"
+        (keydown.enter)="goToStep(i)"
+        (keydown.space)="goToStep(i)"
+        tabindex="0"
+      >
+        <!-- Circle Indicator -->
+        <div
+          class="w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-300 bg-white relative z-10"
+          [style.width]="config().stepSize"
+          [style.height]="config().stepSize"
+          [style.border-color]="
+            isStepCompleted(i) || isStepActive(i) ? config().primaryColor : config().secondaryColor
+          "
+          [style.background-color]="isStepCompleted(i) ? config().primaryColor : '#ffffff'"
+        >
+          <!-- Check Icon for Completed -->
+          @if (isStepCompleted(i)) {
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 13l4 4L19 7"
+              ></path>
+            </svg>
+          } @else {
+            <span
+              class="font-bold"
+              [style.color]="isStepActive(i) ? config().primaryColor : config().textColor"
+            >
+              {{ i + 1 }}
+            </span>
+          }
+        </div>
+
+        <!-- Step Label -->
+        <!-- Absolute positioning for horizontal to keep structure flow only on circle -->
+        <div
+          class="text-xs p-1 px-6 font-medium transition-colors duration-300"
+          [class.absolute]="config().orientation !== 'vertical'"
+          [class.top-full]="config().orientation !== 'vertical'"
+          [class.mt-2]="config().orientation !== 'vertical'"
+          [class.left-1/2]="config().orientation !== 'vertical'"
+          [class.transform]="config().orientation !== 'vertical'"
+          [class.-translate-x-1/2]="config().orientation !== 'vertical'"
+          [class.w-32]="config().orientation !== 'vertical'"
+          [class.text-center]="config().orientation !== 'vertical'"
+          [class.mt-0]="config().orientation === 'vertical'"
+          [class.ml-4]="config().orientation === 'vertical'"
+          [style.color]="
+            isStepActive(i) || isStepCompleted(i) ? config().activeTextColor : config().textColor
+          "
+        >
+          {{ step.label }}
+        </div>
+      </div>
+
+      <!-- Connecting Line Segment (Horizontal only, between steps) -->
+      @if (config().orientation !== 'vertical' && !last) {
+        <div class="flex-auto h-1 rounded relative" [style.background-color]="config().lineColor">
+          <!-- Filled part -->
+          <div
+            class="absolute top-0 left-0 h-full transition-all duration-300"
+            [style.background-color]="config().primaryColor"
+            [style.width.%]="isStepCompleted(i) ? 100 : 0"
+          ></div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Stepper Content -->
+  @if (renderContent()) {
+    <div
+      class="stepper-content w-full bg-white rounded-lg p-6 shadow-sm border border-gray-100 mt-12"
+    >
+      @for (step of steps(); track $index; let i = $index) {
+        @if (currentStepIndex() === i) {
+          <div class="step-pane animate-fade-in">
+            <ng-container *ngTemplateOutlet="step.template"></ng-container>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <!-- Navigation Actions (Optional built-in) -->
+  <!-- Ideally, the parent component handles next/prev via the content or a shared footer, but we can emit events -->
+</div>

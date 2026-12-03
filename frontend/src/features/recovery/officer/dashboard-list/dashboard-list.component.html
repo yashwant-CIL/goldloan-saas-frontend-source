@@ -1,0 +1,162 @@
+<!-- dashboard-list.component.html -->
+
+<div class="bg-white">
+  <!-- LIST -->
+  <div class="flex flex-col gap-3 overflow-hide p-3">
+    @for (item of items; track $index) {
+      <article
+        class="rounded-xl border px-4 py-4 transition-all duration-200 hover:shadow-sm cursor-pointer"
+        [ngClass]="{
+          'border-emerald-500 bg-emerald-50/40 shadow-sm': selectedId === $index,
+          'border-gray-300 bg-white': selectedId !== $index,
+        }"
+        (click)="selectCard($index)"
+        (keydown.enter)="selectCard($index)"
+        [tabindex]="selectCard($index)"
+      >
+        <!-- [ngClass]="borderClass[getValue(item, 'priority')]" -->
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <!-- LEFT -->
+          <div class="flex min-w-0 flex-1 items-start gap-3">
+            <!-- AVATAR -->
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-full text-sm md:text-base font-semibold text-white"
+              [ngClass]="getAvatarClass($index)"
+            >
+              {{ getAvatar(getValue(item, config.avatarField)) }}
+            </div>
+
+            <!-- CONTENT -->
+            <div class="min-w-0 flex-1">
+              <!-- HEADER -->
+              <div class="flex gap-4">
+                <div class="flex flex-col gap-1">
+                  <!-- NAME -->
+                  <h3 class="text-lg font-semibold leading-none text-gray-800">
+                    {{ getValue(item, config.titleField) }}
+                  </h3>
+
+                  <!-- SUBTITLE -->
+                  <div class="text-sm md:text-base text-[#6B7280]">
+                    {{ config.subtitle.label }}:
+                    {{ getValue(item, config.subtitle.field) }}
+                  </div>
+                </div>
+
+                <!-- BADGE -->
+                <div>
+                  <span
+                    class="rounded-full px-2 py-[4px] text-xs md:text-sm font-semibold"
+                    [ngClass]="badgeClass[getValue(item, config.badgeField)]"
+                  >
+                    {{ getStatusLabel(getValue(item, config.badgeField)) }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- INFO -->
+              <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                @for (field of config.fields; track field.id) {
+                  <div>
+                    <!-- LABEL -->
+                    <div class="text-sm md:text-base font-normal text-gray-500">
+                      {{ field.label }}
+                    </div>
+
+                    <!-- VALUE -->
+                    <div class="mt-1 flex items-center gap-1.5">
+                      @if (field.icon) {
+                        <span
+                          class="material-symbols-outlined text-[16px] mt-1"
+                          [ngClass]="field.iconClass"
+                        >
+                          <app-icon
+                            [src]="getDynamicIcon(item, field)"
+                            [color]="getDynamicIconColor(item, field)"
+                          ></app-icon>
+                        </span>
+                      }
+
+                      @if (field.id === 'scheduledAt') {
+                        <div class="flex gap-1">
+                          <span class="text-sm md:text-base font-medium text-gray-700">
+                            {{ getValue(item, field.field) | date: 'hh:mm a' }}
+                          </span>
+
+                          <span
+                            class="mt-0.5 flex items-center gap-1 text-xs md:text-sm text-yellow-700 font-medium"
+                          >
+                            <app-icon
+                              [src]="img.COUNDOWN"
+                              [color]="'#B45309'"
+                              className="h-4 w-4"
+                            ></app-icon>
+
+                            <span> ({{ getRemainingTime(getValue(item, field.field)) }}) </span>
+                          </span>
+                        </div>
+                      } @else {
+                        <span class="text-sm md:text-base font-medium text-gray-700">
+                          {{ getValue(item, field.field) }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIONS -->
+          <div class="flex shrink-0 flex-col gap-2">
+            <!-- PRIMARY -->
+            @if (getPrimaryAction(item); as primaryAction) {
+              <button
+                type="button"
+                class="flex h-10 min-w-[115px] items-center justify-center gap-1 rounded-lg bg-[#2F9D66] px-4 text-xs md:text-sm font-medium text-white transition-all duration-200 hover:bg-[#24874F]"
+                (click)="emitAction(primaryAction, item)"
+                (keydown.enter)="emitAction(primaryAction, item)"
+                tabindex="0"
+              >
+                @if (primaryAction.icon) {
+                  <span class="flex text-sm">
+                    <app-icon
+                      [src]="primaryAction.icon"
+                      [color]="primaryAction.iconColor || '#FFFFFF'"
+                      [className]="
+                        primaryAction.label === 'Call Now'
+                          ? ' h-6 w-6 '
+                          : primaryAction.label === 'Send Email'
+                            ? ' !h-4 !w-5  '
+                            : ' !h-5 !w-5  ' + 'mt-1'
+                      "
+                    ></app-icon>
+                  </span>
+                }
+                <span class="text-sm md:text-base font-medium">{{ primaryAction.label }}</span>
+              </button>
+            }
+
+            <!-- SECONDARY -->
+            <button
+              type="button"
+              class="flex h-10 min-w-[115px] items-center justify-center gap-2 rounded-lg bg-[#F0F9F4] px-4 text-sm md:text-base font-medium text-[#374151] transition-all duration-200 hover:bg-[#E5E7EB]"
+              (click)="emitAction(getDefaultSecondaryAction(), item)"
+              (keydown.enter)="emitAction(getDefaultSecondaryAction(), item)"
+              tabindex="1"
+            >
+              <span>
+                <app-icon
+                  [src]="img.PENCIL_FILL"
+                  [className]="' h-4 w-4'"
+                  color="#374151"
+                ></app-icon
+              ></span>
+              <span>Add Log</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</div>

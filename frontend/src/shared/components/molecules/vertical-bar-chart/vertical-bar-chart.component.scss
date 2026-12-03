@@ -1,0 +1,114 @@
+.vertical-bar-chart-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 300px;
+  max-width: 100%;
+  width: 100%;
+
+  @media (min-width: 1024px) {
+    display: grid !important;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
+    gap: 2rem;
+
+    .bar-chart-header {
+      grid-area: header;
+      margin-bottom: 0 !important;
+      align-self: center;
+    }
+    .chart-content-area {
+      grid-area: chart;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 200px;
+      display: flex;
+      position: relative;
+    }
+    .bar-chart-legend {
+      grid-area: legend;
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+      align-self: center;
+    }
+
+    /* Header Positioning */
+    &.pos-header-top {
+      grid-template-areas:
+        '. header .'
+        '. chart .'
+        '. legend .';
+    }
+    &.pos-header-bottom {
+      grid-template-areas:
+        '. chart .'
+        '. legend .'
+        '. header .';
+    }
+    &.pos-header-left {
+      grid-template-areas:
+        'header chart .'
+        'header legend .';
+    }
+    &.pos-header-right {
+      grid-template-areas:
+        '. chart header'
+        '. legend header';
+    }
+
+    /* Legend Overrides */
+    &.pos-legend-top:not(.pos-header-top) {
+      grid-template-areas:
+        '. legend .'
+        'header chart .'
+        '. . .';
+    }
+    &.pos-legend-left:not(.pos-header-left) {
+      grid-template-areas:
+        'header header header'
+        'legend chart .'
+        '. . .';
+    }
+    &.pos-legend-right:not(.pos-header-right) {
+      grid-template-areas:
+        'header header header'
+        '. chart legend'
+        '. . .';
+    }
+  }
+
+  /* Standardize wrapper class for animations and global styles */
+  /* Prevent scrolling bleed if tooltips overflow very top */
+  overflow: visible;
+
+  /* Premium smooth entrance for bars */
+  .bar-element {
+    animation: barRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform-origin: bottom center;
+  }
+}
+
+@keyframes barRise {
+  0% {
+    transform: scaleY(0);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

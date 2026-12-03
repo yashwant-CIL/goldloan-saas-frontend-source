@@ -1,0 +1,3348 @@
+<div class="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans pb-16">
+  <!-- Toast Alert -->
+  @if (toastMessage(); as toast) {
+    <div
+      class="fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl transition-all duration-300 animate-fade-in border text-sm font-medium"
+      [ngClass]="{
+        'bg-emerald-50 text-emerald-800 border-emerald-200': toast.type === 'success',
+        'bg-blue-50 text-blue-800 border-blue-200': toast.type === 'info',
+        'bg-red-50 text-red-800 border-red-200': toast.type === 'error',
+      }"
+    >
+      <app-icon
+        [src]="
+          toast.type === 'success'
+            ? img.Right_Round_Tick
+            : toast.type === 'error'
+              ? img.ERROR
+              : img.INFO_BLUE
+        "
+        className="w-5 h-5 flex-shrink-0"
+      ></app-icon>
+      <span>{{ toast.text }}</span>
+    </div>
+  }
+
+  <!-- Breadcrumb Bar -->
+  <div class="bg-white border-b border-slate-200 px-6 sm:px-8 py-2.5">
+    <div class="max-w-7xl mx-auto">
+      <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+    </div>
+  </div>
+
+  <!-- HERO HEADER -->
+  <header class="bg-[#051846] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 pt-7 pb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+          <div
+            class="inline-flex items-center gap-2 text-xs text-blue-200 font-medium mb-2.5 bg-blue-900/40 px-3 py-1 rounded-full border border-blue-700/40"
+          >
+            <app-icon [src]="img.BUILDING_OFFICE" className="w-3.5 h-3.5 text-blue-300"></app-icon>
+            <span>Branch Network Operations</span>
+            <span>&bull;</span>
+            <span class="text-blue-300">New Onboarding</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Register New Branch
+          </h1>
+          <p class="text-sm text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
+            Complete all sections below to onboard a new branch — core details, physical address,
+            contact routing, operational capability, and vault security setup.
+          </p>
+        </div>
+
+        <!-- Header Action Buttons -->
+        <div class="flex items-center gap-3 shrink-0">
+          <app-button
+            label="Cancel"
+            variant="ghost"
+            size="sm"
+            className="!border !border-slate-600 !text-slate-200 hover:!bg-white/10 hover:!text-white"
+            (action)="onCancel()"
+          ></app-button>
+          <app-button
+            label="Save as Draft"
+            variant="outline"
+            size="sm"
+            [icon]="img.SAVE_DRAFT"
+            className="!border-blue-400 !text-blue-300 hover:!bg-blue-600/20"
+            (action)="onSaveDraft()"
+          ></app-button>
+          <app-button
+            label="Submit for Approval"
+            variant="primary"
+            size="sm"
+            [icon]="img.SEND"
+            className="!bg-blue-600 hover:!bg-blue-700 shadow-md shadow-blue-950/40"
+            (action)="onSubmit()"
+          ></app-button>
+        </div>
+      </div>
+
+      <!-- Quick Summary Stats Bar -->
+      <div class="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t border-slate-700/50">
+        <div
+          class="flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-lg px-3.5 py-2"
+        >
+          <app-icon [src]="img.STACK" className="w-4 h-4 text-blue-400"></app-icon>
+          <div>
+            <p class="text-sm font-bold leading-none text-white">5</p>
+            <p class="text-[10px] text-slate-300 mt-0.5 font-medium">Sections</p>
+          </div>
+        </div>
+
+        <div
+          class="flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-lg px-3.5 py-2"
+        >
+          <app-icon [src]="img.Right_Round_Tick" className="w-4 h-4 text-emerald-400"></app-icon>
+          <div>
+            <p class="text-sm font-bold leading-none text-white">{{ completedCount() }}/5</p>
+            <p class="text-[10px] text-slate-300 mt-0.5 font-medium">Completed</p>
+          </div>
+        </div>
+
+        <div
+          class="flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-lg px-3.5 py-2"
+        >
+          <app-icon [src]="img.CHECK_LIST" className="w-4 h-4 text-blue-400"></app-icon>
+          <div>
+            <p class="text-sm font-bold leading-none text-white">150+</p>
+            <p class="text-[10px] text-slate-300 mt-0.5 font-medium">Config Fields</p>
+          </div>
+        </div>
+
+        <div
+          class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3.5 py-2"
+        >
+          <app-icon [src]="img.HOLLOW_CLOCK" className="w-4 h-4 text-slate-300"></app-icon>
+          <span class="text-xs text-slate-300 font-normal">Auto-saved {{ lastSavedTime() }}</span>
+        </div>
+
+        <!-- Quick Expand/Collapse toggles -->
+        <div class="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            (click)="expandAll()"
+            class="text-xs text-blue-300 hover:text-white px-2.5 py-1 rounded hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            Expand All
+          </button>
+          <span class="text-slate-600">|</span>
+          <button
+            type="button"
+            (click)="collapseAll()"
+            class="text-xs text-blue-300 hover:text-white px-2.5 py-1 rounded hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            Collapse All
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN FORM BODY -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8 w-full">
+    <form [formGroup]="form" class="space-y-5">
+      <!-- ========================================== -->
+      <!-- SECTION 1: BRANCH CORE MASTER -->
+      <!-- ========================================== -->
+      <section
+        class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all duration-200"
+        [class.ring-2]="openSections()['core']"
+        [class.ring-blue-500/20]="openSections()['core']"
+      >
+        <button
+          type="button"
+          (click)="toggleSection('core')"
+          class="w-full flex items-center gap-4 px-6 sm:px-7 py-4 sm:py-5 text-left bg-white hover:bg-slate-50/80 transition-colors cursor-pointer"
+        >
+          <div
+            class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0"
+          >
+            <app-icon [src]="img.BUILDING_OFFICE" className="w-5 h-5"></app-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span
+                class="text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200"
+                >01</span
+              >
+              <h2 class="text-base font-bold text-slate-900 tracking-tight">Branch Core Master</h2>
+              @if (getSectionStatus('core') === 'completed') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+                >
+                  <app-icon [src]="img.Right_Round_Tick" className="w-3 h-3"></app-icon> Completed
+                </span>
+              } @else if (getSectionStatus('core') === 'in-progress') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200"
+                >
+                  In Progress
+                </span>
+              } @else {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"
+                >
+                  Not Started
+                </span>
+              }
+            </div>
+            <p class="text-xs text-slate-500 mt-1 truncate">
+              Primary identification, classification, scheduling and leadership details of the
+              branch.
+            </p>
+          </div>
+          <app-icon
+            [src]="img.DOWN_ARROW"
+            className="w-4 h-4 text-slate-400 transition-transform duration-200"
+            [class.rotate-180]="openSections()['core']"
+          ></app-icon>
+        </button>
+
+        <!-- Panel Content -->
+        @if (openSections()['core']) {
+          <div
+            class="px-6 sm:px-7 pb-8 pt-6 border-t border-slate-100 space-y-8"
+            formGroupName="core"
+          >
+            <!-- Group 1: Identification -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Identification</span
+                >
+                <span class="text-xs text-slate-400">(12 fields)</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="tenantId"
+                  label="Tenant ID"
+                  placeholder="e.g. TEN-00231"
+                  helperText="Unique identifier of the owning tenant organization."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="legalEntityId"
+                  label="Legal Entity ID"
+                  placeholder="e.g. LE-0098"
+                  helperText="Identifier of the legal entity this branch belongs to."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="parentBranchId"
+                  label="Parent Branch ID"
+                  placeholder="e.g. BR-01001"
+                  helperText="Reference to controlling/parent branch, if any."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="branchCode"
+                  label="Branch Code"
+                  placeholder="e.g. BR-2201"
+                  helperText="Unique internal code assigned to the branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="externalBranchCode"
+                  label="External Branch Code"
+                  placeholder="e.g. EXT-88213"
+                  helperText="Branch code referenced by external/regulatory systems."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="branchName"
+                  label="Branch Name"
+                  placeholder="e.g. MG Road Branch"
+                  helperText="Full official name of the branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="branchShortName"
+                  label="Branch Short Name"
+                  placeholder="e.g. MGR"
+                  helperText="Abbreviated name used in internal reporting."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="rbiBranchReference"
+                  label="RBI Branch Reference"
+                  placeholder="e.g. RBI-REF-99213"
+                  helperText="Reference number issued by the regulator."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="bankIfscCode"
+                  label="Bank IFSC Code"
+                  placeholder="e.g. VLBK0002201"
+                  helperText="Indian Financial System Code of the branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="bankMicrCode"
+                  label="Bank MICR Code"
+                  placeholder="e.g. 400002101"
+                  helperText="Magnetic Ink Character Recognition code."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="gstRegistrationId"
+                  label="GST Registration ID"
+                  placeholder="e.g. 27ABCDE1234F1Z5"
+                  helperText="GST identification number for this branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="alternateBranchId"
+                  label="Alternate Branch ID"
+                  placeholder="e.g. BR-01045"
+                  helperText="Fallback branch for business continuity routing."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 2: Classification & Jurisdiction -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Classification & Jurisdiction</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="branchType"
+                  label="Branch Type"
+                  [options]="branchTypeOptions"
+                  helperText="Classification of branch by functional scope."
+                ></app-dropdown>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="serviceDeliveryModel"
+                  label="Service Delivery Model"
+                  placeholder="e.g. ASSISTED / SELF_SERVICE"
+                  helperText="Model used to deliver services at this branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="premisesControlType"
+                  label="Premises Control Type"
+                  placeholder="e.g. OWNED / LEASED"
+                  helperText="Nature of control held over branch premises."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="operationControlModel"
+                  label="Operation Control Model"
+                  placeholder="e.g. CENTRALIZED"
+                  helperText="Model governing operational decision control."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="populationGroup"
+                  label="Population Group"
+                  placeholder="e.g. URBAN / RURAL"
+                  helperText="RBI population classification group of location."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="locationCategory"
+                  label="Location Category"
+                  placeholder="e.g. METRO"
+                  helperText="Category describing geographic location type."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="zoneCode"
+                  label="Zone Code"
+                  placeholder="e.g. ZN-04"
+                  helperText="Zonal grouping code for administrative mapping."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="regionCode"
+                  label="Region Code"
+                  placeholder="e.g. RG-12"
+                  helperText="Regional grouping code for administrative mapping."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="areaCode"
+                  label="Area Code"
+                  placeholder="e.g. AR-230"
+                  helperText="Area-level grouping code for administrative mapping."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="costCentreCode"
+                  label="Cost Centre Code"
+                  placeholder="e.g. CC-5521"
+                  helperText="Finance cost centre code mapped to this branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="profitCentreCode"
+                  label="Profit Centre Code"
+                  placeholder="e.g. PC-5521"
+                  helperText="Finance profit centre code mapped to this branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="stateUtCode"
+                  label="State/UT Code"
+                  placeholder="e.g. MH"
+                  helperText="Code of the state or union territory."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="districtCode"
+                  label="District Code"
+                  placeholder="e.g. DST-0231"
+                  helperText="Code of the administrative district."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="subDistrictCode"
+                  label="Sub-District Code"
+                  placeholder="e.g. SD-0045"
+                  helperText="Code of administrative sub-district / tehsil."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="localBodyCode"
+                  label="Local Body Code"
+                  placeholder="e.g. LB-1123"
+                  helperText="Code of local governing body / municipality."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="gstStateCode"
+                  label="GST State Code"
+                  placeholder="e.g. 27"
+                  helperText="Two-digit state code used in GST registration."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="policeStationCode"
+                  label="Police Station Code"
+                  placeholder="e.g. PS-0098"
+                  helperText="Jurisdictional police station code for branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="primaryLanguageTag"
+                  label="Primary Language Tag"
+                  placeholder="e.g. en-IN"
+                  helperText="Default language used for branch communication."
+                ></app-inputbox>
+
+                <!-- Supported Language Tags (Chips) -->
+                <div>
+                  <span class="text-sm font-medium text-slate-700 block mb-1.5"
+                    >Supported Language Tags</span
+                  >
+                  <div
+                    class="border border-slate-300 rounded-lg p-2 min-h-[42px] bg-white flex flex-wrap gap-1.5 items-center focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10"
+                  >
+                    @for (tag of coreSupportedLanguages(); track tag) {
+                      <span
+                        class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-2 py-0.5 rounded-full"
+                      >
+                        {{ tag }}
+                        <button
+                          type="button"
+                          (click)="removeCoreLanguage(tag)"
+                          class="text-blue-500 hover:text-blue-800 cursor-pointer"
+                        >
+                          <app-icon [src]="img.CROSS" className="w-2.5 h-2.5"></app-icon>
+                        </button>
+                      </span>
+                    }
+                    <input
+                      type="text"
+                      [(ngModel)]="newCoreLang"
+                      [ngModelOptions]="{ standalone: true }"
+                      (keydown.enter)="$event.preventDefault(); addCoreLanguage()"
+                      placeholder="Add tag and press Enter…"
+                      class="flex-1 min-w-[120px] outline-none text-xs bg-transparent text-slate-700 placeholder:text-slate-400 py-1"
+                    />
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">All languages supported at this branch.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 3: Scheduling -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Scheduling</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="ianaTimezone"
+                  label="IANA Timezone"
+                  placeholder="e.g. Asia/Kolkata"
+                  helperText="Timezone identifier used for scheduling."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="holidayCalendarCode"
+                  label="Holiday Calendar Code"
+                  placeholder="e.g. HC-IN-WEST"
+                  helperText="Calendar code governing branch holidays."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="standardOpenTime"
+                  label="Standard Open Time"
+                  helperText="Standard daily opening time of the branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="standardCloseTime"
+                  label="Standard Close Time"
+                  helperText="Standard daily closing time of the branch."
+                ></app-inputbox>
+
+                <!-- Weekly Closed Days (Chips) -->
+                <div>
+                  <span class="text-sm font-medium text-slate-700 block mb-1.5"
+                    >Weekly Closed Days</span
+                  >
+                  <div
+                    class="border border-slate-300 rounded-lg p-2 min-h-[42px] bg-white flex flex-wrap gap-1.5 items-center focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10"
+                  >
+                    @for (day of coreWeeklyClosedDays(); track day) {
+                      <span
+                        class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-2 py-0.5 rounded-full"
+                      >
+                        {{ day }}
+                        <button
+                          type="button"
+                          (click)="removeWeeklyClosedDay(day)"
+                          class="text-blue-500 hover:text-blue-800 cursor-pointer"
+                        >
+                          <app-icon [src]="img.CROSS" className="w-2.5 h-2.5"></app-icon>
+                        </button>
+                      </span>
+                    }
+                    <input
+                      type="text"
+                      [(ngModel)]="newWeeklyClosedDay"
+                      [ngModelOptions]="{ standalone: true }"
+                      (keydown.enter)="$event.preventDefault(); addWeeklyClosedDay()"
+                      placeholder="Add day and Enter…"
+                      class="flex-1 min-w-[110px] outline-none text-xs bg-transparent text-slate-700 placeholder:text-slate-400 py-1"
+                    />
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">Days of week the branch remains closed.</p>
+                </div>
+
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="customerCutoffTime"
+                  label="Customer Cutoff Time"
+                  helperText="Last time customer transactions are accepted."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="collateralReleaseCutoffTime"
+                  label="Collateral Release Cutoff Time"
+                  helperText="Last time collateral can be released for day."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="plannedOpeningDate"
+                  label="Planned Opening Date"
+                  helperText="Date on which branch is planned to open."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 4: Leadership & Risk -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Leadership & Risk</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="branchManagerEmployeeProfileId"
+                  label="Branch Manager Profile ID"
+                  placeholder="e.g. EMP-10234"
+                  helperText="Employee profile assigned as branch manager."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="operationsManagerEmployeeProfileId"
+                  label="Operations Manager Profile ID"
+                  placeholder="e.g. EMP-10298"
+                  helperText="Employee profile assigned as operations manager."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="complianceCoordinatorEmployeeProfileId"
+                  label="Compliance Coordinator Profile ID"
+                  placeholder="e.g. EMP-10311"
+                  helperText="Employee profile responsible for compliance."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="securityCoordinatorEmployeeProfileId"
+                  label="Security Coordinator Profile ID"
+                  placeholder="e.g. EMP-10347"
+                  helperText="Employee profile responsible for security."
+                ></app-inputbox>
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="criticalityTier"
+                  label="Criticality Tier"
+                  [options]="criticalityTierOptions"
+                  helperText="Business criticality classification of branch."
+                ></app-dropdown>
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="branchRiskRating"
+                  label="Branch Risk Rating"
+                  [options]="riskRatingOptions"
+                  helperText="Overall risk rating assigned to branch."
+                ></app-dropdown>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="riskAssessmentReference"
+                  label="Risk Assessment Reference"
+                  placeholder="e.g. RA-2024-0098"
+                  helperText="Reference to latest risk assessment record."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="nextRiskReviewDate"
+                  label="Next Risk Review Date"
+                  helperText="Scheduled date for the next risk review."
+                ></app-inputbox>
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="readinessStatus"
+                  label="Readiness Status"
+                  [options]="readinessStatusOptions"
+                  helperText="Operational readiness status prior to go-live."
+                ></app-dropdown>
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="operationalStatus"
+                  label="Operational Status"
+                  [options]="operationalStatusOptions"
+                  helperText="Current operational status of branch."
+                ></app-dropdown>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- ========================================== -->
+      <!-- SECTION 2: BRANCH ADDRESS DETAILS -->
+      <!-- ========================================== -->
+      <section
+        class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all duration-200"
+        [class.ring-2]="openSections()['address']"
+        [class.ring-blue-500/20]="openSections()['address']"
+      >
+        <button
+          type="button"
+          (click)="toggleSection('address')"
+          class="w-full flex items-center gap-4 px-6 sm:px-7 py-4 sm:py-5 text-left bg-white hover:bg-slate-50/80 transition-colors cursor-pointer"
+        >
+          <div
+            class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0"
+          >
+            <app-icon [src]="img.LOCATION_FILL" className="w-5 h-5"></app-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span
+                class="text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200"
+                >02</span
+              >
+              <h2 class="text-base font-bold text-slate-900 tracking-tight">
+                Branch Address Details
+              </h2>
+              @if (getSectionStatus('address') === 'completed') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+                >
+                  <app-icon [src]="img.Right_Round_Tick" className="w-3 h-3"></app-icon> Completed
+                </span>
+              } @else if (getSectionStatus('address') === 'in-progress') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200"
+                >
+                  In Progress
+                </span>
+              } @else {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"
+                >
+                  Not Started
+                </span>
+              }
+            </div>
+            <p class="text-xs text-slate-500 mt-1 truncate">
+              Physical location, geocoding, premises possession and usage attributes.
+            </p>
+          </div>
+          <app-icon
+            [src]="img.DOWN_ARROW"
+            className="w-4 h-4 text-slate-400 transition-transform duration-200"
+            [class.rotate-180]="openSections()['address']"
+          ></app-icon>
+        </button>
+
+        @if (openSections()['address']) {
+          <div
+            class="px-6 sm:px-7 pb-8 pt-6 border-t border-slate-100 space-y-8"
+            formGroupName="address"
+          >
+            <!-- Group 1: Record Identification -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Record Identification</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <!-- <app-inputbox
+                  [size]="'sm'"
+                  formControlName="tenantId"
+                  label="Tenant ID"
+                  placeholder="e.g. TEN-00231"
+                  helperText="Owning tenant organization identifier."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="legalEntityId"
+                  label="Legal Entity ID"
+                  placeholder="e.g. LE-0098"
+                  helperText="Legal entity identifier for this address."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="tenantAddressId"
+                  label="Tenant Address ID"
+                  placeholder="e.g. ADDR-55213"
+                  helperText="Unique identifier of this address record."
+                ></app-inputbox> -->
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="addressUsage"
+                  label="Address Usage"
+                  placeholder="e.g. REGISTERED / OPERATIONAL"
+                  helperText="Purpose this address is used for."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="usageReferenceCode"
+                  label="Usage Reference Code"
+                  placeholder="e.g. USG-002"
+                  helperText="Reference code linked to usage type."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="premisesZoneReference"
+                  label="Premises Zone Reference"
+                  placeholder="e.g. ZONE-A1"
+                  helperText="Internal premises zone reference."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="customerEntryReference"
+                  label="Customer Entry Reference"
+                  placeholder="e.g. ENTRY-GATE-2"
+                  helperText="Reference to customer entry point."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 2: Geocoding & Coverage -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Geocoding & Coverage</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="latitude"
+                  label="Latitude"
+                  placeholder="e.g. 19.075983"
+                  helperText="Geographic latitude of branch location."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="longitude"
+                  label="Longitude"
+                  placeholder="e.g. 72.877655"
+                  helperText="Geographic longitude of branch location."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="geocodeSource"
+                  label="Geocode Source"
+                  placeholder="e.g. GOOGLE_MAPS"
+                  helperText="Source system used to generate geocode."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="geocodeAccuracy"
+                  label="Geocode Accuracy (metres)"
+                  placeholder="e.g. 15"
+                  helperText="Estimated accuracy radius of geocode."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="attendanceGeofenceRadius"
+                  label="Attendance Geofence Radius (metres)"
+                  placeholder="e.g. 100"
+                  helperText="Radius used for attendance geofencing."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="serviceAreaRadius"
+                  label="Service Area Radius (km)"
+                  placeholder="e.g. 5"
+                  helperText="Radius defining service catchment area."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="stateUtCodeSnapshot"
+                  label="State/UT Code Snapshot"
+                  placeholder="e.g. MH"
+                  helperText="Snapshot of state/UT code at creation."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="districtCodeSnapshot"
+                  label="District Code Snapshot"
+                  placeholder="e.g. DST-0231"
+                  helperText="Snapshot of district code at creation."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="subDistrictCodeSnapshot"
+                  label="Sub-District Code Snapshot"
+                  placeholder="e.g. SD-0045"
+                  helperText="Snapshot of sub-district code at creation."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="gstStateCodeSnapshot"
+                  label="GST State Code Snapshot"
+                  placeholder="e.g. 27"
+                  helperText="Snapshot of GST state code at creation."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 3: Possession & Validity -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Possession & Validity</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="premisesPossessionType"
+                  label="Premises Possession Type"
+                  [options]="possessionTypeOptions"
+                  helperText="Nature of possession of branch premises."
+                ></app-dropdown>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="possessionValidFrom"
+                  label="Possession Valid From"
+                  helperText="Start date of validity period."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="possessionValidUntil"
+                  label="Possession Valid Until"
+                  helperText="End date of validity period."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="possessionDocumentId"
+                  label="Possession Document ID"
+                  placeholder="e.g. DOC-77213"
+                  helperText="Reference to possession proof document."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="localAuthorityApprovalReference"
+                  label="Local Authority Approval Reference"
+                  placeholder="e.g. LA-APPR-2291"
+                  helperText="Approval reference by local authority."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="effectiveFrom"
+                  label="Effective From"
+                  helperText="Date this address becomes effective."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="effectiveTo"
+                  label="Effective To"
+                  helperText="Date this address ceases to be effective."
+                ></app-inputbox>
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="associationStatus"
+                  label="Association Status"
+                  [options]="associationStatusOptions"
+                  helperText="Status of address's association with branch."
+                ></app-dropdown>
+              </div>
+            </div>
+
+            <!-- Group 4: Usage Flags -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Usage Flags</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <!-- Primary For Usage -->
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('address', 'primaryForUsage')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('address', 'primaryForUsage')"
+                  (keydown.space)="toggleFlag('address', 'primaryForUsage')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('address.primaryForUsage')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('address.primaryForUsage')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Primary For Usage</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Marks this as primary address for its usage type.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Public Display -->
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('address', 'publicDisplay')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('address', 'publicDisplay')"
+                  (keydown.space)="toggleFlag('address', 'publicDisplay')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('address.publicDisplay')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('address.publicDisplay')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Public Display</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Allow this address to be shown to the public.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Customer Visit Allowed -->
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('address', 'customerVisitAllowed')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('address', 'customerVisitAllowed')"
+                  (keydown.space)="toggleFlag('address', 'customerVisitAllowed')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('address.customerVisitAllowed')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('address.customerVisitAllowed')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Customer Visit Allowed</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Customers may physically visit this address.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Employee Attendance Site -->
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('address', 'employeeAttendanceSite')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('address', 'employeeAttendanceSite')"
+                  (keydown.space)="toggleFlag('address', 'employeeAttendanceSite')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('address.employeeAttendanceSite')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('address.employeeAttendanceSite')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Employee Attendance Site</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Used as site for employee attendance tracking.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Collateral Handling Site -->
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('address', 'collateralHandlingSite')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('address', 'collateralHandlingSite')"
+                  (keydown.space)="toggleFlag('address', 'collateralHandlingSite')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('address.collateralHandlingSite')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('address.collateralHandlingSite')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Collateral Handling Site</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Collateral handling operations occur here.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Collateral Storage Site -->
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('address', 'collateralStorageSite')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('address', 'collateralStorageSite')"
+                  (keydown.space)="toggleFlag('address', 'collateralStorageSite')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('address.collateralStorageSite')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('address.collateralStorageSite')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Collateral Storage Site</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Collateral is physically stored at this site.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- First Auction District -->
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('address', 'firstAuctionDistrict')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('address', 'firstAuctionDistrict')"
+                  (keydown.space)="toggleFlag('address', 'firstAuctionDistrict')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('address.firstAuctionDistrict')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('address.firstAuctionDistrict')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">First Auction District</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      District designated for first auction handling.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- ========================================== -->
+      <!-- SECTION 3: BRANCH CONTACT INFORMATION -->
+      <!-- ========================================== -->
+      <section
+        class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all duration-200"
+        [class.ring-2]="openSections()['contact']"
+        [class.ring-blue-500/20]="openSections()['contact']"
+      >
+        <button
+          type="button"
+          (click)="toggleSection('contact')"
+          class="w-full flex items-center gap-4 px-6 sm:px-7 py-4 sm:py-5 text-left bg-white hover:bg-slate-50/80 transition-colors cursor-pointer"
+        >
+          <div
+            class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0"
+          >
+            <app-icon [src]="img.PHONE" className="w-5 h-5"></app-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span
+                class="text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200"
+                >03</span
+              >
+              <h2 class="text-base font-bold text-slate-900 tracking-tight">
+                Branch Contact Information
+              </h2>
+              @if (getSectionStatus('contact') === 'completed') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+                >
+                  <app-icon [src]="img.Right_Round_Tick" className="w-3 h-3"></app-icon> Completed
+                </span>
+              } @else if (getSectionStatus('contact') === 'in-progress') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200"
+                >
+                  In Progress
+                </span>
+              } @else {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"
+                >
+                  Not Started
+                </span>
+              }
+            </div>
+            <p class="text-xs text-slate-500 mt-1 truncate">
+              Reachability details, service hours and escalation routing for the branch.
+            </p>
+          </div>
+          <app-icon
+            [src]="img.DOWN_ARROW"
+            className="w-4 h-4 text-slate-400 transition-transform duration-200"
+            [class.rotate-180]="openSections()['contact']"
+          ></app-icon>
+        </button>
+
+        @if (openSections()['contact']) {
+          <div
+            class="px-6 sm:px-7 pb-8 pt-6 border-t border-slate-100 space-y-8"
+            formGroupName="contact"
+          >
+            <!-- Group 1: Contact Identity -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Contact Identity</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <!-- <app-inputbox [size]="'sm'" formControlName="tenantId" label="Tenant ID" placeholder="e.g. TEN-00231"
+                helperText="Owning tenant organization identifier."></app-inputbox>
+              <app-inputbox [size]="'sm'" formControlName="legalEntityId" label="Legal Entity ID"
+                placeholder="e.g. LE-0098" helperText="Legal entity identifier for contact record."></app-inputbox>
+              <app-inputbox [size]="'sm'" formControlName="tenantContactId" label="Tenant Contact ID"
+                placeholder="e.g. CONT-33021" helperText="Unique identifier of this contact record."></app-inputbox> -->
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="employeeProfileId"
+                  label="Employee Profile ID"
+                  placeholder="e.g. EMP-10234"
+                  helperText="Employee profile linked to contact, if applicable."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="contactPurpose"
+                  label="Contact Purpose"
+                  placeholder="e.g. CUSTOMER_SERVICE"
+                  helperText="Primary purpose this contact serves."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="contactOwnershipType"
+                  label="Contact Ownership Type"
+                  placeholder="e.g. BRANCH / EMPLOYEE"
+                  helperText="Entity that owns this contact point."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="displayName"
+                  label="Display Name"
+                  placeholder="e.g. MG Road Branch Desk"
+                  helperText="Name displayed for this contact."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="designationLabel"
+                  label="Designation Label"
+                  placeholder="e.g. Front Desk Officer"
+                  helperText="Designation/title associated with contact."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 2: Numbers & Channels -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Numbers & Channels</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="landlineCountryCode"
+                  label="Landline Country Code"
+                  placeholder="e.g. +91"
+                  helperText="Country dialing code for landline."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="landlineStdCode"
+                  label="Landline STD Code"
+                  placeholder="e.g. 022"
+                  helperText="STD/area code for landline number."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="landlineNumber"
+                  label="Landline Number"
+                  placeholder="e.g. 41023900"
+                  helperText="Primary landline contact number."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="extensionNumber"
+                  label="Extension Number"
+                  placeholder="e.g. 112"
+                  helperText="Extension number, if applicable."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="tollFreeNumber"
+                  label="Toll Free Number"
+                  placeholder="e.g. 1800-123-4567"
+                  helperText="Toll-free contact number for customers."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="digitalChannelReference"
+                  label="Digital Channel Reference"
+                  placeholder="e.g. WA-BR-2201"
+                  helperText="Reference to digital contact channel (e.g. WhatsApp)."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="preferredChannel"
+                  label="Preferred Channel"
+                  placeholder="e.g. PHONE / EMAIL / WHATSAPP"
+                  helperText="Preferred channel for reaching this contact."
+                ></app-inputbox>
+
+                <!-- Contact Supported Languages (Chips) -->
+                <div>
+                  <span class="text-sm font-medium text-slate-700 block mb-1.5"
+                    >Supported Language Tags</span
+                  >
+                  <div
+                    class="border border-slate-300 rounded-lg p-2 min-h-[42px] bg-white flex flex-wrap gap-1.5 items-center focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10"
+                  >
+                    @for (tag of contactSupportedLanguages(); track tag) {
+                      <span
+                        class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-2 py-0.5 rounded-full"
+                      >
+                        {{ tag }}
+                        <button
+                          type="button"
+                          (click)="removeContactLanguage(tag)"
+                          class="text-blue-500 hover:text-blue-800 cursor-pointer"
+                        >
+                          <app-icon [src]="img.CROSS" className="w-2.5 h-2.5"></app-icon>
+                        </button>
+                      </span>
+                    }
+                    <input
+                      type="text"
+                      [(ngModel)]="newContactLang"
+                      [ngModelOptions]="{ standalone: true }"
+                      (keydown.enter)="$event.preventDefault(); addContactLanguage()"
+                      placeholder="Add tag and Enter…"
+                      class="flex-1 min-w-[110px] outline-none text-xs bg-transparent text-slate-700 placeholder:text-slate-400 py-1"
+                    />
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">
+                    Languages supported by this contact point.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 3: Hours, SLA & Governance -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Hours, SLA & Governance</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="serviceHoursCalendarCode"
+                  label="Service Hours Calendar Code"
+                  placeholder="e.g. SHC-STD-01"
+                  helperText="Calendar code governing service hours."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="serviceOpenTime"
+                  label="Service Open Time"
+                  helperText="Time from which contact is reachable."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="serviceCloseTime"
+                  label="Service Close Time"
+                  helperText="Time until which contact is reachable."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="escalationLevel"
+                  label="Escalation Level"
+                  placeholder="e.g. L1 / L2 / L3"
+                  helperText="Escalation tier this contact represents."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="responseSlaMinutes"
+                  label="Response SLA (minutes)"
+                  placeholder="e.g. 30"
+                  helperText="Target response time in minutes."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="publicationScope"
+                  label="Publication Scope"
+                  placeholder="e.g. INTERNAL / PUBLIC"
+                  helperText="Scope of audiences contact is published to."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="processingPurposeCode"
+                  label="Processing Purpose Code"
+                  placeholder="e.g. PP-CONTACT-01"
+                  helperText="Code describing data processing purpose."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="effectiveFrom"
+                  label="Effective From"
+                  helperText="Date this contact becomes effective."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="effectiveTo"
+                  label="Effective To"
+                  helperText="Date this contact ceases to be effective."
+                ></app-inputbox>
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="contactStatus"
+                  label="Contact Status"
+                  [options]="contactStatusOptions"
+                  helperText="Current status of this contact record."
+                ></app-dropdown>
+              </div>
+            </div>
+
+            <!-- Group 4: Contact Flags -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Contact Flags</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('contact', 'afterHours')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('contact', 'afterHours')"
+                  (keydown.space)="toggleFlag('contact', 'afterHours')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('contact.afterHours')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('contact.afterHours')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">After Hours</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      This contact is reachable outside service hours.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('contact', 'primaryForPurpose')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('contact', 'primaryForPurpose')"
+                  (keydown.space)="toggleFlag('contact', 'primaryForPurpose')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('contact.primaryForPurpose')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('contact.primaryForPurpose')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Primary For Purpose</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Primary contact for its stated purpose.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('contact', 'publicDisplay')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('contact', 'publicDisplay')"
+                  (keydown.space)="toggleFlag('contact', 'publicDisplay')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('contact.publicDisplay')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('contact.publicDisplay')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Public Display</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Visible to customers/public listings.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('contact', 'personalData')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('contact', 'personalData')"
+                  (keydown.space)="toggleFlag('contact', 'personalData')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('contact.personalData')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('contact.personalData')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Personal Data</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Indicates this contact holds personal data.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- ========================================== -->
+      <!-- SECTION 4: BRANCH OPERATIONAL CAPABILITY -->
+      <!-- ========================================== -->
+      <section
+        class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all duration-200"
+        [class.ring-2]="openSections()['capability']"
+        [class.ring-blue-500/20]="openSections()['capability']"
+      >
+        <button
+          type="button"
+          (click)="toggleSection('capability')"
+          class="w-full flex items-center gap-4 px-6 sm:px-7 py-4 sm:py-5 text-left bg-white hover:bg-slate-50/80 transition-colors cursor-pointer"
+        >
+          <div
+            class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0"
+          >
+            <app-icon [src]="img.SETTINGS_LINE" className="w-5 h-5"></app-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span
+                class="text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200"
+                >04</span
+              >
+              <h2 class="text-base font-bold text-slate-900 tracking-tight">
+                Branch Operational Capability
+              </h2>
+              @if (getSectionStatus('capability') === 'completed') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+                >
+                  <app-icon [src]="img.Right_Round_Tick" className="w-3 h-3"></app-icon> Completed
+                </span>
+              } @else if (getSectionStatus('capability') === 'in-progress') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200"
+                >
+                  In Progress
+                </span>
+              } @else {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"
+                >
+                  Not Started
+                </span>
+              }
+            </div>
+            <p class="text-xs text-slate-500 mt-1 truncate">
+              Service scope, staffing minimums, transaction limits and readiness controls.
+            </p>
+          </div>
+          <app-icon
+            [src]="img.DOWN_ARROW"
+            className="w-4 h-4 text-slate-400 transition-transform duration-200"
+            [class.rotate-180]="openSections()['capability']"
+          ></app-icon>
+        </button>
+
+        @if (openSections()['capability']) {
+          <div
+            class="px-6 sm:px-7 pb-8 pt-6 border-t border-slate-100 space-y-8"
+            formGroupName="capability"
+          >
+            <!-- Group 1: Capability Scope -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Capability Scope</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <!-- <app-inputbox [size]="'sm'" formControlName="tenantId" label="Tenant ID" placeholder="e.g. TEN-00231"
+                helperText="Owning tenant organization identifier."></app-inputbox>
+              <app-inputbox [size]="'sm'" formControlName="legalEntityId" label="Legal Entity ID"
+                placeholder="e.g. LE-0098" helperText="Legal entity identifier for capability."></app-inputbox> -->
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="capabilityCode"
+                  label="Capability Code"
+                  placeholder="e.g. CAP-GOLD-LOAN"
+                  helperText="Code identifying operational capability."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="capabilityVersion"
+                  label="Capability Version"
+                  placeholder="e.g. v2.1"
+                  helperText="Version of capability definition applied."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="capabilityMode"
+                  label="Capability Mode"
+                  placeholder="e.g. FULL / RESTRICTED"
+                  helperText="Mode in which capability currently operates."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="metalScope"
+                  label="Metal Scope"
+                  placeholder="e.g. GOLD, SILVER"
+                  helperText="Metals branch is authorized to handle."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="collateralFormScope"
+                  label="Collateral Form Scope"
+                  placeholder="e.g. ORNAMENTS, COINS"
+                  helperText="Forms of collateral accepted at this branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="customerSegmentScope"
+                  label="Customer Segment Scope"
+                  placeholder="e.g. RETAIL, MSME"
+                  helperText="Customer segments served by this branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="loanPurposeScope"
+                  label="Loan Purpose Scope"
+                  placeholder="e.g. PERSONAL, AGRI"
+                  helperText="Permitted loan purposes at this branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="deliveryChannelScope"
+                  label="Delivery Channel Scope"
+                  placeholder="e.g. BRANCH, DOORSTEP"
+                  helperText="Channels through which services delivered."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 2: Staffing Minimums -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Staffing Minimums</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="minTotalStaff"
+                  label="Minimum Total Staff"
+                  placeholder="e.g. 6"
+                  helperText="Minimum total staff required for operation."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="minQualifiedAssayers"
+                  label="Minimum Qualified Assayers"
+                  placeholder="e.g. 1"
+                  helperText="Minimum certified assayers required on-site."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="minVaultCustodians"
+                  label="Minimum Vault Custodians"
+                  placeholder="e.g. 2"
+                  helperText="Minimum custodians required for vault operation."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="minAuthorisedApprovers"
+                  label="Minimum Authorised Approvers"
+                  placeholder="e.g. 1"
+                  helperText="Minimum approvers required for sign-off."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="minSecurityStaff"
+                  label="Minimum Security Staff"
+                  placeholder="e.g. 2"
+                  helperText="Minimum security personnel required on-site."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="minStaffingRule"
+                  label="Minimum Staffing Rule"
+                  placeholder="e.g. RULE-STAFF-04"
+                  helperText="Rule reference governing minimum staffing."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 3: Transaction & Holding Limits -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Transaction & Holding Limits</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxSingleTransactionAmount"
+                  label="Max Single Transaction Amount"
+                  placeholder="e.g. 500000"
+                  helperText="Maximum value permitted in a single transaction."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxDailyTransactionAmount"
+                  label="Max Daily Transaction Amount"
+                  placeholder="e.g. 5000000"
+                  helperText="Maximum cumulative transaction value per day."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxDailyTransactionCount"
+                  label="Max Daily Transaction Count"
+                  placeholder="e.g. 150"
+                  helperText="Maximum number of transactions allowed per day."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxOutstandingPortfolioAmount"
+                  label="Max Outstanding Portfolio Amount"
+                  placeholder="e.g. 50000000"
+                  helperText="Maximum outstanding loan portfolio permitted."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxCollateralPacketCount"
+                  label="Max Collateral Packet Count"
+                  placeholder="e.g. 2000"
+                  helperText="Maximum collateral packets permitted."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxGoldWeightGrams"
+                  label="Max Gold Weight (grams)"
+                  placeholder="e.g. 15000"
+                  helperText="Maximum total gold weight permitted on-site."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxSilverWeightGrams"
+                  label="Max Silver Weight (grams)"
+                  placeholder="e.g. 25000"
+                  helperText="Maximum total silver weight permitted on-site."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxCashHoldingAmount"
+                  label="Max Cash Holding Amount"
+                  placeholder="e.g. 2000000"
+                  helperText="Maximum cash permitted to be held on-site."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="currencyCode"
+                  label="Currency Code"
+                  placeholder="e.g. INR"
+                  helperText="Currency applicable to monetary limits."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="dailyResetTimezone"
+                  label="Daily Reset Timezone"
+                  placeholder="e.g. Asia/Kolkata"
+                  helperText="Timezone used to reset daily counters."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 4: Service Hours & Policy -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Service Hours & Policy</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="serviceOpenTime"
+                  label="Service Open Time"
+                  helperText="Time from which capability is active."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="serviceCloseTime"
+                  label="Service Close Time"
+                  helperText="Time until which capability is active."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'time'"
+                  formControlName="serviceCutoffTime"
+                  label="Service Cutoff Time"
+                  helperText="Last time a new request is accepted."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="minVaultSecurityGrade"
+                  label="Min Vault Security Grade"
+                  placeholder="e.g. GRADE_II"
+                  helperText="Minimum vault grade required."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="applicablePolicyCode"
+                  label="Applicable Policy Code"
+                  placeholder="e.g. POL-GOLD-04"
+                  helperText="Policy code governing this capability."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="applicablePolicyVersion"
+                  label="Applicable Policy Version"
+                  placeholder="e.g. v3.2"
+                  helperText="Version of the applicable policy."
+                ></app-inputbox>
+
+                <!-- Regulatory Source Codes (Chips) -->
+                <div>
+                  <span class="text-sm font-medium text-slate-700 block mb-1.5"
+                    >Regulatory Source Codes</span
+                  >
+                  <div
+                    class="border border-slate-300 rounded-lg p-2 min-h-[42px] bg-white flex flex-wrap gap-1.5 items-center focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10"
+                  >
+                    @for (code of capabilityRegulatoryCodes(); track code) {
+                      <span
+                        class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-2 py-0.5 rounded-full"
+                      >
+                        {{ code }}
+                        <button
+                          type="button"
+                          (click)="removeRegulatoryCode(code)"
+                          class="text-blue-500 hover:text-blue-800 cursor-pointer"
+                        >
+                          <app-icon [src]="img.CROSS" className="w-2.5 h-2.5"></app-icon>
+                        </button>
+                      </span>
+                    }
+                    <input
+                      type="text"
+                      [(ngModel)]="newRegulatoryCode"
+                      [ngModelOptions]="{ standalone: true }"
+                      (keydown.enter)="$event.preventDefault(); addRegulatoryCode()"
+                      placeholder="Add code and Enter…"
+                      class="flex-1 min-w-[110px] outline-none text-xs bg-transparent text-slate-700 placeholder:text-slate-400 py-1"
+                    />
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">
+                    Regulatory sources this capability complies with.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 5: Readiness & Review -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Readiness & Review</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="registrationEvidenceSetReference"
+                  label="Registration Evidence Set Reference"
+                  placeholder="e.g. EVID-SET-331"
+                  helperText="Reference to evidence set supporting registration."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="readinessAssessmentReference"
+                  label="Readiness Assessment Reference"
+                  placeholder="e.g. RA-ASSESS-221"
+                  helperText="Reference to readiness assessment performed."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="readinessAssessmentDocumentId"
+                  label="Readiness Assessment Document ID"
+                  placeholder="e.g. DOC-90021"
+                  helperText="Document ID of readiness assessment report."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="assessmentOutcome"
+                  label="Assessment Outcome"
+                  placeholder="e.g. PASSED / CONDITIONAL"
+                  helperText="Outcome of the readiness assessment."
+                ></app-inputbox>
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="approvalStatus"
+                  label="Approval Status"
+                  [options]="approvalStatusOptions"
+                  helperText="Approval status of this operational capability."
+                ></app-dropdown>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="effectiveFrom"
+                  label="Effective From"
+                  helperText="Date this capability becomes effective."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="effectiveTo"
+                  label="Effective To"
+                  helperText="Date this capability ceases to be effective."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="nextReviewDate"
+                  label="Next Review Date"
+                  helperText="Scheduled date for next capability review."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="nextControlTestDueDate"
+                  label="Next Control Test Due Date"
+                  helperText="Scheduled date for next control test."
+                ></app-inputbox>
+
+                <!-- Conditions (JSON) Textarea -->
+                <div class="col-span-1 md:col-span-2 lg:col-span-3">
+                  <label
+                    for="conditionsJson"
+                    class="text-sm font-medium text-slate-700 block mb-1.5"
+                    >Conditions (JSON)</label
+                  >
+                  <textarea
+                    id="conditionsJson"
+                    formControlName="conditionsJson"
+                    rows="3"
+                    placeholder='{"condition": "quarterly audit required"}'
+                    class="w-full rounded-lg border border-slate-300 p-2.5 text-xs font-mono bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all placeholder:text-slate-400"
+                  ></textarea>
+                  <p class="text-xs text-slate-400 mt-1">
+                    Structured conditions attached to this capability's approval.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 6: Requirement Flags -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Requirement Flags</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'requiresPhysicalBranch')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'requiresPhysicalBranch')"
+                  (keydown.space)="toggleFlag('capability', 'requiresPhysicalBranch')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.requiresPhysicalBranch')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.requiresPhysicalBranch')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Requires Physical Branch</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      A physical branch location is mandatory.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'requiresEmployeeManned')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'requiresEmployeeManned')"
+                  (keydown.space)="toggleFlag('capability', 'requiresEmployeeManned')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.requiresEmployeeManned')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.requiresEmployeeManned')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Requires Employee Manned</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Must be staffed by employees to operate.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'requiresActiveVault')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'requiresActiveVault')"
+                  (keydown.space)="toggleFlag('capability', 'requiresActiveVault')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.requiresActiveVault')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.requiresActiveVault')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Requires Active Vault</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      An active, certified vault is required.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'requiresDualControl')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'requiresDualControl')"
+                  (keydown.space)="toggleFlag('capability', 'requiresDualControl')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.requiresDualControl')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.requiresDualControl')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Requires Dual Control</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Dual control is mandatory for operations.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'requiresCustomerPresence')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'requiresCustomerPresence')"
+                  (keydown.space)="toggleFlag('capability', 'requiresCustomerPresence')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.requiresCustomerPresence')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.requiresCustomerPresence')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Requires Customer Presence</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Customer must be physically present.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'requiresWitness')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'requiresWitness')"
+                  (keydown.space)="toggleFlag('capability', 'requiresWitness')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.requiresWitness')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.requiresWitness')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Requires Witness</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      An independent witness is required.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'cctvRequired')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'cctvRequired')"
+                  (keydown.space)="toggleFlag('capability', 'cctvRequired')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.cctvRequired')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.cctvRequired')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">CCTV Required</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">CCTV coverage is mandatory.</p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'alarmRequired')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'alarmRequired')"
+                  (keydown.space)="toggleFlag('capability', 'alarmRequired')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.alarmRequired')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.alarmRequired')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Alarm Required</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">An alarm system is mandatory.</p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'insuranceRequired')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'insuranceRequired')"
+                  (keydown.space)="toggleFlag('capability', 'insuranceRequired')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.insuranceRequired')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.insuranceRequired')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Insurance Required</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Insurance coverage is mandatory.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'fireClearanceRequired')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'fireClearanceRequired')"
+                  (keydown.space)="toggleFlag('capability', 'fireClearanceRequired')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.fireClearanceRequired')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.fireClearanceRequired')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Fire Clearance Required</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Fire department clearance is mandatory.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('capability', 'businessContinuityRequired')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('capability', 'businessContinuityRequired')"
+                  (keydown.space)="toggleFlag('capability', 'businessContinuityRequired')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('capability.businessContinuityRequired')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('capability.businessContinuityRequired')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Business Continuity Required</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Business continuity plan is mandatory.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- ========================================== -->
+      <!-- SECTION 5: BRANCH VAULT DETAILS -->
+      <!-- ========================================== -->
+      <section
+        class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all duration-200"
+        [class.ring-2]="openSections()['vault']"
+        [class.ring-blue-500/20]="openSections()['vault']"
+      >
+        <button
+          type="button"
+          (click)="toggleSection('vault')"
+          class="w-full flex items-center gap-4 px-6 sm:px-7 py-4 sm:py-5 text-left bg-white hover:bg-slate-50/80 transition-colors cursor-pointer"
+        >
+          <div
+            class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0"
+          >
+            <app-icon [src]="img.VAULT" className="w-5 h-5"></app-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span
+                class="text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200"
+                >05</span
+              >
+              <h2 class="text-base font-bold text-slate-900 tracking-tight">
+                Branch Vault Details
+              </h2>
+              @if (getSectionStatus('vault') === 'completed') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+                >
+                  <app-icon [src]="img.Right_Round_Tick" className="w-3 h-3"></app-icon> Completed
+                </span>
+              } @else if (getSectionStatus('vault') === 'in-progress') {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200"
+                >
+                  In Progress
+                </span>
+              } @else {
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"
+                >
+                  Not Started
+                </span>
+              }
+            </div>
+            <p class="text-xs text-slate-500 mt-1 truncate">
+              Physical vault specification, certification, capacity and security controls.
+            </p>
+          </div>
+          <app-icon
+            [src]="img.DOWN_ARROW"
+            className="w-4 h-4 text-slate-400 transition-transform duration-200"
+            [class.rotate-180]="openSections()['vault']"
+          ></app-icon>
+        </button>
+
+        @if (openSections()['vault']) {
+          <div
+            class="px-6 sm:px-7 pb-8 pt-6 border-t border-slate-100 space-y-8"
+            formGroupName="vault"
+          >
+            <!-- Group 1: Vault Identification -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Vault Identification</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <!-- <app-inputbox [size]="'sm'" formControlName="tenantId" label="Tenant ID" placeholder="e.g. TEN-00231"
+                helperText="Owning tenant organization identifier."></app-inputbox>
+              <app-inputbox [size]="'sm'" formControlName="legalEntityId" label="Legal Entity ID"
+                placeholder="e.g. LE-0098" helperText="Legal entity identifier for vault record."></app-inputbox> -->
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="vaultCode"
+                  label="Vault Code"
+                  placeholder="e.g. VLT-2201-A"
+                  helperText="Unique code identifying this vault."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="vaultName"
+                  label="Vault Name"
+                  placeholder="e.g. Main Strongroom"
+                  helperText="Descriptive name of the vault."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="vaultType"
+                  label="Vault Type"
+                  placeholder="e.g. STRONGROOM / SAFE"
+                  helperText="Physical type/category of vault."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="vaultUsageType"
+                  label="Vault Usage Type"
+                  placeholder="e.g. COLLATERAL / CASH"
+                  helperText="Primary usage purpose of this vault."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="physicalZoneReference"
+                  label="Physical Zone Reference"
+                  placeholder="e.g. ZONE-B2"
+                  helperText="Zone within premises where vault is located."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="securityClassificationCode"
+                  label="Security Classification Code"
+                  placeholder="e.g. SEC-CLASS-1"
+                  helperText="Security classification assigned to vault."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="assetOwnerType"
+                  label="Asset Owner Type"
+                  placeholder="e.g. BANK / THIRD_PARTY"
+                  helperText="Type of entity that owns vault asset."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="assetRegisterReference"
+                  label="Asset Register Reference"
+                  placeholder="e.g. AR-33210"
+                  helperText="Reference to fixed asset register entry."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 2: Manufacture & Certification -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Manufacture & Certification</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="manufacturerName"
+                  label="Manufacturer Name"
+                  placeholder="e.g. Godrej Security"
+                  helperText="Name of vault's manufacturer."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="modelName"
+                  label="Model Name"
+                  placeholder="e.g. GSS-900"
+                  helperText="Model identifier of the vault."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="manufactureYear"
+                  label="Manufacture Year"
+                  placeholder="e.g. 2021"
+                  helperText="Year the vault was manufactured."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="installationDate"
+                  label="Installation Date"
+                  helperText="Date vault was installed at this branch."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="securityGradeCode"
+                  label="Security Grade Code"
+                  placeholder="e.g. GRADE_II"
+                  helperText="Security grade rating of vault."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="constructionSpecificationReference"
+                  label="Construction Spec Reference"
+                  placeholder="e.g. SPEC-221B"
+                  helperText="Reference to construction specification."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="certificationType"
+                  label="Certification Type"
+                  placeholder="e.g. UL_RSC"
+                  helperText="Type of security certification held."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="certificationIssuerCode"
+                  label="Certification Issuer Code"
+                  placeholder="e.g. UL-IN"
+                  helperText="Code of body that issued certification."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="certificationValidFrom"
+                  label="Certification Valid From"
+                  helperText="Start date of certification validity."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="certificationValidUntil"
+                  label="Certification Valid Until"
+                  helperText="Expiry date of certification validity."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="certificationDocumentId"
+                  label="Certification Document ID"
+                  placeholder="e.g. DOC-55120"
+                  helperText="Document ID of certification record."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 3: Capacity & Custody -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Capacity & Custody</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxPacketCapacity"
+                  label="Max Packet Capacity"
+                  placeholder="e.g. 2500"
+                  helperText="Maximum collateral packets vault holds."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxGoldWeightGrams"
+                  label="Max Gold Weight (grams)"
+                  placeholder="e.g. 20000"
+                  helperText="Maximum gold weight vault can store."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxSilverWeightGrams"
+                  label="Max Silver Weight (grams)"
+                  placeholder="e.g. 30000"
+                  helperText="Maximum silver weight vault can store."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxDeclaredValueAmount"
+                  label="Max Declared Value Amount"
+                  placeholder="e.g. 80000000"
+                  helperText="Maximum declared value vault can hold."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="capacityCurrencyCode"
+                  label="Capacity Currency Code"
+                  placeholder="e.g. INR"
+                  helperText="Currency applicable to vault values."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="operationalReservePercentage"
+                  label="Operational Reserve Percentage"
+                  placeholder="e.g. 10"
+                  helperText="Reserve capacity kept unused for buffer."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="minCustodianCount"
+                  label="Minimum Custodian Count"
+                  placeholder="e.g. 2"
+                  helperText="Minimum custodians required to access vault."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="maxConcurrentPersonCount"
+                  label="Max Concurrent Person Count"
+                  placeholder="e.g. 3"
+                  helperText="Max people permitted inside vault at once."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="custodyModel"
+                  label="Custody Model"
+                  placeholder="e.g. DUAL_CUSTODY"
+                  helperText="Custody model governing vault access."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 4: Monitoring & Maintenance -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Monitoring & Maintenance</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="accessControlSystemReference"
+                  label="Access Control System Reference"
+                  placeholder="e.g. ACS-2291"
+                  helperText="Reference to installed access control."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="accessLogRetentionDays"
+                  label="Access Log Retention (days)"
+                  placeholder="e.g. 365"
+                  helperText="Days access logs are retained."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="cctvSystemReference"
+                  label="CCTV System Reference"
+                  placeholder="e.g. CCTV-SYS-09"
+                  helperText="Reference to installed CCTV system."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="cctvRetentionDays"
+                  label="CCTV Retention (days)"
+                  placeholder="e.g. 90"
+                  helperText="Days CCTV footage is retained."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="alarmSystemReference"
+                  label="Alarm System Reference"
+                  placeholder="e.g. ALM-SYS-04"
+                  helperText="Reference to installed alarm system."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="nextAlarmTestDueDate"
+                  label="Next Alarm Test Due Date"
+                  helperText="Scheduled date for next alarm test."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="nextAccessControlTestDueDate"
+                  label="Next Access Control Test Due Date"
+                  helperText="Scheduled date for next access test."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="nextPreventiveMaintenanceDueDate"
+                  label="Next Preventive Maintenance Due"
+                  helperText="Scheduled date for next maintenance."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="maintenanceProviderCode"
+                  label="Maintenance Provider Code"
+                  placeholder="e.g. MP-GODREJ-02"
+                  helperText="Code of maintenance service provider."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="nextSecurityInspectionDueDate"
+                  label="Next Security Inspection Due"
+                  helperText="Scheduled date for next inspection."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="nextVerificationDueDate"
+                  label="Next Verification Due Date"
+                  helperText="Scheduled date for physical verification."
+                ></app-inputbox>
+                <app-dropdown
+                  [size]="'sm'"
+                  formControlName="vaultStatus"
+                  label="Vault Status"
+                  [options]="vaultStatusOptions"
+                  helperText="Current operational status of vault."
+                ></app-dropdown>
+              </div>
+            </div>
+
+            <!-- Group 5: Insurance -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Insurance</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="insurerCode"
+                  label="Insurer Code"
+                  placeholder="e.g. INS-HDFC-01"
+                  helperText="Code identifying insurance provider."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'number'"
+                  formControlName="insuranceCoverageAmount"
+                  label="Insurance Coverage Amount"
+                  placeholder="e.g. 80000000"
+                  helperText="Total insurance coverage amount."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="insuranceCurrencyCode"
+                  label="Insurance Currency Code"
+                  placeholder="e.g. INR"
+                  helperText="Currency of insurance coverage."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="insuranceValidFrom"
+                  label="Insurance Valid From"
+                  helperText="Start date of policy validity."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  [type]="'date'"
+                  formControlName="insuranceValidUntil"
+                  label="Insurance Valid Until"
+                  helperText="Expiry date of policy validity."
+                ></app-inputbox>
+                <app-inputbox
+                  [size]="'sm'"
+                  formControlName="insuranceDocumentId"
+                  label="Insurance Document ID"
+                  placeholder="e.g. DOC-66210"
+                  helperText="Document ID of insurance policy."
+                ></app-inputbox>
+              </div>
+            </div>
+
+            <!-- Group 6: Security Flags -->
+            <div>
+              <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold text-blue-700 tracking-wider uppercase"
+                  >Security Flags</span
+                >
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'fitForGold')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'fitForGold')"
+                  (keydown.space)="toggleFlag('vault', 'fitForGold')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="form.get('vault.fitForGold')?.value ? 'bg-blue-600' : 'bg-slate-300'"
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.fitForGold')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Fit For Gold</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Vault is certified fit for storing gold.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'fitForSilver')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'fitForSilver')"
+                  (keydown.space)="toggleFlag('vault', 'fitForSilver')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.fitForSilver')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.fitForSilver')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Fit For Silver</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Vault is certified fit for storing silver.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'dualControlRequired')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'dualControlRequired')"
+                  (keydown.space)="toggleFlag('vault', 'dualControlRequired')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.dualControlRequired')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.dualControlRequired')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Dual Control Required</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Dual control mandatory to access vault.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'timeLockPresent')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'timeLockPresent')"
+                  (keydown.space)="toggleFlag('vault', 'timeLockPresent')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.timeLockPresent')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.timeLockPresent')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Time Lock Present</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Vault fitted with time lock mechanism.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'electronicAccessControl')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'electronicAccessControl')"
+                  (keydown.space)="toggleFlag('vault', 'electronicAccessControl')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.electronicAccessControl')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.electronicAccessControl')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Electronic Access Control</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Electronic access control installed.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'cctvCoverage')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'cctvCoverage')"
+                  (keydown.space)="toggleFlag('vault', 'cctvCoverage')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.cctvCoverage')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.cctvCoverage')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">CCTV Coverage</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Vault area is covered by CCTV cameras.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'intrusionAlarm')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'intrusionAlarm')"
+                  (keydown.space)="toggleFlag('vault', 'intrusionAlarm')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.intrusionAlarm')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.intrusionAlarm')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Intrusion Alarm</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Intrusion alarm system is installed.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'panicAlarm')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'panicAlarm')"
+                  (keydown.space)="toggleFlag('vault', 'panicAlarm')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="form.get('vault.panicAlarm')?.value ? 'bg-blue-600' : 'bg-slate-300'"
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.panicAlarm')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Panic Alarm</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Panic alarm system is installed.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'tamperSensor')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'tamperSensor')"
+                  (keydown.space)="toggleFlag('vault', 'tamperSensor')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.tamperSensor')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.tamperSensor')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Tamper Sensor</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Tamper detection sensor is installed.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'fireDetection')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'fireDetection')"
+                  (keydown.space)="toggleFlag('vault', 'fireDetection')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.fireDetection')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.fireDetection')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Fire Detection</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Fire detection system is installed.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'fireSuppression')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'fireSuppression')"
+                  (keydown.space)="toggleFlag('vault', 'fireSuppression')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.fireSuppression')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.fireSuppression')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Fire Suppression</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Fire suppression system is installed.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'environmentalMonitoring')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'environmentalMonitoring')"
+                  (keydown.space)="toggleFlag('vault', 'environmentalMonitoring')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.environmentalMonitoring')?.value
+                        ? 'bg-blue-600'
+                        : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.environmentalMonitoring')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Environmental Monitoring</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Humidity/temperature monitoring active.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'backupPower')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'backupPower')"
+                  (keydown.space)="toggleFlag('vault', 'backupPower')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.backupPower')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.backupPower')?.value ? 'translate-x-4' : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Backup Power</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Backup power supply available for vault.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer"
+                  (click)="toggleFlag('vault', 'insuranceRequired')"
+                  tabindex="0"
+                  role="button"
+                  (keydown.enter)="toggleFlag('vault', 'insuranceRequired')"
+                  (keydown.space)="toggleFlag('vault', 'insuranceRequired')"
+                >
+                  <div
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out mt-0.5"
+                    [ngClass]="
+                      form.get('vault.insuranceRequired')?.value ? 'bg-blue-600' : 'bg-slate-300'
+                    "
+                  >
+                    <span
+                      class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"
+                      [ngClass]="
+                        form.get('vault.insuranceRequired')?.value
+                          ? 'translate-x-4'
+                          : 'translate-x-0'
+                      "
+                    ></span>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-800">Insurance Required</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Insurance coverage is mandatory for vault.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- ========================================== -->
+      <!-- STICKY BOTTOM ACTION BAR -->
+      <!-- ========================================== -->
+      <div
+        class="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md rounded-xl shadow-lg border border-slate-200 px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <app-icon
+            [src]="img.INFO_BLUE"
+            className="w-4 h-4 text-blue-600 flex-shrink-0"
+          ></app-icon>
+          <span>All operational parameters must be reviewed before final approval routing.</span>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+          <app-button label="Cancel" variant="outline" size="sm" (action)="onCancel()"></app-button>
+          <app-button
+            label="Save as Draft"
+            variant="outline"
+            size="sm"
+            [icon]="img.SAVE_DRAFT"
+            className="!border-blue-500 !text-blue-600 hover:!bg-blue-50"
+            (action)="onSaveDraft()"
+          ></app-button>
+          <app-button
+            label="Submit for Approval"
+            variant="primary"
+            size="sm"
+            [icon]="img.SEND"
+            className="!bg-blue-600 hover:!bg-blue-700 shadow-md shadow-blue-500/20"
+            (action)="onSubmit()"
+          ></app-button>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>

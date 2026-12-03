@@ -1,0 +1,82 @@
+<nav
+  class="h-full bg-white border-r border-gray-200 pt-[10px] pb-15 md:py-6 transition-all duration-300 ease-in-out flex flex-col font-sans shadow-sm z-50 fixed md:relative will-change-[width]"
+  [ngClass]="{
+    'w-20': isCollapsed(),
+    'w-64': !isCollapsed(),
+    '-translate-x-full': !sidebarService.isMobileSidebarOpen(),
+    'translate-x-0': sidebarService.isMobileSidebarOpen(),
+    'md:translate-x-0': true,
+  }"
+>
+  <!-- Toggle Button (Positioned on border) -->
+  <button
+    (click)="toggleSidebar()"
+    class="absolute -right-3 top-6 bg-white border border-gray-200 shadow-sm p-1.5 rounded-full hover:bg-gray-50 focus:outline-none z-50 transition-all duration-300 items-center justify-center h-6 w-6 hidden md:flex"
+  >
+    <!-- Right Arrow Icon with Rotation -->
+    <img
+      [src]="images.RIGHT_ARROW"
+      alt="Toggle Sidebar"
+      class="h-2.5 w-2.5 transition-transform duration-300 transform"
+      [ngClass]="{ 'rotate-180': !isCollapsed(), 'rotate-0': isCollapsed() }"
+    />
+  </button>
+
+  <!-- Scrolling Container -->
+  <div
+    class="h-full w-full flex flex-col overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+  >
+    <div class="flex-1 space-y-8">
+      <!-- PREVIOUS CODE - REPLACED BY RECURSIVE COMPONENT
+      @for (section of filteredMenuSections(); track section.title) {
+        <div class="flex flex-col gap-2">
+          <div class="px-6 text-[11px] font-bold text-gray-400 uppercase ...">
+            {{ section.title }}
+          </div>
+          <ul class="space-y-1 mx-3">
+            @for (item of section.items; track item.label) {
+              <li class="animate-fade-in">
+                <button (click)="setActive(item)" ...>
+                  <img [src]="item.icon" ... />
+                  <span>{{ item.label }}</span>
+                  ...
+                </button>
+                @if (item.children && item.expanded && !isCollapsed()) {
+                  <ul ...>...</ul>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      -->
+
+      @for (section of filteredMenuSections(); track section.title) {
+        <div class="flex flex-col gap-2">
+          <!-- Section Title -->
+          <div
+            class="px-6 text-[11px] font-bold text-gray-400 uppercase tracking-widest transition-opacity duration-300"
+            [class.opacity-0]="isCollapsed()"
+            [class.hidden]="isCollapsed()"
+          >
+            {{ section.title }}
+          </div>
+
+          <!-- Items -->
+          <ul class="space-y-1 mx-3">
+            @for (item of section.items; track item.label) {
+              <li>
+                <app-sidebar-item [item]="item" [isCollapsed]="isCollapsed()"></app-sidebar-item>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+
+    <!-- Bottom/Footer Area (Optional) -->
+    <div class="px-6 py-4 flex-shrink-0">
+      <!-- Could place User Profile here -->
+    </div>
+  </div>
+</nav>

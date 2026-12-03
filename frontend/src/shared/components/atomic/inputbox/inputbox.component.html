@@ -1,0 +1,141 @@
+<div [class]="'flex flex-col gap-1.5 ' + containerClassName">
+  <!-- Label -->
+  @if (label) {
+    <label [for]="generatedId" [class]="'text-sm font-medium text-gray-700 ' + labelClassName">
+      {{ label }}
+      @if (required) {
+        <span class="text-red-500">*</span>
+      }
+    </label>
+  }
+
+  <div class="relative w-full">
+    <!-- Left Icon -->
+    @if (leftIcon) {
+      <div
+        class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none flex items-center justify-center"
+        [class.w-4]="size === 'sm'"
+        [class.h-4]="size === 'sm'"
+        [class.w-5]="size !== 'sm'"
+        [class.h-5]="size !== 'sm'"
+      >
+        @if (isLeftIconImage) {
+          <app-icon [src]="leftIcon" [color]="leftIconColor" className="w-full h-full"></app-icon>
+        } @else {
+          <span class="text-gray-500 font-semibold">{{ leftIcon }}</span>
+        }
+      </div>
+    }
+
+    <!-- Input -->
+    <input
+      [id]="generatedId"
+      [type]="inputType"
+      [value]="value"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [readonly]="readOnly"
+      [required]="required"
+      [attr.aria-invalid]="!!error"
+      [attr.aria-describedby]="
+        error ? generatedId + '-error' : helperText ? generatedId + '-helper' : null
+      "
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+      class="w-full rounded-lg border bg-white transition-all duration-200 outline-none disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed read-only:bg-gray-50 read-only:text-gray-600"
+      [ngClass]="{
+        'pl-10': leftIcon,
+        'pl-3': !leftIcon,
+        'pr-10': rightIcon || loading || type === 'password',
+        'pr-3': !rightIcon && !loading && type !== 'password',
+        'py-2 text-sm': size === 'sm',
+        'py-2.5 text-base': size === 'md',
+        'py-3 text-lg': size === 'lg',
+        'border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10':
+          !error && !success,
+        'border-red-300 text-red-900 placeholder-red-300 focus:border-red-500 focus:ring-4 focus:ring-red-500/10':
+          !!error,
+        'border-green-300 text-green-900 placeholder-green-300 focus:border-green-500 focus:ring-4 focus:ring-green-500/10':
+          success,
+      }"
+    />
+
+    <!-- Right Icon / Loading -->
+    <!-- Right Icon / Loading / Password Toggle -->
+    @if (rightIcon || loading || type === 'password') {
+      <button
+        type="button"
+        class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center transition-opacity bg-transparent border-none p-0 focus:outline-none focus:ring-2 focus:ring-blue-500/50 rounded-full"
+        [class.cursor-pointer]="!loading"
+        [disabled]="loading"
+        (click)="
+          !loading && (type === 'password' ? togglePasswordVisibility() : handleRightIconClick())
+        "
+      >
+        <!-- Loading Spinner -->
+        @if (loading) {
+          <svg
+            class="animate-spin text-blue-500"
+            [class.w-4]="size === 'sm'"
+            [class.h-4]="size === 'sm'"
+            [class.w-5]="size !== 'sm'"
+            [class.h-5]="size !== 'sm'"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+        }
+
+        <!-- Password Toggle Icon -->
+        @if (!loading && type === 'password') {
+          <app-icon
+            [src]="isPasswordVisible ? 'assets/SVG/EyeOpen.svg' : 'assets/SVG/EyeClose.svg'"
+            [className]="size === 'sm' ? 'w-4 h-4' : 'w-5 h-5'"
+          ></app-icon>
+        }
+
+        <!-- Right Icon Image -->
+        @if (!loading && rightIcon && type !== 'password') {
+          @if (isRightIconImage) {
+            <app-icon
+              [src]="rightIcon"
+              [color]="rightIconColor"
+              [className]="size === 'sm' ? 'w-4 h-4 text-gray-400' : 'w-5 h-5 text-gray-400'"
+            ></app-icon>
+          } @else {
+            <span class="text-gray-500 font-semibold">{{ rightIcon }}</span>
+          }
+        }
+      </button>
+    }
+  </div>
+
+  <!-- Error Message -->
+  <!-- Error Message -->
+  @if (errorMessage) {
+    <p [id]="generatedId + '-error'" class="text-sm text-red-500 animate-fadeIn">
+      {{ errorMessage }}
+    </p>
+  }
+
+  <!-- Helper Text -->
+  @if (!error && helperText) {
+    <p [id]="generatedId + '-helper'" class="text-sm text-gray-500">
+      {{ helperText }}
+    </p>
+  }
+</div>

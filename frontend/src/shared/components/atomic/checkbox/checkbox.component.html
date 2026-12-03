@@ -1,0 +1,92 @@
+<label
+  [class]="
+    'inline-flex items-start group ' +
+    (disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer') +
+    ' ' +
+    className
+  "
+  [for]="generatedId"
+>
+  <div class="relative flex items-center mt-0.5 h-5">
+    <!-- Hidden Input -->
+    <input
+      type="checkbox"
+      [id]="generatedId"
+      class="sr-only peer"
+      [checked]="checked"
+      [disabled]="disabled"
+      [readonly]="readOnly || null"
+      [name]="name"
+      (change)="handleChange($event)"
+      (blur)="onTouched()"
+    />
+
+    <!-- Custom Checkbox Visual -->
+    <div [class]="boxClasses" aria-hidden="true">
+      <!-- Checkmark Icon -->
+      @if (checked && !indeterminate) {
+        <svg
+          class="transition-opacity duration-200 opacity-100"
+          [class.w-3]="size === 'sm'"
+          [class.h-3]="size === 'sm'"
+          [class.w-3.5]="size === 'md'"
+          [class.h-3.5]="size === 'md'"
+          [class.w-4]="size === 'lg'"
+          [class.h-4]="size === 'lg'"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M20.285 2l-11.285 11.561-5.286-5.011-3.714 3.716 9 8.728 15-15.285z" />
+        </svg>
+      }
+
+      <!-- Indeterminate Dash Icon -->
+      @if (indeterminate) {
+        <svg
+          class="transition-opacity duration-200 opacity-100"
+          [class.w-3]="size === 'sm'"
+          [class.h-3]="size === 'sm'"
+          [class.w-3.5]="size === 'md'"
+          [class.h-3.5]="size === 'md'"
+          [class.w-4]="size === 'lg'"
+          [class.h-4]="size === 'lg'"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M5 11h14v2H5z" />
+        </svg>
+      }
+    </div>
+  </div>
+
+  <div class="ml-2 flex flex-col">
+    <!-- Label -->
+    @if (label) {
+      <span
+        [class]="
+          'font-medium text-gray-700 ' +
+          (size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-lg' : 'text-base')
+        "
+      >
+        {{ label }}
+        @if (required) {
+          <span class="text-red-500">*</span>
+        }
+      </span>
+    }
+
+    <!-- Description -->
+    @if (description) {
+      <span class="text-xs text-gray-500 mt-0.5">
+        {{ description }}
+      </span>
+    }
+
+    <!-- Error Message -->
+    @if (error && typeof error === 'string') {
+      <span class="text-xs text-red-500 mt-1">
+        {{ error }}
+      </span>
+    }
+  </div>
+</label>

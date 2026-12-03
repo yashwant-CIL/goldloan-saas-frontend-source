@@ -1,0 +1,148 @@
+<div class="flex flex-col h-full bg-gray-50/50 p-6 overflow-y-auto">
+  <!-- Main Card -->
+  <app-card className="w-full h-full flex flex-col !p-0 overflow-hidden" [customCard]="true">
+    <div
+      custom-card
+      class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col h-full"
+    >
+      <!-- Header Section -->
+      <div class="px-8 py-6 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">Disbursement & Repayment Configuration</h1>
+          <p class="text-sm text-gray-500 mt-1">
+            Configure loan disbursement and repayment methods
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div
+            class="px-3 py-1 bg-cyan-50 text-cyan-700 text-xs font-semibold rounded-full border border-cyan-100"
+          >
+            Payment Methods
+          </div>
+          <img [src]="IMAGES.INFO_GRAY" class="w-4 h-4 cursor-pointer" alt="Info" />
+        </div>
+      </div>
+
+      <!-- Main Content / Form Grid -->
+      <div class="flex-1 overflow-y-auto p-8">
+        <form [formGroup]="configForm" class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
+          <!-- Column A: Disbursement Configuration -->
+          <div class="bg-slate-50 rounded-xl p-6 flex flex-col gap-6">
+            <!-- Section Header -->
+            <div class="flex items-center gap-3 mb-2">
+              <img [src]="handCoinsIcon" class="w-5 h-5" alt="Disbursement" />
+              <h3 class="font-semibold text-gray-700 text-base">Disbursement Configuration</h3>
+            </div>
+
+            <!-- Fields -->
+            <div class="flex flex-col gap-6">
+              <!-- Loan Disbursement Mode -->
+              <app-dropdown
+                label="Loan Disbursement Mode"
+                [required]="true"
+                placeholder="Select disbursement mode"
+                helperText="Cash, Bank Transfer (NEFT/RTGS/IMPS), Cheque/DD"
+                [options]="disbursementModes"
+                formControlName="loanDisbursementMode"
+                [error]="getErrorMessage('loanDisbursementMode')"
+              ></app-dropdown>
+
+              <!-- Disbursement Account Type -->
+              <app-dropdown
+                label="Disbursement Account Type"
+                [required]="true"
+                placeholder="Select account type"
+                helperText="Type of account for disbursement"
+                [options]="accountTypes"
+                formControlName="disbursementAccountType"
+                [error]="getErrorMessage('disbursementAccountType')"
+              ></app-dropdown>
+
+              <!-- Disbursement Timeline -->
+              <app-inputbox
+                label="Disbursement Timeline"
+                type="text"
+                formControlName="disbursementTimeline"
+                helperText="Expected disbursement timeline"
+                [required]="true"
+                [error]="getErrorMessage('disbursementTimeline')"
+              ></app-inputbox>
+            </div>
+          </div>
+
+          <!-- Column B: Repayment Configuration -->
+          <div class="bg-slate-50 rounded-xl p-6 flex flex-col gap-6">
+            <!-- Section Header -->
+            <div class="flex items-center gap-3 mb-2">
+              <img [src]="IMAGES.CARD" class="w-5 h-5" alt="Repayment" />
+              <h3 class="font-semibold text-gray-700 text-base">Repayment Configuration</h3>
+            </div>
+
+            <!-- Fields -->
+            <div class="flex flex-col gap-6">
+              <!-- Repayment Mode -->
+              <app-dropdown
+                label="Repayment Mode"
+                [required]="true"
+                placeholder="Select repayment mode"
+                helperText="Method of loan repayment(EMI, Bullet, Interest-only)"
+                [options]="repaymentModes"
+                formControlName="repaymentMode"
+                [error]="getErrorMessage('repaymentMode')"
+              ></app-dropdown>
+
+              <!-- EMI Collection Mode -->
+              <app-inputbox
+                label="EMI Collection Mode"
+                type="text"
+                formControlName="emiCollectionMode"
+                helperText="EMI collection method(Auto debit, Manual Payment, Post dated Check)"
+                [readOnly]="false"
+                [required]="true"
+                [error]="getErrorMessage('emiCollectionMode')"
+              ></app-inputbox>
+              <!-- Note: Value is pre-filled. User asked for "Text Input (looks like a pre-filled field)". Assuming editable or readonly. 
+                     If strict readonly, add [readOnly]="true". I'll keep it editable as per "Text Input" description unless specified otherwise, 
+                     but the value "Auto Debit" implies it might be fixed. 
+                     Prompt says "Value: 'Auto Debit...'". I'll set it in TS.
+                -->
+
+              <!-- EMI Due Date -->
+              <app-inputbox
+                label="EMI Due Date"
+                type="text"
+                formControlName="emiDueDate"
+                helperText="Fixed Date , End of month, based on loan disbursement date"
+                [required]="true"
+                [error]="getErrorMessage('emiDueDate')"
+              ></app-inputbox>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Footer Actions -->
+      <div
+        class="px-8 py-5 border-t border-gray-100 flex items-center justify-between bg-white rounded-b-xl"
+      >
+        <button
+          type="button"
+          (click)="onBack()"
+          class="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors"
+        >
+          <img [src]="IMAGES.BACK" class="w-4 h-4" alt="Back" />
+          Back
+        </button>
+
+        <button
+          type="button"
+          (click)="onSave()"
+          class="flex items-center gap-2 px-6 py-2.5 bg-green-600 rounded-lg text-white text-sm font-medium hover:bg-green-700 transition-colors shadow-sm"
+        >
+          <img [src]="IMAGES.CHECK_CIRCLE" class="w-4 h-4 filter brightness-0 invert" alt="Save" />
+          Save
+        </button>
+      </div>
+    </div>
+  </app-card>
+</div>

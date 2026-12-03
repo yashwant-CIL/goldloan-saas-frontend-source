@@ -1,0 +1,1297 @@
+[
+  {
+    "name": "1.svg",
+    "path": "assets/SVG/1.svg",
+    "basename": "1"
+  },
+  {
+    "name": "2.svg",
+    "path": "assets/SVG/2.svg",
+    "basename": "2"
+  },
+  {
+    "name": "3.svg",
+    "path": "assets/SVG/3.svg",
+    "basename": "3"
+  },
+  {
+    "name": "404error-animated.svg",
+    "path": "assets/SVG/404error-animated.svg",
+    "basename": "404error-animated"
+  },
+  {
+    "name": "404error.svg",
+    "path": "assets/SVG/404error.svg",
+    "basename": "404error"
+  },
+  {
+    "name": "Aadhaar.svg",
+    "path": "assets/SVG/Aadhaar.svg",
+    "basename": "Aadhaar"
+  },
+  {
+    "name": "ab-fill.svg",
+    "path": "assets/SVG/ab-fill.svg",
+    "basename": "ab-fill"
+  },
+  {
+    "name": "AiFillGolden.svg",
+    "path": "assets/SVG/AiFillGolden.svg",
+    "basename": "AiFillGolden"
+  },
+  {
+    "name": "AiOutlineDashboard.svg",
+    "path": "assets/SVG/AiOutlineDashboard.svg",
+    "basename": "AiOutlineDashboard"
+  },
+  {
+    "name": "ammountLimit.svg",
+    "path": "assets/SVG/ammountLimit.svg",
+    "basename": "ammountLimit"
+  },
+  {
+    "name": "application-review.svg",
+    "path": "assets/SVG/application-review.svg",
+    "basename": "application-review"
+  },
+  {
+    "name": "Autofill.svg",
+    "path": "assets/SVG/Autofill.svg",
+    "basename": "Autofill"
+  },
+  {
+    "name": "balanceScale.svg",
+    "path": "assets/SVG/balanceScale.svg",
+    "basename": "balanceScale"
+  },
+  {
+    "name": "ban.svg",
+    "path": "assets/SVG/ban.svg",
+    "basename": "ban"
+  },
+  {
+    "name": "bank.svg",
+    "path": "assets/SVG/bank.svg",
+    "basename": "bank"
+  },
+  {
+    "name": "BankCard.svg",
+    "path": "assets/SVG/BankCard.svg",
+    "basename": "BankCard"
+  },
+  {
+    "name": "bankDisbusment.svg",
+    "path": "assets/SVG/bankDisbusment.svg",
+    "basename": "bankDisbusment"
+  },
+  {
+    "name": "BankLogo.svg",
+    "path": "assets/SVG/BankLogo.svg",
+    "basename": "BankLogo"
+  },
+  {
+    "name": "bar-graph.svg",
+    "path": "assets/SVG/bar-graph.svg",
+    "basename": "bar-graph"
+  },
+  {
+    "name": "BellOrange.svg",
+    "path": "assets/SVG/BellOrange.svg",
+    "basename": "BellOrange"
+  },
+  {
+    "name": "boxes.svg",
+    "path": "assets/SVG/boxes.svg",
+    "basename": "boxes"
+  },
+  {
+    "name": "BuildingOffice.svg",
+    "path": "assets/SVG/BuildingOffice.svg",
+    "basename": "BuildingOffice"
+  },
+  {
+    "name": "buildings-fill.svg",
+    "path": "assets/SVG/buildings-fill.svg",
+    "basename": "buildings-fill"
+  },
+  {
+    "name": "bulbOrange.svg",
+    "path": "assets/SVG/bulbOrange.svg",
+    "basename": "bulbOrange"
+  },
+  {
+    "name": "calculator.svg",
+    "path": "assets/SVG/calculator.svg",
+    "basename": "calculator"
+  },
+  {
+    "name": "calculatorGray.svg",
+    "path": "assets/SVG/calculatorGray.svg",
+    "basename": "calculatorGray"
+  },
+  {
+    "name": "calendarBlue.svg",
+    "path": "assets/SVG/calendarBlue.svg",
+    "basename": "calendarBlue"
+  },
+  {
+    "name": "calendarGray.svg",
+    "path": "assets/SVG/calendarGray.svg",
+    "basename": "calendarGray"
+  },
+  {
+    "name": "calender-with-tick.svg",
+    "path": "assets/SVG/calender-with-tick.svg",
+    "basename": "calender-with-tick"
+  },
+  {
+    "name": "calenderHollow.svg",
+    "path": "assets/SVG/calenderHollow.svg",
+    "basename": "calenderHollow"
+  },
+  {
+    "name": "camera-big.svg",
+    "path": "assets/SVG/camera-big.svg",
+    "basename": "camera-big"
+  },
+  {
+    "name": "camera-icon.svg",
+    "path": "assets/SVG/camera-icon.svg",
+    "basename": "camera-icon"
+  },
+  {
+    "name": "camera-small.svg",
+    "path": "assets/SVG/camera-small.svg",
+    "basename": "camera-small"
+  },
+  {
+    "name": "CameraBlue.svg",
+    "path": "assets/SVG/CameraBlue.svg",
+    "basename": "CameraBlue"
+  },
+  {
+    "name": "card.svg",
+    "path": "assets/SVG/card.svg",
+    "basename": "card"
+  },
+  {
+    "name": "category.svg",
+    "path": "assets/SVG/category.svg",
+    "basename": "category"
+  },
+  {
+    "name": "Check.svg",
+    "path": "assets/SVG/Check.svg",
+    "basename": "Check"
+  },
+  {
+    "name": "CheckCircle .svg",
+    "path": "assets/SVG/CheckCircle .svg",
+    "basename": "CheckCircle "
+  },
+  {
+    "name": "checklist.svg",
+    "path": "assets/SVG/checklist.svg",
+    "basename": "checklist"
+  },
+  {
+    "name": "CheckSoutline.svg",
+    "path": "assets/SVG/CheckSoutline.svg",
+    "basename": "CheckSoutline"
+  },
+  {
+    "name": "CheckSqure.svg",
+    "path": "assets/SVG/CheckSqure.svg",
+    "basename": "CheckSqure"
+  },
+  {
+    "name": "ClipboardDocumentListIcon.svg",
+    "path": "assets/SVG/ClipboardDocumentListIcon.svg",
+    "basename": "ClipboardDocumentListIcon"
+  },
+  {
+    "name": "clock-blue.svg",
+    "path": "assets/SVG/clock-blue.svg",
+    "basename": "clock-blue"
+  },
+  {
+    "name": "clock-pending.svg",
+    "path": "assets/SVG/clock-pending.svg",
+    "basename": "clock-pending"
+  },
+  {
+    "name": "Clockicon.svg",
+    "path": "assets/SVG/Clockicon.svg",
+    "basename": "Clockicon"
+  },
+  {
+    "name": "CloseWindow.svg",
+    "path": "assets/SVG/CloseWindow.svg",
+    "basename": "CloseWindow"
+  },
+  {
+    "name": "cloude-upload.svg",
+    "path": "assets/SVG/cloude-upload.svg",
+    "basename": "cloude-upload"
+  },
+  {
+    "name": "comment-fill.svg",
+    "path": "assets/SVG/comment-fill.svg",
+    "basename": "comment-fill"
+  },
+  {
+    "name": "commentBox.svg",
+    "path": "assets/SVG/commentBox.svg",
+    "basename": "commentBox"
+  },
+  {
+    "name": "commentFill.svg",
+    "path": "assets/SVG/commentFill.svg",
+    "basename": "commentFill"
+  },
+  {
+    "name": "CoundownBlue.svg",
+    "path": "assets/SVG/CoundownBlue.svg",
+    "basename": "CoundownBlue"
+  },
+  {
+    "name": "cross-reject-round.svg",
+    "path": "assets/SVG/cross-reject-round.svg",
+    "basename": "cross-reject-round"
+  },
+  {
+    "name": "cross.svg",
+    "path": "assets/SVG/cross.svg",
+    "basename": "cross"
+  },
+  {
+    "name": "crossRoundHollow.svg",
+    "path": "assets/SVG/crossRoundHollow.svg",
+    "basename": "crossRoundHollow"
+  },
+  {
+    "name": "cubeBox.svg",
+    "path": "assets/SVG/cubeBox.svg",
+    "basename": "cubeBox"
+  },
+  {
+    "name": "customer-detail.svg",
+    "path": "assets/SVG/customer-detail.svg",
+    "basename": "customer-detail"
+  },
+  {
+    "name": "delete.svg",
+    "path": "assets/SVG/delete.svg",
+    "basename": "delete"
+  },
+  {
+    "name": "DetailsVoilate.svg",
+    "path": "assets/SVG/DetailsVoilate.svg",
+    "basename": "DetailsVoilate"
+  },
+  {
+    "name": "diamond-yellow.svg",
+    "path": "assets/SVG/diamond-yellow.svg",
+    "basename": "diamond-yellow"
+  },
+  {
+    "name": "Diamond.svg",
+    "path": "assets/SVG/Diamond.svg",
+    "basename": "Diamond"
+  },
+  {
+    "name": "DocProof.svg",
+    "path": "assets/SVG/DocProof.svg",
+    "basename": "DocProof"
+  },
+  {
+    "name": "DollerPurpule.svg",
+    "path": "assets/SVG/DollerPurpule.svg",
+    "basename": "DollerPurpule"
+  },
+  {
+    "name": "dollerRed.svg",
+    "path": "assets/SVG/dollerRed.svg",
+    "basename": "dollerRed"
+  },
+  {
+    "name": "dot.svg",
+    "path": "assets/SVG/dot.svg",
+    "basename": "dot"
+  },
+  {
+    "name": "dotLoader.svg",
+    "path": "assets/SVG/dotLoader.svg",
+    "basename": "dotLoader"
+  },
+  {
+    "name": "double-tick.svg",
+    "path": "assets/SVG/double-tick.svg",
+    "basename": "double-tick"
+  },
+  {
+    "name": "DownArrow.svg",
+    "path": "assets/SVG/DownArrow.svg",
+    "basename": "DownArrow"
+  },
+  {
+    "name": "downloadGray.svg",
+    "path": "assets/SVG/downloadGray.svg",
+    "basename": "downloadGray"
+  },
+  {
+    "name": "downoad.svg",
+    "path": "assets/SVG/downoad.svg",
+    "basename": "downoad"
+  },
+  {
+    "name": "drag_dot.svg",
+    "path": "assets/SVG/drag_dot.svg",
+    "basename": "drag_dot"
+  },
+  {
+    "name": "edit-pencile-paper.svg",
+    "path": "assets/SVG/edit-pencile-paper.svg",
+    "basename": "edit-pencile-paper"
+  },
+  {
+    "name": "edit-pencile.svg",
+    "path": "assets/SVG/edit-pencile.svg",
+    "basename": "edit-pencile"
+  },
+  {
+    "name": "editPencileDash.svg",
+    "path": "assets/SVG/editPencileDash.svg",
+    "basename": "editPencileDash"
+  },
+  {
+    "name": "EmailHollow.svg",
+    "path": "assets/SVG/EmailHollow.svg",
+    "basename": "EmailHollow"
+  },
+  {
+    "name": "envelope.svg",
+    "path": "assets/SVG/envelope.svg",
+    "basename": "envelope"
+  },
+  {
+    "name": "errormsg.svg",
+    "path": "assets/SVG/errormsg.svg",
+    "basename": "errormsg"
+  },
+  {
+    "name": "ExcelGray.svg",
+    "path": "assets/SVG/ExcelGray.svg",
+    "basename": "ExcelGray"
+  },
+  {
+    "name": "EXCLAMATION.svg",
+    "path": "assets/SVG/EXCLAMATION.svg",
+    "basename": "EXCLAMATION"
+  },
+  {
+    "name": "EXTERNAL_LINK.svg",
+    "path": "assets/SVG/EXTERNAL_LINK.svg",
+    "basename": "EXTERNAL_LINK"
+  },
+  {
+    "name": "eye.svg",
+    "path": "assets/SVG/eye.svg",
+    "basename": "eye"
+  },
+  {
+    "name": "EyeClose.svg",
+    "path": "assets/SVG/EyeClose.svg",
+    "basename": "EyeClose"
+  },
+  {
+    "name": "EyeOpen.svg",
+    "path": "assets/SVG/EyeOpen.svg",
+    "basename": "EyeOpen"
+  },
+  {
+    "name": "FaPoll.svg",
+    "path": "assets/SVG/FaPoll.svg",
+    "basename": "FaPoll"
+  },
+  {
+    "name": "file-fold.svg",
+    "path": "assets/SVG/file-fold.svg",
+    "basename": "file-fold"
+  },
+  {
+    "name": "file-plus-bold.svg",
+    "path": "assets/SVG/file-plus-bold.svg",
+    "basename": "file-plus-bold"
+  },
+  {
+    "name": "file.svg",
+    "path": "assets/SVG/file.svg",
+    "basename": "file"
+  },
+  {
+    "name": "fileBlue.svg",
+    "path": "assets/SVG/fileBlue.svg",
+    "basename": "fileBlue"
+  },
+  {
+    "name": "FileWithArrow.svg",
+    "path": "assets/SVG/FileWithArrow.svg",
+    "basename": "FileWithArrow"
+  },
+  {
+    "name": "FillTraingleInfo.svg",
+    "path": "assets/SVG/FillTraingleInfo.svg",
+    "basename": "FillTraingleInfo"
+  },
+  {
+    "name": "filter.svg",
+    "path": "assets/SVG/filter.svg",
+    "basename": "filter"
+  },
+  {
+    "name": "FingerPrint.svg",
+    "path": "assets/SVG/FingerPrint.svg",
+    "basename": "FingerPrint"
+  },
+  {
+    "name": "flag-fill-witout-stick.svg",
+    "path": "assets/SVG/flag-fill-witout-stick.svg",
+    "basename": "flag-fill-witout-stick"
+  },
+  {
+    "name": "flag-fill.svg",
+    "path": "assets/SVG/flag-fill.svg",
+    "basename": "flag-fill"
+  },
+  {
+    "name": "flag-with-location-icon-fill.svg",
+    "path": "assets/SVG/flag-with-location-icon-fill.svg",
+    "basename": "flag-with-location-icon-fill"
+  },
+  {
+    "name": "folder-lock-bold.svg",
+    "path": "assets/SVG/folder-lock-bold.svg",
+    "basename": "folder-lock-bold"
+  },
+  {
+    "name": "FolderBlue.svg",
+    "path": "assets/SVG/FolderBlue.svg",
+    "basename": "FolderBlue"
+  },
+  {
+    "name": "gavel-bold.svg",
+    "path": "assets/SVG/gavel-bold.svg",
+    "basename": "gavel-bold"
+  },
+  {
+    "name": "GenerateReport.svg",
+    "path": "assets/SVG/GenerateReport.svg",
+    "basename": "GenerateReport"
+  },
+  {
+    "name": "Gold texture.svg",
+    "path": "assets/SVG/Gold texture.svg",
+    "basename": "Gold texture"
+  },
+  {
+    "name": "gold.svg",
+    "path": "assets/SVG/gold.svg",
+    "basename": "gold"
+  },
+  {
+    "name": "grayPanVerification.svg",
+    "path": "assets/SVG/grayPanVerification.svg",
+    "basename": "grayPanVerification"
+  },
+  {
+    "name": "green-security-check.svg",
+    "path": "assets/SVG/green-security-check.svg",
+    "basename": "green-security-check"
+  },
+  {
+    "name": "GreenUploadBulkImport.svg",
+    "path": "assets/SVG/GreenUploadBulkImport.svg",
+    "basename": "GreenUploadBulkImport"
+  },
+  {
+    "name": "hammer-hollow.svg",
+    "path": "assets/SVG/hammer-hollow.svg",
+    "basename": "hammer-hollow"
+  },
+  {
+    "name": "HammerGray.svg",
+    "path": "assets/SVG/HammerGray.svg",
+    "basename": "HammerGray"
+  },
+  {
+    "name": "hand-coins-bold.svg",
+    "path": "assets/SVG/hand-coins-bold.svg",
+    "basename": "hand-coins-bold"
+  },
+  {
+    "name": "handBag.svg",
+    "path": "assets/SVG/handBag.svg",
+    "basename": "handBag"
+  },
+  {
+    "name": "handDoller.svg",
+    "path": "assets/SVG/handDoller.svg",
+    "basename": "handDoller"
+  },
+  {
+    "name": "HandPraying.svg",
+    "path": "assets/SVG/HandPraying.svg",
+    "basename": "HandPraying"
+  },
+  {
+    "name": "handShake.svg",
+    "path": "assets/SVG/handShake.svg",
+    "basename": "handShake"
+  },
+  {
+    "name": "hash.svg",
+    "path": "assets/SVG/hash.svg",
+    "basename": "hash"
+  },
+  {
+    "name": "helpcircle.svg",
+    "path": "assets/SVG/helpcircle.svg",
+    "basename": "helpcircle"
+  },
+  {
+    "name": "Helpicon.svg",
+    "path": "assets/SVG/Helpicon.svg",
+    "basename": "Helpicon"
+  },
+  {
+    "name": "hollow-clock.svg",
+    "path": "assets/SVG/hollow-clock.svg",
+    "basename": "hollow-clock"
+  },
+  {
+    "name": "hollow-delete.svg",
+    "path": "assets/SVG/hollow-delete.svg",
+    "basename": "hollow-delete"
+  },
+  {
+    "name": "Hollow-menue.svg",
+    "path": "assets/SVG/Hollow-menue.svg",
+    "basename": "Hollow-menue"
+  },
+  {
+    "name": "hollow-paper-pencile.svg",
+    "path": "assets/SVG/hollow-paper-pencile.svg",
+    "basename": "hollow-paper-pencile"
+  },
+  {
+    "name": "hollow-pencile.svg",
+    "path": "assets/SVG/hollow-pencile.svg",
+    "basename": "hollow-pencile"
+  },
+  {
+    "name": "hollow-rounded-plus.svg",
+    "path": "assets/SVG/hollow-rounded-plus.svg",
+    "basename": "hollow-rounded-plus"
+  },
+  {
+    "name": "Homeicon.svg",
+    "path": "assets/SVG/Homeicon.svg",
+    "basename": "Homeicon"
+  },
+  {
+    "name": "horizontal-lines-piramid.svg",
+    "path": "assets/SVG/horizontal-lines-piramid.svg",
+    "basename": "horizontal-lines-piramid"
+  },
+  {
+    "name": "Icon (7).svg",
+    "path": "assets/SVG/Icon (7).svg",
+    "basename": "Icon (7)"
+  },
+  {
+    "name": "IconConfiguration.svg",
+    "path": "assets/SVG/IconConfiguration.svg",
+    "basename": "IconConfiguration"
+  },
+  {
+    "name": "image-photography-icon.svg",
+    "path": "assets/SVG/image-photography-icon.svg",
+    "basename": "image-photography-icon"
+  },
+  {
+    "name": "Img (23).svg",
+    "path": "assets/SVG/Img (23).svg",
+    "basename": "Img (23)"
+  },
+  {
+    "name": "Img (33).svg",
+    "path": "assets/SVG/Img (33).svg",
+    "basename": "Img (33)"
+  },
+  {
+    "name": "Img (38).svg",
+    "path": "assets/SVG/Img (38).svg",
+    "basename": "Img (38)"
+  },
+  {
+    "name": "Img (43).svg",
+    "path": "assets/SVG/Img (43).svg",
+    "basename": "Img (43)"
+  },
+  {
+    "name": "infoBlue.svg",
+    "path": "assets/SVG/infoBlue.svg",
+    "basename": "infoBlue"
+  },
+  {
+    "name": "infoGray.svg",
+    "path": "assets/SVG/infoGray.svg",
+    "basename": "infoGray"
+  },
+  {
+    "name": "inprogress-clock.svg",
+    "path": "assets/SVG/inprogress-clock.svg",
+    "basename": "inprogress-clock"
+  },
+  {
+    "name": "Insurance.svg",
+    "path": "assets/SVG/Insurance.svg",
+    "basename": "Insurance"
+  },
+  {
+    "name": "Key-fill.svg",
+    "path": "assets/SVG/Key-fill.svg",
+    "basename": "Key-fill"
+  },
+  {
+    "name": "lable.svg",
+    "path": "assets/SVG/lable.svg",
+    "basename": "lable"
+  },
+  {
+    "name": "landline-vibrate-mode.svg",
+    "path": "assets/SVG/landline-vibrate-mode.svg",
+    "basename": "landline-vibrate-mode"
+  },
+  {
+    "name": "landlineFillWhite.svg",
+    "path": "assets/SVG/landlineFillWhite.svg",
+    "basename": "landlineFillWhite"
+  },
+  {
+    "name": "LandlineGreen.svg",
+    "path": "assets/SVG/LandlineGreen.svg",
+    "basename": "LandlineGreen"
+  },
+  {
+    "name": "left-arrow.svg",
+    "path": "assets/SVG/left-arrow.svg",
+    "basename": "left-arrow"
+  },
+  {
+    "name": "LeftArrow.svg",
+    "path": "assets/SVG/LeftArrow.svg",
+    "basename": "LeftArrow"
+  },
+  {
+    "name": "LeftBackArrow.svg",
+    "path": "assets/SVG/LeftBackArrow.svg",
+    "basename": "LeftBackArrow"
+  },
+  {
+    "name": "list.svg",
+    "path": "assets/SVG/list.svg",
+    "basename": "list"
+  },
+  {
+    "name": "loader.svg",
+    "path": "assets/SVG/loader.svg",
+    "basename": "loader"
+  },
+  {
+    "name": "location-fill.svg",
+    "path": "assets/SVG/location-fill.svg",
+    "basename": "location-fill"
+  },
+  {
+    "name": "locationHollowOrange.svg",
+    "path": "assets/SVG/locationHollowOrange.svg",
+    "basename": "locationHollowOrange"
+  },
+  {
+    "name": "lock-fill.svg",
+    "path": "assets/SVG/lock-fill.svg",
+    "basename": "lock-fill"
+  },
+  {
+    "name": "lock.svg",
+    "path": "assets/SVG/lock.svg",
+    "basename": "lock"
+  },
+  {
+    "name": "lockcolor.svg",
+    "path": "assets/SVG/lockcolor.svg",
+    "basename": "lockcolor"
+  },
+  {
+    "name": "login-bracket.svg",
+    "path": "assets/SVG/login-bracket.svg",
+    "basename": "login-bracket"
+  },
+  {
+    "name": "logoutoutline.svg",
+    "path": "assets/SVG/logoutoutline.svg",
+    "basename": "logoutoutline"
+  },
+  {
+    "name": "manager-yellow.svg",
+    "path": "assets/SVG/manager-yellow.svg",
+    "basename": "manager-yellow"
+  },
+  {
+    "name": "Manegrfill.svg",
+    "path": "assets/SVG/Manegrfill.svg",
+    "basename": "Manegrfill"
+  },
+  {
+    "name": "menue.svg",
+    "path": "assets/SVG/menue.svg",
+    "basename": "menue"
+  },
+  {
+    "name": "mobile-screen-button.svg",
+    "path": "assets/SVG/mobile-screen-button.svg",
+    "basename": "mobile-screen-button"
+  },
+  {
+    "name": "money-income.svg",
+    "path": "assets/SVG/money-income.svg",
+    "basename": "money-income"
+  },
+  {
+    "name": "network.svg",
+    "path": "assets/SVG/network.svg",
+    "basename": "network"
+  },
+  {
+    "name": "Notificationicon.svg",
+    "path": "assets/SVG/Notificationicon.svg",
+    "basename": "Notificationicon"
+  },
+  {
+    "name": "openenvelop.svg",
+    "path": "assets/SVG/openenvelop.svg",
+    "basename": "openenvelop"
+  },
+  {
+    "name": "orange-treadarraow.svg",
+    "path": "assets/SVG/orange-treadarraow.svg",
+    "basename": "orange-treadarraow"
+  },
+  {
+    "name": "otp-phone.svg",
+    "path": "assets/SVG/otp-phone.svg",
+    "basename": "otp-phone"
+  },
+  {
+    "name": "PAN.svg",
+    "path": "assets/SVG/PAN.svg",
+    "basename": "PAN"
+  },
+  {
+    "name": "PaperPlane.svg",
+    "path": "assets/SVG/PaperPlane.svg",
+    "basename": "PaperPlane"
+  },
+  {
+    "name": "PdfGraySmall.svg",
+    "path": "assets/SVG/PdfGraySmall.svg",
+    "basename": "PdfGraySmall"
+  },
+  {
+    "name": "penal.svg",
+    "path": "assets/SVG/penal.svg",
+    "basename": "penal"
+  },
+  {
+    "name": "pencile-fill.svg",
+    "path": "assets/SVG/pencile-fill.svg",
+    "basename": "pencile-fill"
+  },
+  {
+    "name": "PencileFile.svg",
+    "path": "assets/SVG/PencileFile.svg",
+    "basename": "PencileFile"
+  },
+  {
+    "name": "peopelsPink.svg",
+    "path": "assets/SVG/peopelsPink.svg",
+    "basename": "peopelsPink"
+  },
+  {
+    "name": "peoples-fill.svg",
+    "path": "assets/SVG/peoples-fill.svg",
+    "basename": "peoples-fill"
+  },
+  {
+    "name": "pepoles.svg",
+    "path": "assets/SVG/pepoles.svg",
+    "basename": "pepoles"
+  },
+  {
+    "name": "percentage.svg",
+    "path": "assets/SVG/percentage.svg",
+    "basename": "percentage"
+  },
+  {
+    "name": "personeWithTime.svg",
+    "path": "assets/SVG/personeWithTime.svg",
+    "basename": "personeWithTime"
+  },
+  {
+    "name": "pie.svg",
+    "path": "assets/SVG/pie.svg",
+    "basename": "pie"
+  },
+  {
+    "name": "pin-fill.svg",
+    "path": "assets/SVG/pin-fill.svg",
+    "basename": "pin-fill"
+  },
+  {
+    "name": "planefilegreen.svg",
+    "path": "assets/SVG/planefilegreen.svg",
+    "basename": "planefilegreen"
+  },
+  {
+    "name": "planefileYellow.svg",
+    "path": "assets/SVG/planefileYellow.svg",
+    "basename": "planefileYellow"
+  },
+  {
+    "name": "plus.svg",
+    "path": "assets/SVG/plus.svg",
+    "basename": "plus"
+  },
+  {
+    "name": "PlusBackground.svg",
+    "path": "assets/SVG/PlusBackground.svg",
+    "basename": "PlusBackground"
+  },
+  {
+    "name": "plusblue.svg",
+    "path": "assets/SVG/plusblue.svg",
+    "basename": "plusblue"
+  },
+  {
+    "name": "plusWhite.svg",
+    "path": "assets/SVG/plusWhite.svg",
+    "basename": "plusWhite"
+  },
+  {
+    "name": "profile-cross.svg",
+    "path": "assets/SVG/profile-cross.svg",
+    "basename": "profile-cross"
+  },
+  {
+    "name": "profile-dash.svg",
+    "path": "assets/SVG/profile-dash.svg",
+    "basename": "profile-dash"
+  },
+  {
+    "name": "Profile.svg",
+    "path": "assets/SVG/Profile.svg",
+    "basename": "Profile"
+  },
+  {
+    "name": "ProfileCard.svg",
+    "path": "assets/SVG/ProfileCard.svg",
+    "basename": "ProfileCard"
+  },
+  {
+    "name": "ProfileGray.svg",
+    "path": "assets/SVG/ProfileGray.svg",
+    "basename": "ProfileGray"
+  },
+  {
+    "name": "profileHollow.svg",
+    "path": "assets/SVG/profileHollow.svg",
+    "basename": "profileHollow"
+  },
+  {
+    "name": "Profileoutline.svg",
+    "path": "assets/SVG/Profileoutline.svg",
+    "basename": "Profileoutline"
+  },
+  {
+    "name": "ProfilePluse.svg",
+    "path": "assets/SVG/ProfilePluse.svg",
+    "basename": "ProfilePluse"
+  },
+  {
+    "name": "ProfileWhite.svg",
+    "path": "assets/SVG/ProfileWhite.svg",
+    "basename": "ProfileWhite"
+  },
+  {
+    "name": "qualification.svg",
+    "path": "assets/SVG/qualification.svg",
+    "basename": "qualification"
+  },
+  {
+    "name": "receipt-indian-rupee.svg",
+    "path": "assets/SVG/receipt-indian-rupee.svg",
+    "basename": "receipt-indian-rupee"
+  },
+  {
+    "name": "RedActionRequired.svg",
+    "path": "assets/SVG/RedActionRequired.svg",
+    "basename": "RedActionRequired"
+  },
+  {
+    "name": "refresh.svg",
+    "path": "assets/SVG/refresh.svg",
+    "basename": "refresh"
+  },
+  {
+    "name": "rejectRed.svg",
+    "path": "assets/SVG/rejectRed.svg",
+    "basename": "rejectRed"
+  },
+  {
+    "name": "Repayments.svg",
+    "path": "assets/SVG/Repayments.svg",
+    "basename": "Repayments"
+  },
+  {
+    "name": "right-arrow.svg",
+    "path": "assets/SVG/right-arrow.svg",
+    "basename": "right-arrow"
+  },
+  {
+    "name": "right-round-tick.svg",
+    "path": "assets/SVG/right-round-tick.svg",
+    "basename": "right-round-tick"
+  },
+  {
+    "name": "right-tick.svg",
+    "path": "assets/SVG/right-tick.svg",
+    "basename": "right-tick"
+  },
+  {
+    "name": "RightArrow.svg",
+    "path": "assets/SVG/RightArrow.svg",
+    "basename": "RightArrow"
+  },
+  {
+    "name": "rightHollowRound.svg",
+    "path": "assets/SVG/rightHollowRound.svg",
+    "basename": "rightHollowRound"
+  },
+  {
+    "name": "rightTikGreen.svg",
+    "path": "assets/SVG/rightTikGreen.svg",
+    "basename": "rightTikGreen"
+  },
+  {
+    "name": "RobotHeadFill.svg",
+    "path": "assets/SVG/RobotHeadFill.svg",
+    "basename": "RobotHeadFill"
+  },
+  {
+    "name": "RoundedPlus.svg",
+    "path": "assets/SVG/RoundedPlus.svg",
+    "basename": "RoundedPlus"
+  },
+  {
+    "name": "roundFillChatDot.svg",
+    "path": "assets/SVG/roundFillChatDot.svg",
+    "basename": "roundFillChatDot"
+  },
+  {
+    "name": "rupee.svg",
+    "path": "assets/SVG/rupee.svg",
+    "basename": "rupee"
+  },
+  {
+    "name": "save-draft.svg",
+    "path": "assets/SVG/save-draft.svg",
+    "basename": "save-draft"
+  },
+  {
+    "name": "saveRoundedTick.svg",
+    "path": "assets/SVG/saveRoundedTick.svg",
+    "basename": "saveRoundedTick"
+  },
+  {
+    "name": "seal-percent-bold.svg",
+    "path": "assets/SVG/seal-percent-bold.svg",
+    "basename": "seal-percent-bold"
+  },
+  {
+    "name": "searchBlue.svg",
+    "path": "assets/SVG/searchBlue.svg",
+    "basename": "searchBlue"
+  },
+  {
+    "name": "Searchicon.svg",
+    "path": "assets/SVG/Searchicon.svg",
+    "basename": "Searchicon"
+  },
+  {
+    "name": "security.svg",
+    "path": "assets/SVG/security.svg",
+    "basename": "security"
+  },
+  {
+    "name": "security2.svg",
+    "path": "assets/SVG/security2.svg",
+    "basename": "security2"
+  },
+  {
+    "name": "send.svg",
+    "path": "assets/SVG/send.svg",
+    "basename": "send"
+  },
+  {
+    "name": "sensor.svg",
+    "path": "assets/SVG/sensor.svg",
+    "basename": "sensor"
+  },
+  {
+    "name": "Setting.svg",
+    "path": "assets/SVG/Setting.svg",
+    "basename": "Setting"
+  },
+  {
+    "name": "settingsoutline.svg",
+    "path": "assets/SVG/settingsoutline.svg",
+    "basename": "settingsoutline"
+  },
+  {
+    "name": "settings_line.svg",
+    "path": "assets/SVG/settings_line.svg",
+    "basename": "settings_line"
+  },
+  {
+    "name": "Settingwheel.svg",
+    "path": "assets/SVG/Settingwheel.svg",
+    "basename": "Settingwheel"
+  },
+  {
+    "name": "shedule.svg",
+    "path": "assets/SVG/shedule.svg",
+    "basename": "shedule"
+  },
+  {
+    "name": "Shieldcolor.svg",
+    "path": "assets/SVG/Shieldcolor.svg",
+    "basename": "Shieldcolor"
+  },
+  {
+    "name": "Shieldicon.svg",
+    "path": "assets/SVG/Shieldicon.svg",
+    "basename": "Shieldicon"
+  },
+  {
+    "name": "SideLineGraph.svg",
+    "path": "assets/SVG/SideLineGraph.svg",
+    "basename": "SideLineGraph"
+  },
+  {
+    "name": "sign-small.svg",
+    "path": "assets/SVG/sign-small.svg",
+    "basename": "sign-small"
+  },
+  {
+    "name": "signSmall.svg",
+    "path": "assets/SVG/signSmall.svg",
+    "basename": "signSmall"
+  },
+  {
+    "name": "SingelPage.svg",
+    "path": "assets/SVG/SingelPage.svg",
+    "basename": "SingelPage"
+  },
+  {
+    "name": "singleSideRefresh.svg",
+    "path": "assets/SVG/singleSideRefresh.svg",
+    "basename": "singleSideRefresh"
+  },
+  {
+    "name": "SMSfillwithname.svg",
+    "path": "assets/SVG/SMSfillwithname.svg",
+    "basename": "SMSfillwithname"
+  },
+  {
+    "name": "spiner_rs.svg",
+    "path": "assets/SVG/spiner_rs.svg",
+    "basename": "spiner_rs"
+  },
+  {
+    "name": "stack.svg",
+    "path": "assets/SVG/stack.svg",
+    "basename": "stack"
+  },
+  {
+    "name": "stars-shine.svg",
+    "path": "assets/SVG/stars-shine.svg",
+    "basename": "stars-shine"
+  },
+  {
+    "name": "StarSingleOrange.svg",
+    "path": "assets/SVG/StarSingleOrange.svg",
+    "basename": "StarSingleOrange"
+  },
+  {
+    "name": "state-flag.svg",
+    "path": "assets/SVG/state-flag.svg",
+    "basename": "state-flag"
+  },
+  {
+    "name": "statistic.svg",
+    "path": "assets/SVG/statistic.svg",
+    "basename": "statistic"
+  },
+  {
+    "name": "Symbol (1).svg",
+    "path": "assets/SVG/Symbol (1).svg",
+    "basename": "Symbol (1)"
+  },
+  {
+    "name": "Symbol (2).svg",
+    "path": "assets/SVG/Symbol (2).svg",
+    "basename": "Symbol (2)"
+  },
+  {
+    "name": "Symbol (3).svg",
+    "path": "assets/SVG/Symbol (3).svg",
+    "basename": "Symbol (3)"
+  },
+  {
+    "name": "Symbol (4).svg",
+    "path": "assets/SVG/Symbol (4).svg",
+    "basename": "Symbol (4)"
+  },
+  {
+    "name": "Symbol.svg",
+    "path": "assets/SVG/Symbol.svg",
+    "basename": "Symbol"
+  },
+  {
+    "name": "talk-empty.svg",
+    "path": "assets/SVG/talk-empty.svg",
+    "basename": "talk-empty"
+  },
+  {
+    "name": "temple.svg",
+    "path": "assets/SVG/temple.svg",
+    "basename": "temple"
+  },
+  {
+    "name": "textFilePlane.svg",
+    "path": "assets/SVG/textFilePlane.svg",
+    "basename": "textFilePlane"
+  },
+  {
+    "name": "timeLineLimit.svg",
+    "path": "assets/SVG/timeLineLimit.svg",
+    "basename": "timeLineLimit"
+  },
+  {
+    "name": "tooltip.svg",
+    "path": "assets/SVG/tooltip.svg",
+    "basename": "tooltip"
+  },
+  {
+    "name": "treads.svg",
+    "path": "assets/SVG/treads.svg",
+    "basename": "treads"
+  },
+  {
+    "name": "tree-fill.svg",
+    "path": "assets/SVG/tree-fill.svg",
+    "basename": "tree-fill"
+  },
+  {
+    "name": "trophy.svg",
+    "path": "assets/SVG/trophy.svg",
+    "basename": "trophy"
+  },
+  {
+    "name": "Valetfill.svg",
+    "path": "assets/SVG/Valetfill.svg",
+    "basename": "Valetfill"
+  },
+  {
+    "name": "ValtID.svg",
+    "path": "assets/SVG/ValtID.svg",
+    "basename": "ValtID"
+  },
+  {
+    "name": "Vault.svg",
+    "path": "assets/SVG/Vault.svg",
+    "basename": "Vault"
+  },
+  {
+    "name": "VaultStore.svg",
+    "path": "assets/SVG/VaultStore.svg",
+    "basename": "VaultStore"
+  },
+  {
+    "name": "Vector (19).svg",
+    "path": "assets/SVG/Vector (19).svg",
+    "basename": "Vector (19)"
+  },
+  {
+    "name": "Vector.svg",
+    "path": "assets/SVG/Vector.svg",
+    "basename": "Vector"
+  },
+  {
+    "name": "verificationBlue.svg",
+    "path": "assets/SVG/verificationBlue.svg",
+    "basename": "verificationBlue"
+  },
+  {
+    "name": "verifiredgreen.svg",
+    "path": "assets/SVG/verifiredgreen.svg",
+    "basename": "verifiredgreen"
+  },
+  {
+    "name": "WaletPan.svg",
+    "path": "assets/SVG/WaletPan.svg",
+    "basename": "WaletPan"
+  },
+  {
+    "name": "wallet-fill.svg",
+    "path": "assets/SVG/wallet-fill.svg",
+    "basename": "wallet-fill"
+  },
+  {
+    "name": "wallet-munny.svg",
+    "path": "assets/SVG/wallet-munny.svg",
+    "basename": "wallet-munny"
+  },
+  {
+    "name": "warningTriangleBlue.svg",
+    "path": "assets/SVG/warningTriangleBlue.svg",
+    "basename": "warningTriangleBlue"
+  },
+  {
+    "name": "whatsapp-logo-fill.svg",
+    "path": "assets/SVG/whatsapp-logo-fill.svg",
+    "basename": "whatsapp-logo-fill"
+  },
+  {
+    "name": "wordDoc.svg",
+    "path": "assets/SVG/wordDoc.svg",
+    "basename": "wordDoc"
+  },
+  {
+    "name": "worldsIcom.svg",
+    "path": "assets/SVG/worldsIcom.svg",
+    "basename": "worldsIcom"
+  }
+]

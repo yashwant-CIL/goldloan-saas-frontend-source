@@ -1,0 +1,185 @@
+<section id="biometric-verification" class="w-full">
+  <h2
+    class="w-full flex items-center font-semibold text-heading mb-2 md:mb-4 text-base md:text-xl leading-5 md:leading-8"
+  >
+    <img [src]="img.FINGER_PRINT" alt="Biometric Verification" class="flex md:hidden pr-2" />
+    Biometric Verification
+  </h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-8">
+    <div id="photo-section">
+      <div class="flex w-full flex-wrap mb-2 md:mb-4">
+        <h3
+          class="w-full flex items-center text-sm md:text-lg leading-5 md:leading-7 font-semibold text-heading mb-2 md:mb-0"
+        >
+          <img
+            [src]="img.CAMERA_BLUE"
+            alt=" Live Photo / Selfie "
+            class="pr-2 hidden md:flex lg:flex"
+          />
+          Live Photo / Selfie
+        </h3>
+        <p class="flex md:hidden lg:hidden text-gray-400 text-xs font-light">
+          Sign using your finger or mouse
+        </p>
+      </div>
+
+      <div class="mb-4">
+        <app-uploadinput
+          [label]="'Upload Selfie or Capture'"
+          [helperText]="'Supports JPG, PNG (Max 5MB)'"
+          [accept]="'image/*'"
+          [maxSize]="5 * 1024 * 1024"
+          [showCameraOption]="true"
+          (cameraClick)="openCamera()"
+          (filesChange)="onPhotoUpload($event)"
+        >
+        </app-uploadinput>
+      </div>
+
+      <!-- ============== Live Photo tips =============== -->
+
+      <app-info-box
+        title="Photo Guidelines"
+        [icon]="img.BULB_ORANGE"
+        [variant]="'warning'"
+        [items]="photoGuidelines"
+        [containerClass]="
+          ' hidden md:flex lg:flex bg-amber-50 border  border-amber-200 rounded-lg p-4 text-sm text-body '
+        "
+      ></app-info-box>
+
+      <app-info-box
+        title=" Ensure good lighting and face the camera "
+        [titleClasses]="'text-xs text-slate-500 font-normal '"
+        [icon]="img.INFO_BLUE"
+        [containerClass]="
+          ' flex md:hidden bg-blue-50 border  border-blue-200 rounded-lg p-4 text-sm text-body '
+        "
+      ></app-info-box>
+    </div>
+
+    <div id="signature-section">
+      <div class="flex w-full flex-wrap mb-4">
+        <h3
+          class="w-full flex items-center text-sm md:text-lg leading-5 md:leading-7 font-semibold text-heading mb-2 md:mb-0"
+        >
+          <img [src]="img.SIGN_SMALL" alt="Digital Signature" class="pr-2 hidden md:flex lg:flex" />
+
+          <div class="flex items-center w-full justify-between">
+            <span>Digital Signature</span>
+
+            <!-- Tab Switcher -->
+            <div class="flex bg-gray-100 p-1 rounded-lg">
+              <button
+                class="px-3 py-1 text-xs font-medium rounded-md transition-all duration-200"
+                [class.bg-white]="signatureMode === 'draw'"
+                [class.shadow-sm]="signatureMode === 'draw'"
+                [class.text-indigo-600]="signatureMode === 'draw'"
+                [class.text-gray-500]="signatureMode !== 'draw'"
+                (click)="setSignatureMode('draw')"
+              >
+                Draw
+              </button>
+              <button
+                class="px-3 py-1 text-xs font-medium rounded-md transition-all duration-200"
+                [class.bg-white]="signatureMode === 'upload'"
+                [class.shadow-sm]="signatureMode === 'upload'"
+                [class.text-indigo-600]="signatureMode === 'upload'"
+                [class.text-gray-500]="signatureMode !== 'upload'"
+                (click)="setSignatureMode('upload')"
+              >
+                Upload
+              </button>
+            </div>
+          </div>
+        </h3>
+        <p class="flex md:hidden lg:hidden text-gray-400 text-xs font-light">
+          Sign using your finger or mouse
+        </p>
+      </div>
+
+      <div class="mb-4">
+        <!-- Draw Mode -->
+        @if (signatureMode === 'draw') {
+          <div class="relative mb-4">
+            <canvas
+              #signaturePad
+              id="signature-pad"
+              class="w-full border-2 h-[200px] md:h-[300px] lg:h-[300px] border-gray-300 rounded-lg flex bg-white cursor-crosshair touch-none"
+              (mousedown)="startDrawing($event)"
+              (mousemove)="draw($event)"
+              (mouseup)="stopDrawing()"
+              (mouseleave)="stopDrawing()"
+              (touchstart)="startDrawing($event)"
+              (touchmove)="draw($event)"
+              (touchend)="stopDrawing()"
+            ></canvas>
+
+            <div
+              id="signature-watermark"
+              class="absolute inset-0 flex items-center justify-center pointer-events-none"
+            >
+              <span class="text-gray-300 text-lg font-light">Sign here with finger or mouse</span>
+            </div>
+
+            <button
+              id="clear-signature"
+              (click)="clearSignature()"
+              class="absolute top-2 right-2 text-error hover:text-red-600 transition"
+              title="Clear Signature"
+            >
+              <i class="text-xl" data-fa-i2svg=""
+                ><svg
+                  class="svg-inline--fa fa-xmark"
+                  aria-hidden="true"
+                  focusable="false"
+                  data-prefix="fas"
+                  data-icon="xmark"
+                  role="img"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 384 512"
+                  data-fa-i2svg=""
+                >
+                  <path
+                    fill="currentColor"
+                    d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"
+                  ></path>
+                </svg>
+              </i>
+            </button>
+          </div>
+        }
+
+        <!-- Upload Mode -->
+        @if (signatureMode === 'upload') {
+          <div class="w-full">
+            <app-uploadinput
+              [label]="'Upload Signature or Capture'"
+              [helperText]="'Supports JPG, PNG (Max 5MB)'"
+              [accept]="'image/*'"
+              [maxSize]="5 * 1024 * 1024"
+              [showCameraOption]="true"
+              (cameraClick)="openCamera()"
+              (filesChange)="onSignatureUpload($event)"
+            >
+            </app-uploadinput>
+          </div>
+        }
+
+        <!-- Mobile Button Removed -->
+      </div>
+      <!-- ================Signature Tips================ -->
+
+      <app-info-box
+        title="Signature Tips"
+        icon="assets/SVG/right-round-tick.svg"
+        [variant]="'success'"
+        [items]="signTips"
+        [containerClass]="
+          ' hidden md:flex lg:flexbg-green-50 border border-green-200 rounded-lg p-4 text-sm text-body '
+        "
+      ></app-info-box>
+    </div>
+  </div>
+</section>

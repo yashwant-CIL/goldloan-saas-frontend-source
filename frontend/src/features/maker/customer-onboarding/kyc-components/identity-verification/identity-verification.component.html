@@ -1,0 +1,185 @@
+@if (identityForm) {
+  <section id="identity-verification" class="w-full" [formGroup]="identityForm">
+    <h2
+      class="w-full flex items-center font-semibold text-heading mb-2 md:mb-4 text-base md:text-xl leading-5 md:leading-8"
+    >
+      <img [src]="img.AADHAR" alt="Identity" class="sm:flex md:hidden lg:hidden pr-2" />
+      Identity Verification Documents
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-8">
+      @if (aadhaar) {
+        <div id="aadhaar-section" [formGroup]="aadhaar">
+          <h3
+            class="text-sm md:text-lg font-semibold text-heading md:leading-7 lg:leading-7 sm:leading-5 w-full flex md:flex lg:flex hidden items-center mb-4 md:mb-6"
+          >
+            <img [src]="img.AADHAR" alt="Aadhaar" class="md:flex lg:flex hidden pr-2" />
+            <!-- <i class="text-primary mr-2" data-fa-i2svg=""><svg class="svg-inline--fa fa-id-card" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="id-card" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" data-fa-i2svg=""><path fill="currentColor" d="M0 96l576 0c0-35.3-28.7-64-64-64H64C28.7 32 0 60.7 0 96zm0 32V416c0 35.3 28.7 64 64 64H512c35.3 0 64-28.7 64-64V128H0zM64 405.3c0-29.5 23.9-53.3 53.3-53.3H234.7c29.5 0 53.3 23.9 53.3 53.3c0 5.9-4.8 10.7-10.7 10.7H74.7c-5.9 0-10.7-4.8-10.7-10.7zM176 192a64 64 0 1 1 0 128 64 64 0 1 1 0-128zm176 16c0-8.8 7.2-16 16-16H496c8.8 0 16 7.2 16 16s-7.2 16-16 16H368c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16H496c8.8 0 16 7.2 16 16s-7.2 16-16 16H368c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16H496c8.8 0 16 7.2 16 16s-7.2 16-16 16H368c-8.8 0-16-7.2-16-16z"></path></svg></i>  -->
+            Aadhaar Card Verification
+          </h3>
+
+          <div class="mb-4">
+            <label for="aadhaar-input" class="flex text-sm font-medium leading-5 text-heading mb-2"
+              >Aadhaar Number</label
+            >
+
+            <div class="relative">
+              <input
+                type="text"
+                id="aadhaar-input"
+                maxlength="12"
+                placeholder="Enter 12-digit Aadhaar number"
+                class="w-full border rounded-lg px-4 py-2.5 text-heading focus:outline-none focus:border-primary border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                [ngClass]="{
+                  'border-red-500':
+                    aadhaar.get('number')?.touched && aadhaar.get('number')?.invalid,
+                  'border-gray-300': !aadhaar.get('number')?.invalid,
+                }"
+                formControlName="number"
+              />
+              @if (!aadhaar.get('verified')?.value) {
+                <button
+                  id="aadhaar-verify-btn"
+                  class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-800 text-white px-4 py-1.5 rounded text-sm font-medium hover:bg-blue-800 transition"
+                  (click)="verifyAadhaarClick('aadhaar')"
+                >
+                  Verify
+                </button>
+              }
+            </div>
+
+            @if (aadhaar.value.verified) {
+              <div id="aadhaar-success" class="mt-2 text-success text-sm flex items-center">
+                <img [src]="img.Right_Round_Tick" alt="verified" class="pr-2" />
+                <span class="text-green-700">Verified: {{ aadhaar.get('holderName')?.value }}</span>
+              </div>
+            }
+
+            @if (aadhaar.get('number')?.touched && aadhaar.get('number')?.errors?.['pattern']) {
+              <div id="aadhaar-error" class="mt-2 text-error text-sm flex items-center">
+                <img src="assets/SVG/errormsg.svg" alt="Invalid Aadhaar" class="mr-2" />
+                <!-- svg -->
+
+                <span class="text-red-500"
+                  >Invalid Aadhaar number. Please check and try again.</span
+                >
+              </div>
+            }
+          </div>
+
+          <div class="mb-4">
+            <app-uploadinput
+              formControlName="document"
+              [multiple]="true"
+              [maxFiles]="2"
+              label="Upload Aadhaar (Front & Back)"
+              helperText="PNG, JPG or PDF (Max 5MB each)"
+              accept="image/*,.pdf"
+            ></app-uploadinput>
+          </div>
+
+          <!--==========aadhaar Varification tips==========  -->
+
+          <app-info-box
+            title="Aadhaar Verification Tips"
+            [icon]="img.INFO_BLUE"
+            variant="info"
+            [items]="aadhaarVerificationTips"
+            [containerClass]="
+              ' hidden md:flex lg:flex  bg-blue-50 border border border-blue-200 rounded-lg p-4 text-sm text-body '
+            "
+          ></app-info-box>
+        </div>
+      }
+      <hr class="w-full flex md:hidden border-t border-gray-400" />
+
+      <!-- =========================PAN Section======================= -->
+      @if (pan) {
+        <div id="pan-section" [formGroup]="pan">
+          <h3
+            class="text-sm md:text-lg font-semibold text-heading md:leading-7 lg:leading-7 sm:leading-5 w-full flex md:flex lg:flex hidden items-center mb-4 md:mb-6"
+          >
+            <img [src]="img.AADHAR" alt="PAN verification" class="md:flex lg:flex hidden pr-2" />
+
+            PAN Card Verification
+          </h3>
+
+          <!-- ===============================PAN Enter number section1======================== -->
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-heading mb-2" for="pan-kyc"
+              >PAN Number</label
+            >
+
+            <div class="relative">
+              <input
+                id="pan-kyc"
+                type="text"
+                id="pan-input"
+                maxlength="10"
+                placeholder="Enter 10-character PAN"
+                class="w-full rounded-lg px-4 py-2.5 text-heading border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:outline-none"
+                [ngClass]="{
+                  'border-red-500': pan.get('number')?.touched && pan.get('number')?.invalid,
+                  'border-gray-300': !pan.get('number')?.invalid,
+                }"
+                formControlName="number"
+              />
+
+              @if (!pan.get('verified')?.value) {
+                <button
+                  id="pan-verify-btn"
+                  class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-800 text-white px-4 py-1.5 rounded text-sm font-medium hover:bg-blue-800 transition"
+                  (click)="verifyPanClick('pan')"
+                >
+                  Verify
+                </button>
+              }
+            </div>
+
+            @if (pan.value?.verified) {
+              <div id="pan-success" class="mt-2 text-success text-sm flex items-center">
+                <span>Verified: {{ pan.value.holderName }}</span>
+              </div>
+            }
+
+            @if (pan.get('number')?.touched && pan.get('number')?.errors?.['pattern']) {
+              <div id="pan-error" class="mt-2 text-error text-sm flex items-center">
+                <img [src]="img.ERROR" alt="Invalid PAN format" class="mr-2" />
+                <span class="text-red-500"
+                  >Invalid PAN format. Please enter correct PAN number. eg.(AAAAA9999A)</span
+                >
+              </div>
+            }
+          </div>
+
+          <!-- =========================================Upload Pan========================== -->
+          <div class="mb-2 md:mb-4">
+            <app-uploadinput
+              formControlName="document"
+              label="Upload PAN Card"
+              helperText="PNG, JPG or PDF (Max 5MB)"
+              accept="image/*,.pdf"
+            ></app-uploadinput>
+
+            <app-info-box
+              title=" Tip: Upload PAN first for auto-fill using OCR "
+              [titleClasses]="'text-xs text-orange-300'"
+              [icon]="img.BULB_ORANGE"
+              [containerClass]="' flex md:hidden text-orange-200 border  border-none  p-0  '"
+            ></app-info-box>
+          </div>
+          <!-- ==================PAN Tip============================= -->
+          <app-info-box
+            title="OCR Auto-Fill Enabled"
+            [icon]="img.AUTO_FILL"
+            variant="info"
+            [items]="panVerificationTips"
+            [containerClass]="
+              ' hidden md:flex lg:flex  bg-blue-50 border border border-blue-200 rounded-lg p-4 text-sm text-body '
+            "
+          ></app-info-box>
+        </div>
+      }
+    </div>
+  </section>
+}

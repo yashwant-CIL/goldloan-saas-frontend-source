@@ -1,0 +1,827 @@
+<div class="min-h-screen bg-blue-50/20 font-sans p-3 md:p-6 space-y-6">
+  <!-- PAGE TOP BAR -->
+  <section class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div class="flex items-center gap-3">
+      <button
+        (click)="goBack()"
+        class="p-2 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors bg-white flex items-center justify-center shrink-0 cursor-pointer"
+        title="Back to Case List"
+      >
+        <app-icon [src]="img.BACK" className="w-5 h-5" color="#4B5563"></app-icon>
+      </button>
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-2">
+          Recovery Case Review
+        </h1>
+        <p class="text-xs text-gray-500 mt-0.5">Last updated: 2 minutes ago</p>
+      </div>
+    </div>
+  </section>
+
+  @if (isLoading) {
+    <!-- Skeleton loader for premium UX -->
+    <div class="bg-white rounded-xl border border-gray-200 p-6 animate-pulse space-y-4 shadow-sm">
+      <div class="h-6 bg-gray-200 rounded w-1/4"></div>
+      <div class="h-4 bg-gray-200 rounded w-1/3"></div>
+      <div class="h-24 bg-gray-100 rounded-xl"></div>
+    </div>
+  } @else if (caseData) {
+    <!-- CASE METADATA MAIN HEADER CARD -->
+    <div
+      class="bg-white rounded-xl border border-gray-200 p-5 md:p-6 shadow-sm flex flex-col space-y-4"
+    >
+      <div class="flex justify-between items-start">
+        <div class="space-y-1">
+          <p class="text-xs font-semibold text-gray-400 tracking-wider uppercase">
+            Case Application ID
+          </p>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
+            {{ caseData.appId }}
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Pending Review status badge -->
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200/60 shadow-sm"
+          >
+            <app-icon [src]="img.HOLLOW_CLOCK" className="w-3.5 h-3.5" color="#B45309"></app-icon>
+            {{ caseData.status }}
+          </span>
+
+          <!-- Action menu three dots button -->
+          <button
+            class="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 transition-colors border border-transparent hover:border-gray-200"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <hr class="border-gray-100" />
+
+      <!-- Borrower Quick Profile info -->
+      <div class="flex items-center gap-3">
+        <div
+          class="w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md bg-gray-100 shrink-0"
+        >
+          @if (caseData.borrowerImg) {
+            <img
+              [src]="caseData.borrowerImg"
+              [alt]="caseData.borrowerName"
+              class="w-full h-full object-cover"
+            />
+          } @else {
+            <div
+              class="w-full h-full flex items-center justify-center bg-blue-600 text-white font-bold text-lg"
+            >
+              {{ caseData.borrowerName.charAt(0) }}
+            </div>
+          }
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-gray-900">{{ caseData.borrowerName }}</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Applied on: {{ caseData.appliedDate }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS AND TAB CONTENT WORKSPACE -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <!-- TABS BAR HEADER -->
+      <nav
+        class="flex border-b border-gray-200 bg-gray-50/50 overflow-x-auto whitespace-nowrap scrollbar-none"
+      >
+        @for (tab of tabs; track tab.id) {
+          <button
+            (click)="setActiveTab(tab.id)"
+            class="px-6 py-4 text-sm font-semibold cursor-pointer border-b-2 transition-all duration-200 shrink-0 outline-none"
+            [ngClass]="{
+              'border-blue-600 text-blue-600 bg-white font-bold': activeTab === tab.id,
+              'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300':
+                activeTab !== tab.id,
+            }"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </nav>
+
+      <!-- TABS PANELS CONTENT -->
+      <div class="p-5 md:p-6">
+        <!-- 1. LOAN & BORROWER DETAILS TAB PANEL -->
+        @if (activeTab === 'loan') {
+          <div class="space-y-8">
+            <!-- Details Grid Split Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+              <!-- Personal Details Column -->
+              <div class="space-y-4">
+                <div class="flex items-center gap-2 border-b border-gray-100 pb-2">
+                  <app-icon [src]="img.PROFILE_GRAY" className="w-5 h-5" color="#2563EB"></app-icon>
+                  <h4 class="font-bold text-gray-900 text-base">Borrower Details</h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Full Name</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                      {{ caseData.borrowerDetails.fullName }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Date of Birth</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                      {{ caseData.borrowerDetails.dob }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Email Address</p>
+                    <p
+                      class="text-sm font-semibold text-blue-600 hover:underline mt-1 break-all cursor-pointer"
+                    >
+                      {{ caseData.borrowerDetails.email }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Phone Number</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                      {{ caseData.borrowerDetails.phone }}
+                    </p>
+                  </div>
+                  <div class="md:col-span-2">
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Address</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1 leading-relaxed">
+                      {{ caseData.borrowerDetails.address }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">KYC Status</p>
+                    <span
+                      class="inline-flex items-center px-2 py-0.5 mt-1 rounded text-xs font-semibold bg-green-50 text-green-700 border border-green-200"
+                    >
+                      {{ caseData.borrowerDetails.kycStatus }}
+                    </span>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Annual Income</p>
+                    <p class="text-sm font-bold text-gray-800 mt-1">
+                      {{ caseData.borrowerDetails.annualIncome }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Credit Score</p>
+                    <p class="text-sm font-bold text-gray-800 mt-1">
+                      {{ caseData.borrowerDetails.creditScore }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Loan Details Column -->
+              <div class="space-y-4">
+                <div class="flex items-center gap-2 border-b border-gray-100 pb-2">
+                  <app-icon [src]="img.BANK" className="w-5 h-5" color="#2563EB"></app-icon>
+                  <h4 class="font-bold text-gray-900 text-base">Loan Details</h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Loan ID</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                      {{ caseData.loanDetails.loanId }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Loan Type</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                      {{ caseData.loanDetails.loanType }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Loan Amount</p>
+                    <p class="text-sm font-bold text-gray-800 mt-1">
+                      {{ caseData.loanDetails.loanAmount }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Outstanding Balance</p>
+                    <p class="text-sm font-bold text-red-600 mt-1">
+                      {{ caseData.loanDetails.outstandingBalance }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Due Date</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                      {{ caseData.loanDetails.dueDate }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Over Due Days</p>
+                    <span
+                      class="inline-flex items-center px-2 py-0.5 mt-1 rounded text-xs font-bold bg-red-50 text-red-700 border border-red-200"
+                    >
+                      {{ caseData.loanDetails.overdueDays }}
+                    </span>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Case Creation Date</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                      {{ caseData.loanDetails.caseCreationDate }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400 font-semibold uppercase">Branch</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                      {{ caseData.loanDetails.branch }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- 2. PAYMENT HISTORY TAB PANEL -->
+        @if (activeTab === 'payment') {
+          <div class="space-y-4">
+            <div class="overflow-x-auto border border-gray-200 rounded-lg">
+              <table class="min-w-full divide-y divide-gray-200 text-left">
+                <thead class="bg-gray-50/75">
+                  <tr>
+                    <th
+                      class="px-6 py-4.5 text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Transaction ID
+                    </th>
+                    <th
+                      class="px-6 py-4.5 text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Date
+                    </th>
+                    <th
+                      class="px-6 py-4.5 text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Status
+                    </th>
+                    <th
+                      class="px-6 py-4.5 text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Type
+                    </th>
+                    <th
+                      class="px-6 py-4.5 text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Amount
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 bg-white">
+                  @for (payment of caseData.paymentHistory; track payment.transactionId) {
+                    <tr class="hover:bg-gray-50/50 transition-colors">
+                      <td
+                        class="px-6 py-4 text-sm font-bold text-blue-600 hover:underline cursor-pointer"
+                      >
+                        {{ payment.transactionId }}
+                      </td>
+                      <td class="px-6 py-4 text-sm text-gray-600">
+                        {{ payment.date }}
+                      </td>
+                      <td class="px-6 py-4 text-sm">
+                        <span
+                          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border"
+                          [ngClass]="{
+                            'bg-red-50 text-red-700 border-red-200/50': payment.status === 'Failed',
+                            'bg-green-50 text-green-700 border-green-200/50':
+                              payment.status === 'Successful',
+                          }"
+                        >
+                          {{ payment.status }}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 text-sm text-gray-600">
+                        {{ payment.type }}
+                      </td>
+                      <td class="px-6 py-4 text-sm font-bold text-gray-900">
+                        {{ payment.amount }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Table pagination controls matching screenshot 2 -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-3">
+              <span class="text-xs font-semibold text-gray-500">Showing 1 to 5 of 48 results</span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  class="w-8 h-8 rounded border border-gray-200 text-gray-400 hover:bg-gray-50 flex items-center justify-center text-sm font-bold"
+                >
+                  &lt;
+                </button>
+                <button
+                  class="w-8 h-8 rounded bg-blue-600 text-white flex items-center justify-center text-sm font-bold shadow-sm shadow-blue-200"
+                >
+                  1
+                </button>
+                <button
+                  class="w-8 h-8 rounded border border-gray-200 text-gray-600 hover:bg-gray-50 flex items-center justify-center text-sm font-semibold"
+                >
+                  2
+                </button>
+                <button
+                  class="w-8 h-8 rounded border border-gray-200 text-gray-600 hover:bg-gray-50 flex items-center justify-center text-sm font-semibold"
+                >
+                  3
+                </button>
+                <span class="px-1 text-gray-400 text-sm font-semibold">...</span>
+                <button
+                  class="w-8 h-8 rounded border border-gray-200 text-gray-600 hover:bg-gray-50 flex items-center justify-center text-sm font-semibold"
+                >
+                  10
+                </button>
+                <button
+                  class="w-8 h-8 rounded border border-gray-200 text-gray-400 hover:bg-gray-50 flex items-center justify-center text-sm font-bold"
+                >
+                  &gt;
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- 3. COMMUNICATION LOG TAB PANEL -->
+        @if (activeTab === 'communication') {
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-gray-900 text-base">Communication History</h4>
+            </div>
+
+            <div class="space-y-4">
+              @for (comm of caseData.communications; track comm.date) {
+                <div
+                  class="p-4 border border-gray-200 rounded-xl bg-white shadow-sm flex items-start gap-4 hover:border-blue-200 transition-all duration-200"
+                >
+                  <div class="p-2 bg-blue-50 rounded-lg text-blue-600 shrink-0">
+                    <!-- Icon selection based on type -->
+                    @if (comm.type === 'Call') {
+                      <app-icon [src]="img.PHONE" className="w-5 h-5" color="#2563EB"></app-icon>
+                    } @else if (comm.type === 'Email') {
+                      <app-icon
+                        [src]="img.EMAILHOLLOW"
+                        className="w-5 h-5"
+                        color="#2563EB"
+                      ></app-icon>
+                    } @else {
+                      <app-icon
+                        [src]="img.COMMENT_BOX"
+                        className="w-5 h-5"
+                        color="#2563EB"
+                      ></app-icon>
+                    }
+                  </div>
+                  <div class="flex-1 space-y-1">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                      <div>
+                        <span class="font-bold text-gray-800 text-sm">{{ comm.type }} Summary</span>
+                        <span class="text-xs text-gray-400 font-semibold ml-2"
+                          >by {{ comm.officer }}</span
+                        >
+                      </div>
+                      <span class="text-xs font-semibold text-gray-400">{{ comm.date }}</span>
+                    </div>
+                    <p class="text-sm text-gray-600 leading-relaxed">{{ comm.details }}</p>
+                    <div class="pt-1.5">
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100"
+                      >
+                        {{ comm.status }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- 4. DOCUMENTS TAB PANEL -->
+        @if (activeTab === 'documents') {
+          <div class="space-y-4">
+            <h4 class="font-bold text-gray-900 text-base">Uploaded Documents</h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              @for (doc of caseData.documents; track doc.name) {
+                <div
+                  class="p-4 border border-gray-200 rounded-xl bg-white flex items-center justify-between gap-4 hover:border-blue-200 transition-colors shadow-sm"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="p-2.5 bg-gray-50 rounded-lg text-gray-400 shrink-0">
+                      @if (doc.type === 'PDF') {
+                        <app-icon
+                          [src]="img.PDF_GRAY"
+                          className="w-6 h-6"
+                          color="#EF4444"
+                        ></app-icon>
+                      } @else {
+                        <app-icon
+                          [src]="img.CAMERA_BLUE"
+                          className="w-6 h-6"
+                          color="#3B82F6"
+                        ></app-icon>
+                      }
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-gray-800 truncate" [title]="doc.name">
+                        {{ doc.name }}
+                      </p>
+                      <div class="flex items-center gap-2 mt-1">
+                        <span class="text-xs text-gray-400 font-medium">{{ doc.size }}</span>
+                        <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                        <span class="text-xs text-blue-600 font-semibold">{{ doc.category }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    class="p-2 text-gray-400 hover:bg-gray-50 hover:text-blue-600 rounded-lg border border-gray-200 hover:border-blue-300 transition-all cursor-pointer flex items-center justify-center shrink-0"
+                    title="Download File"
+                  >
+                    <app-icon [src]="img.DOWNLOAD_GRAY" className="w-4 h-4"></app-icon>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- 5. REMARKS TAB PANEL -->
+        @if (activeTab === 'remarks') {
+          <div class="space-y-6">
+            <h4 class="font-bold text-gray-900 text-base">Historical Remarks Ledger</h4>
+
+            <div class="relative border-l-2 border-gray-100 pl-6 ml-3 space-y-6">
+              @for (remark of caseData.remarks; track remark.note) {
+                <div class="relative">
+                  <!-- Custom marker dot -->
+                  <span
+                    class="absolute -left-[31px] top-1.5 w-4.5 h-4.5 rounded-full border-4 border-white bg-blue-600 ring-4 ring-blue-50"
+                  ></span>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                      <div>
+                        <span class="font-bold text-gray-800 text-sm">{{ remark.user }}</span>
+                        <span
+                          class="text-xs text-gray-400 font-semibold bg-gray-100 px-2 py-0.5 rounded ml-2"
+                          >{{ remark.role }}</span
+                        >
+                      </div>
+                      <span class="text-xs font-semibold text-gray-400">{{ remark.date }}</span>
+                    </div>
+                    <p class="text-sm text-gray-600 leading-relaxed pt-1.5">{{ remark.note }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- DOUBLE COLUMN ACTIONS & NOTES AREA -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <!-- Column Left: Manager Actions -->
+      <div
+        class="bg-white rounded-xl border border-gray-200 p-5 md:p-6 shadow-sm flex flex-col justify-between h-full"
+      >
+        <div>
+          <h3 class="text-lg font-bold text-gray-900 mb-5 pb-2 border-b border-gray-50">
+            Manager Actions
+          </h3>
+
+          <!-- Stack of actions exactly as matching wireframe screenshots -->
+          <div class="space-y-3.5">
+            <!-- Approve button -->
+            <button
+              type="button"
+              class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-md shadow-indigo-100 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 border border-transparent cursor-pointer text-sm md:text-base"
+            >
+              <app-icon [src]="img.Right_Round_Tick" className="w-4 h-4" color="#FFFFFF"></app-icon>
+              Approve
+            </button>
+
+            <!-- Reject button -->
+            <button
+              type="button"
+              class="w-full py-3 px-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-md shadow-red-100 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 border border-transparent cursor-pointer text-sm md:text-base"
+            >
+              <app-icon [src]="img.BAN" className="w-4 h-4" color="#FFFFFF"></app-icon>
+              Reject
+            </button>
+
+            <!-- Assign to Agent button -->
+            <button
+              type="button"
+              (click)="openAssignPopup()"
+              class="w-full py-3 px-4 bg-white hover:bg-gray-50 text-gray-700 font-bold rounded-lg border border-gray-250 hover:border-gray-400 transition-colors flex items-center justify-center gap-2 cursor-pointer text-sm md:text-base"
+            >
+              <app-icon
+                [src]="img.PROFILE_PLUSE"
+                className="w-4.5 h-4.5"
+                color="#4B5563"
+              ></app-icon>
+              Assign to Agent
+            </button>
+
+            <!-- Request More Information button -->
+            <button
+              type="button"
+              class="w-full py-3 px-4 bg-white hover:bg-gray-50 text-gray-700 font-bold rounded-lg border border-gray-250 hover:border-gray-400 transition-colors flex items-center justify-center gap-2 cursor-pointer text-sm md:text-base"
+            >
+              <app-icon [src]="img.INFO_BLUE" className="w-4 h-4" color="#4B5563"></app-icon>
+              Request More Information
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column Right: Remarks & Notes -->
+      <div
+        class="bg-white rounded-xl border border-gray-200 p-5 md:p-6 shadow-sm flex flex-col justify-between h-full"
+      >
+        <div class="flex-1 flex flex-col">
+          <h3 class="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-50">
+            Remarks & Notes
+          </h3>
+
+          <!-- Textarea container -->
+          <div class="flex-1 flex flex-col min-h-[140px]">
+            <textarea
+              [(ngModel)]="internalNotes"
+              placeholder="Add internal notes for this case..."
+              class="w-full flex-1 p-3.5 border border-gray-250 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 placeholder-gray-450 resize-none font-sans leading-relaxed transition-all"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="mt-4.5 space-y-3">
+          <!-- Live Note Saved notification toast feedback -->
+          @if (notesSavedSuccessfully) {
+            <div
+              class="p-2.5 bg-green-50 border border-green-200 text-green-700 text-xs font-bold rounded-lg flex items-center gap-2 animate-fade-in-down"
+            >
+              <svg
+                class="w-4 h-4 text-green-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+              Note saved successfully and logged in remarks history!
+            </div>
+          }
+
+          <!-- Save Notes button -->
+          <button
+            (click)="saveNotes()"
+            [disabled]="!internalNotes.trim()"
+            type="button"
+            class="w-full py-3 px-4 bg-teal-500 hover:bg-teal-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-lg shadow-md shadow-teal-100 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 border border-transparent cursor-pointer text-sm md:text-base"
+          >
+            <app-icon [src]="img.SAVE_ROUND_TICK" className="w-4 h-4" color="#FFFFFF"></app-icon>
+            Save Notes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Assign Case Modal Popup Overlay (States 1, 2, 3, 4) -->
+    @if (isAssignPopupOpen) {
+      <div
+        class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm animate-fade-in"
+      >
+        <div
+          class="bg-white rounded-xl border border-gray-200 shadow-2xl w-full max-w-lg mx-4 overflow-hidden animate-scale-in"
+        >
+          <!-- Modal Header -->
+          <div class="px-6 py-4.5 border-b border-gray-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-gray-900">Assign Case</h3>
+              <p class="text-xs text-gray-500 mt-1">
+                Manually assign case {{ caseId }} to a suitable officer.
+              </p>
+            </div>
+            <button
+              (click)="closeAssignPopup()"
+              class="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-50 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="p-6 space-y-6">
+            <!-- Auto-Assignment Toggle switch -->
+            <div
+              class="flex items-center justify-between p-4 bg-gray-50/50 border border-gray-100 rounded-xl"
+            >
+              <div class="space-y-0.5">
+                <div class="text-sm font-bold text-gray-800">Enable Auto-Assignment</div>
+                <p class="text-xs text-gray-505">Let the system intelligently assign the case.</p>
+              </div>
+              <app-toggleswitch
+                [checked]="autoAssignment"
+                (toggled)="toggleAutoAssignment($event)"
+                size="md"
+              >
+              </app-toggleswitch>
+            </div>
+
+            <!-- Selector field -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                Select Officer
+              </div>
+              <div class="relative">
+                <button
+                  (click)="!autoAssignment && (isDropdownOpen = !isDropdownOpen)"
+                  [disabled]="autoAssignment"
+                  class="w-full px-4 py-3 bg-white border rounded-lg flex items-center justify-between transition-all cursor-pointer"
+                  [ngClass]="{
+                    'border-blue-500 ring-2 ring-blue-500/10': isDropdownOpen,
+                    'border-gray-250 hover:border-gray-400': !isDropdownOpen && !autoAssignment,
+                    'border-gray-200 bg-gray-50/50 cursor-not-allowed opacity-75': autoAssignment,
+                  }"
+                >
+                  <div class="flex items-center gap-2">
+                    <app-icon
+                      [src]="img.PROFILE_GRAY"
+                      className="w-4.5 h-4.5"
+                      color="#9CA3AF"
+                    ></app-icon>
+                    <span
+                      class="text-sm font-semibold"
+                      [ngClass]="selectedOfficer ? 'text-gray-800' : 'text-gray-400'"
+                    >
+                      {{
+                        selectedOfficer
+                          ? selectedOfficer.name
+                          : 'Search for an officer by name or ID...'
+                      }}
+                    </span>
+                  </div>
+                  <svg
+                    class="w-4 h-4 text-gray-400 transition-transform duration-200"
+                    [class.rotate-180]="isDropdownOpen"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.5"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+
+                <!-- Dropdown list overlay -->
+                @if (isDropdownOpen && !autoAssignment) {
+                  <div
+                    class="absolute z-10 w-full mt-1.5 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden py-1 divide-y divide-gray-50"
+                  >
+                    @for (officer of officers; track officer.name) {
+                      <button
+                        (click)="selectOfficer(officer)"
+                        class="w-full text-left px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-blue-50/50 hover:text-blue-600 transition-colors flex items-center gap-3 cursor-pointer"
+                      >
+                        <img
+                          [src]="officer.avatar"
+                          alt="Officer Avatar"
+                          class="w-6 h-6 rounded-full"
+                        />
+                        {{ officer.name }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Officer Workload indicators detail card -->
+            @if (selectedOfficer) {
+              <div
+                class="p-4.5 border rounded-xl bg-white shadow-sm flex flex-col gap-4 transition-all duration-300"
+                [ngClass]="
+                  autoAssignment
+                    ? 'border-gray-200 bg-gray-50/30 opacity-70 cursor-not-allowed'
+                    : 'border-blue-100 bg-blue-50/10'
+                "
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <img
+                      [src]="selectedOfficer.avatar"
+                      alt="Selected Officer Avatar"
+                      class="w-10 h-10 rounded-full border border-gray-150"
+                    />
+                    <div>
+                      <h4 class="text-sm font-bold text-gray-900">{{ selectedOfficer.name }}</h4>
+                      <p class="text-xs text-gray-500 mt-0.5">{{ selectedOfficer.role }}</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xs text-gray-400 font-semibold uppercase"
+                      >Current Workload</span
+                    >
+                    <p class="text-sm font-extrabold text-blue-600 mt-0.5">
+                      {{ selectedOfficer.workload }} Active Cases
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Slider representation -->
+                <div class="space-y-1.5">
+                  <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden relative">
+                    <div
+                      class="h-full rounded-full transition-all duration-500"
+                      [ngClass]="[selectedOfficer.progressWidth, selectedOfficer.progressColor]"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex justify-between text-[10px] font-bold text-gray-400 tracking-wider uppercase"
+                  >
+                    <span [class.text-green-600]="selectedOfficer.level === 'Low'">Low</span>
+                    <span [class.text-amber-600]="selectedOfficer.level === 'Medium'">Medium</span>
+                    <span [class.text-red-600]="selectedOfficer.level === 'High'">High</span>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Remarks optional field -->
+            <div class="space-y-2">
+              <label
+                for="assignRemarks"
+                class="text-xs font-bold text-gray-400 uppercase tracking-wider"
+                >Remarks (Optional)</label
+              >
+              <div class="relative">
+                <span class="absolute left-3.5 top-3.5 text-gray-400">
+                  <app-icon
+                    [src]="img.SAVE_ROUND_TICK"
+                    className="w-4 h-4"
+                    color="#9CA3AF"
+                  ></app-icon>
+                </span>
+                <textarea
+                  id="assignRemarks"
+                  [(ngModel)]="assignRemarks"
+                  placeholder="Add any specific instructions or notes for the officer..."
+                  class="w-full pl-10 pr-4 py-3 border border-gray-250 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 min-h-[90px] resize-none font-sans leading-relaxed"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Footer -->
+          <div
+            class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3"
+          >
+            <button
+              (click)="closeAssignPopup()"
+              class="px-4.5 py-2.5 bg-white border border-gray-250 hover:bg-gray-100 text-gray-700 font-bold rounded-lg text-sm transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              (click)="confirmAssignment()"
+              [disabled]="!selectedOfficer && !autoAssignment"
+              class="px-4.5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-lg text-sm shadow-md shadow-blue-100 transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <app-icon [src]="img.Right_Round_Tick" className="w-4 h-4" color="#FFFFFF"></app-icon>
+              Assign Officer
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

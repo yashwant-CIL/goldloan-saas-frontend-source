@@ -1,0 +1,306 @@
+<div class="space-y-6">
+  <!-- Top Banner & Quick Presets -->
+  <div
+    class="p-5 bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-white rounded-xl border border-blue-100 flex flex-col md:flex-row md:items-center justify-between gap-4"
+  >
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="text-xl">📑</span>
+        <h2 class="text-base md:text-lg font-bold text-slate-800">
+          Statutory Licences & Identifiers
+        </h2>
+      </div>
+      <p class="text-xs text-slate-500 mt-1">
+        Add all regulatory and tax registration identifiers (PAN, CIN, GSTIN, RBI CoR, LEI, TAN)
+      </p>
+    </div>
+
+    <!-- Quick Add Shortcuts -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold text-slate-500 mr-1">Quick Add:</span>
+      <button
+        type="button"
+        (click)="addRegistration('PAN')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600 shadow-xs transition-all cursor-pointer"
+      >
+        + PAN
+      </button>
+      <button
+        type="button"
+        (click)="addRegistration('CIN')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600 shadow-xs transition-all cursor-pointer"
+      >
+        + CIN
+      </button>
+      <button
+        type="button"
+        (click)="addRegistration('GSTIN')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600 shadow-xs transition-all cursor-pointer"
+      >
+        + GSTIN
+      </button>
+      <button
+        type="button"
+        (click)="addRegistration('RBI_COR')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600 shadow-xs transition-all cursor-pointer"
+      >
+        + RBI CoR
+      </button>
+      <button
+        type="button"
+        (click)="addRegistration('LEI')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-500 hover:text-blue-600 shadow-xs transition-all cursor-pointer"
+      >
+        + LEI
+      </button>
+    </div>
+  </div>
+
+  <!-- Dynamic Registrations List -->
+  <div class="space-y-5">
+    @for (reg of registrationsArray.controls; track $index; let i = $index) {
+      <app-card
+        [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6 transition-all hover:border-blue-300'"
+      >
+        <div [formGroup]="getFormGroup(i)" class="space-y-4">
+          <!-- Card Header with Registration Counter & Delete Action -->
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center"
+              >
+                {{ i + 1 }}
+              </span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                  <span>{{
+                    getFormGroup(i).get('registration_type')?.value || 'Registration'
+                  }}</span>
+                  @if (getFormGroup(i).get('is_primary')?.value) {
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200"
+                    >
+                      ★ Primary
+                    </span>
+                  }
+                  @if (getFormGroup(i).get('registration_label')?.value) {
+                    <span class="font-normal text-slate-500 text-xs"
+                      >({{ getFormGroup(i).get('registration_label')?.value }})</span
+                    >
+                  }
+                </h3>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              @if (registrationsArray.length > 1) {
+                <button
+                  type="button"
+                  (click)="removeRegistration(i)"
+                  class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer"
+                  title="Remove this registration"
+                >
+                  <span class="text-base leading-none">✕</span>
+                  <span class="hidden sm:inline">Delete</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Fields Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+            <!-- legal_entity_id -->
+            <div>
+              <app-inputbox
+                label="Legal Entity ID / Ref"
+                formControlName="legal_entity_id"
+                placeholder="e.g. PRIMARY_RE or null"
+                helperText="Entity that holds this registration/licence."
+              ></app-inputbox>
+            </div>
+
+            <!-- 1. registration_type -->
+            <div>
+              <app-dropdown
+                label="Registration Type *"
+                [options]="registrationTypeOptions"
+                formControlName="registration_type"
+                placeholder="Select type"
+                helperText="PAN, CIN, GSTIN, RBI CoR, etc."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- 2. registration_label -->
+            <div>
+              <app-inputbox
+                label="Registration Label / Qualifier"
+                formControlName="registration_label"
+                placeholder="e.g. Maharashtra Principal GSTIN"
+                helperText="Human-readable qualifier for multiple registrations."
+              ></app-inputbox>
+            </div>
+
+            <!-- data_classification -->
+            <div>
+              <app-dropdown
+                label="Data Classification *"
+                [options]="dataClassificationOptions"
+                formControlName="data_classification"
+                helperText="PUBLIC, CONFIDENTIAL, or RESTRICTED."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- registration_number_public -->
+            <div>
+              <app-inputbox
+                label="Public Registration Number *"
+                formControlName="registration_number_public"
+                placeholder="e.g. U65929MH2018PTC123456"
+                helperText="Clear representation for allowlisted public corporate identifiers."
+                [required]="true"
+              ></app-inputbox>
+            </div>
+
+            <!-- 4. issuing_authority_code -->
+            <div>
+              <app-dropdown
+                label="Issuing Authority Code"
+                [options]="issuingAuthorityOptions"
+                formControlName="issuing_authority_code"
+                placeholder="Select authority code"
+                helperText="Controlled issuer (MCA, CBDT, GSTN, RBI, etc.)."
+              ></app-dropdown>
+            </div>
+
+            <!-- 5. issuing_authority_name -->
+            <div>
+              <app-inputbox
+                label="Issuing Authority Name"
+                formControlName="issuing_authority_name"
+                placeholder="e.g. Income Tax Department of India"
+                helperText="Snapshot of issuing authority name."
+              ></app-inputbox>
+            </div>
+
+            <!-- jurisdiction_country_code -->
+            <div>
+              <app-dropdown
+                label="Jurisdiction Country *"
+                [options]="countryOptions"
+                formControlName="jurisdiction_country_code"
+                helperText="Country in which the registration applies."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- jurisdiction_state_ut_code -->
+            <div>
+              <app-dropdown
+                label="Jurisdiction State / UT"
+                [options]="stateOptions"
+                formControlName="jurisdiction_state_ut_code"
+                placeholder="Select State/UT (National if empty)"
+                helperText="State/UT jurisdiction for GST & local licences."
+              ></app-dropdown>
+            </div>
+
+            <!-- licence_category -->
+            <div>
+              <app-inputbox
+                label="Licence Category"
+                formControlName="licence_category"
+                placeholder="e.g. NBFC-ICC"
+                helperText="Issuer authorization sub-category."
+              ></app-inputbox>
+            </div>
+
+            <!-- registration_attributes -->
+            <div>
+              <app-inputbox
+                [label]="getAttributeLabel(i)"
+                formControlName="registration_attribute_value"
+                placeholder="e.g. RoC Mumbai or Mumbai"
+                helperText="Type-specific non-secret schema attributes."
+              ></app-inputbox>
+            </div>
+
+            <!-- 6. registration_date -->
+            <div>
+              <app-dateinput
+                label="Registration / Issue Date"
+                formControlName="registration_date"
+                placeholder="Select date of issue"
+                helperText="Date of certificate issuance."
+              ></app-dateinput>
+            </div>
+
+            <!-- 7. effective_from -->
+            <div>
+              <app-dateinput
+                label="Effective From"
+                formControlName="effective_from"
+                placeholder="Effective start date"
+                helperText="Date from which licence may be used."
+              ></app-dateinput>
+            </div>
+
+            <!-- 8. effective_to -->
+            <div>
+              <app-dateinput
+                label="Effective To (Expiry Date)"
+                formControlName="effective_to"
+                placeholder="Perpetual / Expiry"
+                helperText="Leave empty for perpetual registrations."
+              ></app-dateinput>
+            </div>
+
+            <!-- Renewal Workflow & Primary Marker -->
+            <div
+              class="col-span-1 md:col-span-2 lg:col-span-3 p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div class="flex flex-wrap items-center gap-6">
+                <app-toggleswitch
+                  formControlName="is_primary"
+                  label="Primary Registration of this Type"
+                  size="sm"
+                ></app-toggleswitch>
+
+                <app-toggleswitch
+                  formControlName="renewal_required_flag"
+                  label="Renewal Monitoring Required"
+                  size="sm"
+                ></app-toggleswitch>
+              </div>
+
+              @if (isRenewalRequired(i)) {
+                <div class="w-full sm:w-64 animate-fade-in">
+                  <app-dateinput
+                    label="Renewal Due Date *"
+                    formControlName="renewal_due_date"
+                    placeholder="Select renewal deadline"
+                    helperText="Operational renewal deadline."
+                    [required]="true"
+                  ></app-dateinput>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </app-card>
+    }
+  </div>
+
+  <!-- Add Another Registration Button -->
+  <div class="flex justify-center pt-2">
+    <button
+      type="button"
+      (click)="addRegistration()"
+      class="px-5 py-2.5 rounded-xl border-2 border-dashed border-blue-300 hover:border-blue-600 bg-blue-50/50 hover:bg-blue-50 text-blue-700 font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+    >
+      <span class="text-lg leading-none">+</span>
+      <span>Add Another Registration / Licence</span>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,98 @@
+<div class="min-h-full bg-gradient-to-br from-green-50 to-emerald-100 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <div
+        class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4"
+      >
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M5 13l4 4L19 7"
+          ></path>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-gray-900">Confirm Your Details</h1>
+      <p class="mt-2 text-gray-600">Please review your registration information</p>
+    </div>
+
+    @if (registrationData) {
+      <!-- Data Display Card -->
+      <div class="bg-white rounded-2xl shadow-xl p-8">
+        <h2 class="text-lg font-semibold text-gray-800 mb-6 pb-3 border-b">Registration Details</h2>
+
+        <div class="space-y-4">
+          <!-- Name -->
+          <div class="flex justify-between items-center py-3 border-b border-gray-100">
+            <span class="text-gray-500 text-sm">Full Name</span>
+            <span class="font-medium text-gray-900">{{ registrationData.name }}</span>
+          </div>
+
+          <!-- Mobile -->
+          <div class="flex justify-between items-center py-3 border-b border-gray-100">
+            <span class="text-gray-500 text-sm">Mobile Number</span>
+            <span class="font-medium text-gray-900">{{ registrationData.mobile }}</span>
+          </div>
+
+          <!-- Email -->
+          <div class="flex justify-between items-center py-3 border-b border-gray-100">
+            <span class="text-gray-500 text-sm">Email Address</span>
+            <span class="font-medium text-gray-900">{{ registrationData.email }}</span>
+          </div>
+
+          <!-- Password (masked) -->
+          <div class="flex justify-between items-center py-3">
+            <span class="text-gray-500 text-sm">Password</span>
+            <span class="font-medium text-gray-900 tracking-wider">{{ getMaskedPassword() }}</span>
+          </div>
+        </div>
+
+        <!-- Success Message -->
+        <div class="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-green-500 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+            <div>
+              <p class="text-sm font-medium text-green-800">Data received successfully!</p>
+              <p class="text-xs text-green-600 mt-1">
+                This data was passed from the registration form via FormDataService.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 flex gap-3">
+          <app-button type="button" label="← Edit" variant="outline" (click)="goBack()">
+          </app-button>
+          <app-button
+            type="button"
+            label="Confirm & Submit"
+            [isFullWidth]="true"
+            variant="primary"
+            (click)="confirm()"
+          >
+          </app-button>
+        </div>
+      </div>
+
+      <!-- Technical Info -->
+      <div class="mt-6 p-4 bg-gray-800 text-gray-100 rounded-lg text-xs font-mono">
+        <div class="mb-2 text-gray-400">FormDataService → registrationData</div>
+        <pre class="overflow-x-auto">{{ registrationData | json }}</pre>
+      </div>
+    } @else {
+      <!-- No Data State -->
+      <div class="bg-white rounded-2xl shadow-xl p-8 text-center">
+        <p class="text-gray-500">No registration data found. Redirecting...</p>
+      </div>
+    }
+  </div>
+</div>

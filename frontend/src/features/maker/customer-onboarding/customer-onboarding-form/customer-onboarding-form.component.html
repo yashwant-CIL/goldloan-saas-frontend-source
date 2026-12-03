@@ -1,0 +1,134 @@
+<main
+  class="w-full text-[#1F2937]"
+  [ngClass]="{ ' px-2 py-2 md:p-4 md:pb-4 md:p-6': !isStepperMode }"
+>
+  <!-- @if (!isEmbedded) {
+    <div class="w-full p-3 md:pb-6">
+      <h1
+        class="text-xl md:text-3xl flex w-full justify-center font-bold text-heading align-center mb-2"
+      >
+        Customer Onboarding
+      </h1>
+
+      <p class="text-body text-sm md:text-lg mb-4 flex w-full justify-center align-center">
+        Complete all required fields to verify your identity. This process typically takes 5-10
+        minutes.
+      </p>
+    </div>
+  } -->
+  @if (!isStepperMode) {
+    <app-card [className]="' mb-4 md:mb-6'">
+      <div class="flex">
+        <div class="flex">
+          <button
+            type="button"
+            class="p-2 flex justify-center align-center my-auto rounded-full mr-2 hover:bg-gray-100 border-none"
+            (click)="backTo()"
+          >
+            <img [src]="img.LEFT_BACK_ARROW" alt="" class="w-5 h-5 m-auto" />
+          </button>
+        </div>
+
+        <h1 class="text-xl md:text-2xl flex w-full font-bold text-heading align-center mb-2">
+          Customer Onboarding
+        </h1>
+      </div>
+      <p class="text-body text-sm md:text-lg mb-4 flex w-full align-center">
+        Complete all required fields to verify your identity. This process typically takes 5-10
+        minutes.
+      </p>
+    </app-card>
+  }
+  <!-- =========Personal Info======= -->
+  <div class="  ">
+    <div class="flex hidden align-center mb-4">
+      <div class="w-[30px] h-[30px] md:w-[40px] md:h-[40px] flex rounded-lg bg-blue-700">
+        <img [src]="img.PROFILE_WHITE" alt="" class="text-white w-4 h-4 m-auto" />
+      </div>
+      <div class="px-3">
+        <h1 class="text-lg md:text-xl flex w-full font-bold text-heading">Customer Information</h1>
+
+        <p class="text-sm flex w-full">Enter complete customer details for loan application.</p>
+      </div>
+    </div>
+    @if (form) {
+      <div
+        [formGroup]="form"
+        [ngClass]="
+          mode === 'view'
+            ? '[&_input:disabled]:bg-white [&_input:disabled]:text-gray-900 [&_input:disabled]:opacity-100 [&_input:disabled]:cursor-not-allowed [&_select:disabled]:bg-white [&_select:disabled]:text-gray-900 [&_select:disabled]:opacity-100'
+            : ''
+        "
+      >
+        <app-card [className]="' mb-4 md:mb-6'">
+          <app-personal-info formGroupKey="personalInformation"></app-personal-info>
+        </app-card>
+        <!-- =========Contact Info======= -->
+        <app-card [className]="' mb-4 md:mb-6'">
+          <app-contact-info [mode]="mode" formGroupKey="contactInformation"></app-contact-info>
+        </app-card>
+        <!-- =========Address Info======= -->
+        <app-card [className]="' mb-4 md:mb-6'">
+          <app-address-info formGroupKey="addressDetails"></app-address-info>
+        </app-card>
+
+        <app-card [className]="' mb-4 md:mb-6'">
+          <app-employee-info formGroupKey="employmentInformation"></app-employee-info>
+        </app-card>
+
+        @if (!isStepperMode) {
+          <app-card [className]="' mb-4 md:mb-8'">
+            <app-banking-details formGroupKey="bankDetails"></app-banking-details>
+          </app-card>
+        }
+
+        <app-card [className]="' mb-4 md:mb-6'">
+          <app-finance-info formGroupKey="financeInformation"></app-finance-info>
+        </app-card>
+
+        <app-card [className]="' mb-4 md:mb-6 '">
+          <app-product-and-request-details
+            formGroupKey="loanRequestDetails"
+          ></app-product-and-request-details>
+        </app-card>
+
+        <app-card [className]="' mb-4 md:mb-6'">
+          <app-source-and-assignment formGroupKey="channelInformation"></app-source-and-assignment>
+        </app-card>
+
+        <app-card [className]="' mb-4 md:mb-6'">
+          <app-notes formGroupKey="note"></app-notes>
+        </app-card>
+      </div>
+    }
+    <!-- @if (customerOnboard) {
+      <form [formGroup]="customerOnboard"> -->
+
+    <!-- </form>
+    } -->
+  </div>
+
+  @if (!isStepperMode) {
+    <div class="w-full justify-between flex mt-6 p-2 mb-2">
+      <app-button
+        (click)="backTo()"
+        [toolTip]="'back'"
+        [icon]="img.LEFT_BACK_ARROW"
+        [size]="'md'"
+        [variant]="'outline'"
+        [label]="'Previous'"
+      >
+      </app-button>
+      <app-button
+        (click)="onSaveCustomer()"
+        [icon]="img.SAVE_ROUND_TICK"
+        [iconPosition]="'right'"
+        [variant]="'success'"
+        [toolTip]="'submit'"
+        [size]="'md'"
+        [label]="' Submit '"
+      >
+      </app-button>
+    </div>
+  }
+</main>

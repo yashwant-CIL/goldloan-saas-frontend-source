@@ -1,0 +1,50 @@
+<div
+  class="bg-gradient-to-br from-blue-600 to-violet-600 rounded-2xl p-4 text-white shadow-xl shadow-blue-200"
+>
+  <div class="flex items-center gap-2 mb-2 border-b border-white/20 p-2">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="w-5 h-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+      <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+    </svg>
+    <h3 class="font-bold text-lg">Loan Overview</h3>
+  </div>
+
+  <div class="space-y-2">
+    <div class="flex justify-between items-center group">
+      <span class="text-blue-100/80 group-hover:text-white transition-colors"
+        >Requested Amount:</span
+      >
+      <span class="text-xl font-bold">{{
+        overview().requestedAmount | currency: 'INR' : 'symbol' : '1.0-0'
+      }}</span>
+    </div>
+
+    <div class="flex justify-between items-center group">
+      <span class="text-blue-100/80 group-hover:text-white transition-colors">Monthly EMI:</span>
+      <span class="text-xl font-bold text-amber-300">{{
+        overview().emi | currency: 'INR' : 'symbol' : '1.0-0'
+      }}</span>
+    </div>
+
+    <div class="flex justify-between items-center group">
+      <span class="text-blue-100/80 group-hover:text-white transition-colors">Tenure:</span>
+      <span class="text-lg font-medium">{{ overview().tenureMonths }} months</span>
+    </div>
+
+    <div class="pt-4 mt-2 border-t border-white/20 flex justify-between items-center">
+      <span class="text-blue-100 font-medium">Total Payable:</span>
+      <span class="text-2xl font-bold">{{
+        overview().totalPayable | currency: 'INR' : 'symbol' : '1.0-0'
+      }}</span>
+    </div>
+  </div>
+</div>

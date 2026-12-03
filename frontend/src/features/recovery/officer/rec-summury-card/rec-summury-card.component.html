@@ -1,0 +1,114 @@
+<!-- rec-summury-card.component.html -->
+
+<section class="w-full">
+  <div class="grid gap-4" [ngClass]="gridClass()">
+    @for (card of cards(); track card.id) {
+      <article
+        class="rounded-xl p-4 md:p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-200 hover:shadow-md"
+        [ngClass]="[getVariantStyles(card.variant).cardClass, card.customCardClass || '']"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <!-- LEFT CONTENT -->
+          <div class="flex flex-1 flex-col gap-2">
+            <!-- heading -->
+            @if (getIconPosition(card) === 'topleft' && card.icon) {
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg"
+                [ngClass]="[
+                  getVariantStyles(card.variant).iconWrapperClass,
+                  card.iconWrapperClass || '',
+                ]"
+                [style.background]="card.iconBgColor || null"
+              >
+                <app-icon
+                  [src]="card?.icon || ''"
+                  alt="card-icon"
+                  [className]="' h-5 w-5 mt-1 ' + (card.iconClass || '')"
+                  [color]="card.iconColor"
+                />
+              </div>
+            }
+            <div class="flex items-center gap-2">
+              <!-- title icon -->
+              @if (card.titleIcon) {
+                <div
+                  class="flex h-6 w-6 items-center justify-center rounded-sm"
+                  [style.background]="card.titleIconBgColor || null"
+                >
+                  <app-icon
+                    [src]="card.titleIcon"
+                    alt="title-icon"
+                    [className]="'h-3.5 w-3.5 mt-1 object-contain' + (card.titleIconClass || '')"
+                    [color]="card.titleIconColor"
+                  />
+                </div>
+              }
+              @if (getValuePosition(card) === 'topleft') {
+                <h2
+                  class="text-2xl md:text-4xl font-bold leading-none tracking-[-1px]"
+                  [ngClass]="[getVariantStyles(card.variant).valueClass, card.valueClass || '']"
+                >
+                  {{ card.value }}
+                </h2>
+              }
+              <!-- title -->
+              <p
+                class="text-sm md:text-base font-semibold leading-5"
+                [ngClass]="[getVariantStyles(card.variant).titleClass, card.titleClass || '']"
+              >
+                {{ card.title }}
+              </p>
+            </div>
+
+            <!-- value -->
+            @if (getValuePosition(card) === 'midcenter') {
+              <h2
+                class="text-2xl md:text-4xl font-bold leading-none tracking-[-1px]"
+                [ngClass]="[getVariantStyles(card.variant).valueClass, card.valueClass || '']"
+              >
+                {{ card.value }}
+              </h2>
+            }
+            <!-- subtitle -->
+            @if (card.subtitle) {
+              <p
+                class="text-xs md:text-sm font-normal"
+                [ngClass]="[getVariantStyles(card.variant).subtitleClass, card.subtitleClass || '']"
+              >
+                {{ card.subtitle }}
+              </p>
+            }
+          </div>
+
+          <!-- RIGHT ICON -->
+          @if (card.icon && getIconPosition(card) === 'topright') {
+            <div
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+              [ngClass]="[
+                getVariantStyles(card.variant).iconWrapperClass,
+                card.iconWrapperClass || '',
+              ]"
+              [style.background]="card.iconBgColor || null"
+            >
+              <app-icon
+                [src]="card.icon"
+                alt="card-icon"
+                [className]="' h-5 w-5 mt-1 ' + (card.iconClass || '')"
+                [color]="card.iconColor"
+              />
+            </div>
+          }
+
+          @if (getValuePosition(card) === 'topright') {
+            <h2
+              class="text-2xl md:text-4xl font-bold leading-none tracking-[-1px]"
+              [ngClass]="[getVariantStyles(card.variant).valueClass, card.valueClass || '']"
+            >
+              {{ card.value }}
+            </h2>
+          }
+        </div>
+      </article>
+    }
+  </div>
+</section>

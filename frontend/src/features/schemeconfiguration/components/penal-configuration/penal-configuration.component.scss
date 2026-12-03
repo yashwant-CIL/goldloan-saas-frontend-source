@@ -1,0 +1,151 @@
+.page-container {
+  padding: 1.5rem;
+  background-color: #f8f9fa; /* Assuming a light background from the image */
+  min-height: 100%;
+}
+
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+
+  .title-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      background-color: #a855f7; /* Purple color from icon */
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+
+      i {
+        font-size: 1.5rem;
+      }
+
+      /* If using an SVG/Image */
+      img,
+      svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    .text-content {
+      h1 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0;
+        line-height: 1.5;
+      }
+
+      p {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin: 0;
+      }
+    }
+  }
+
+  .actions-group {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+
+    .search-wrapper {
+      min-width: 300px;
+      display: flex;
+
+      /* Simulating the connected search bar look */
+      ::ng-deep app-inputbox {
+        flex: 1;
+        .input-container {
+          border-top-right-radius: 0;
+          border-bottom-right-radius: 0;
+        }
+      }
+    }
+  }
+}
+
+.settings-card {
+  ::ng-deep .card {
+    border: none;
+    box-shadow:
+      0 1px 3px 0 rgba(0, 0, 0, 0.1),
+      0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    border-radius: 0.5rem;
+  }
+
+  .card-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+
+    .header-left {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+
+      .icon-circle {
+        width: 40px;
+        height: 40px;
+        background-color: #eff6ff;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #3b82f6;
+
+        i {
+          font-size: 1.25rem;
+        }
+      }
+
+      .header-text {
+        h2 {
+          font-size: 1.125rem;
+          font-weight: 600;
+          color: #111827;
+          margin: 0;
+        }
+        p {
+          font-size: 0.875rem;
+          color: #6b7280;
+          margin: 0.25rem 0 0;
+        }
+      }
+    }
+  }
+
+  .status-badge {
+    background-color: #dbeafe; /* Light blue bg */
+    color: #1e40af; /* Dark blue text */
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    padding: 1rem 0;
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+  }
+}

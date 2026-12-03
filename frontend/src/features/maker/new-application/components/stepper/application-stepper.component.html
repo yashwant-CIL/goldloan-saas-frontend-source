@@ -1,0 +1,472 @@
+@if (!isReady) {
+  <div class="min-h-screen bg-gray-50 p-6">
+    <!-- Loader -->
+    <div class="animate-pulse space-y-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div class="h-6 w-48 bg-gray-200 rounded"></div>
+        <div class="h-8 w-24 bg-gray-200 rounded"></div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="flex gap-4">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="flex-1 h-10 bg-gray-200 rounded-full"></div>
+        }
+      </div>
+
+      <!-- rest same... -->
+    </div>
+  </div>
+} @else {
+  <div
+    class="p-4 md:p-6 bg-gray-50 min-h-screen"
+    [ngClass]="
+      mode() === 'view'
+        ? '[&_input:disabled]:bg-white [&_input:disabled]:text-gray-900 [&_input:disabled]:opacity-100 [&_input:disabled]:cursor-not-allowed
+         [&_select:disabled]:bg-white [&_select:disabled]:text-gray-900 [&_select:disabled]:opacity-100
+         [&_textarea:disabled]:bg-white [&_textarea:disabled]:text-gray-900 [&_textarea:disabled]:opacity-100
+         [&_input:disabled]:border-gray-300 [&_select:disabled]:border-gray-300 [&_textarea:disabled]:border-gray-300'
+        : ''
+    "
+  >
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+      <div class="mb-6">
+        <div class="flex items-center gap-3">
+          <button
+            (click)="goBack()"
+            class="p-2 -ml-2 rounded-full hover:bg-gray-200 transition-colors"
+            aria-label="Go back"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6 text-gray-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+          </button>
+          <h1 class="text-2xl font-bold text-gray-800">{{ title() }}</h1>
+        </div>
+        <p class="text-gray-500 text-sm mt-1">
+          Complete all required fields to verify your identity. This process typically takes 5-10
+          minutes.
+        </p>
+      </div>
+
+      <app-stepper
+        [steps]="steps()"
+        [config]="stepperConfig"
+        [activeStepIndex]="activeStep()"
+        [renderContent]="false"
+        (stepChange)="onStepChange($event)"
+      >
+      </app-stepper>
+    </div>
+
+    <!-- Content rendered separately outside the card -->
+    <div class="mt-6">
+      @for (step of steps(); track $index; let i = $index) {
+        @if (activeStep() === i) {
+          <div class="step-pane animate-fade-in">
+            <ng-container *ngTemplateOutlet="step.template"></ng-container>
+          </div>
+        }
+      }
+
+      <!-- Navigation Buttons -->
+      <div class="flex justify-between items-center mt-8">
+        <div>
+          @if (activeStep() > 0 && activeStep() !== steps().length - 1) {
+            <app-button variant="outline" (action)="prevStep()">
+              <div class="flex items-center gap-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                Previous
+              </div>
+            </app-button>
+          }
+        </div>
+        <div>
+          @if (activeStep() < steps().length - 1) {
+            <app-button variant="primary" (action)="nextStep()">
+              <div class="flex items-center gap-2">
+                Next
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+            </app-button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Step Templates -->
+    <ng-template #loanTypeTpl>
+      <!-- <div class="bg-white rounded-lg shadow-sm p-6"> -->
+      <app-loan-type [group]="loanTypeForm" [mode]="mode()"></app-loan-type>
+      <!-- </div> -->
+    </ng-template>
+
+    <ng-template #customerDetailsTpl>
+      <!-- <div class="bg-white rounded-lg shadow-sm p-6">
+   
+      <div class="flex flex-col md:flex-row gap-6 mb-8 justify-center">
+     
+        <div
+          class="border rounded-xl p-8 w-full md:w-80 cursor-pointer transition-all duration-300 flex flex-col items-center text-center relative group bg-white shadow-sm hover:shadow-md"
+          [class.border-blue-500]="customerType() === 'existing'"
+          [class.border-gray-200]="customerType() !== 'existing'"
+          (click)="selectCustomerType('existing')"
+          (keydown.enter)="selectCustomerType('existing')"
+          (keydown.space)="selectCustomerType('existing')"
+          tabindex="0"
+        >
+          <div
+            class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4 text-blue-600"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Select Existing Customer</h3>
+          <p class="text-sm text-gray-500 mb-6">Choose from registered customers</p>
+
+         
+          <div
+            class="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center transition-colors"
+            [class.border-blue-600]="customerType() === 'existing'"
+          >
+            @if (customerType() === 'existing') {
+              <div class="w-2.5 h-2.5 bg-blue-600 rounded-full"></div>
+            }
+          </div>
+        </div>
+
+        <div
+          class="border rounded-xl p-8 w-full md:w-80 cursor-pointer transition-all duration-300 flex flex-col items-center text-center relative group bg-white shadow-sm hover:shadow-md"
+          [class.border-blue-500]="customerType() === 'new'"
+          [class.border-gray-200]="customerType() !== 'new'"
+          (click)="selectCustomerType('new')"
+          (keydown.enter)="selectCustomerType('new')"
+          (keydown.space)="selectCustomerType('new')"
+          tabindex="0"
+        >
+          <div
+            class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4 text-blue-600"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="8.5" cy="7" r="4" />
+              <line x1="20" y1="8" x2="20" y2="14" />
+              <line x1="23" y1="11" x2="17" y2="11" />
+            </svg>
+          </div>
+
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">New Customer</h3>
+          <p class="text-sm text-gray-500 mb-6">Register a new customer</p>
+
+         
+          <div
+            class="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center transition-colors"
+            [class.border-blue-600]="customerType() === 'new'"
+          >
+            @if (customerType() === 'new') {
+              <div class="w-2.5 h-2.5 bg-blue-600 rounded-full"></div>
+            }
+          </div>
+        </div> 
+     
+      </div>
+
+      @if (customerType() === 'existing') {
+        <div class="space-y-4 animate-fade-in">
+      
+          <div class="mb-6 relative">
+            <input
+              [formControl]="searchControl"
+              type="text"
+              placeholder="Search by Name, Email, or Mobile..."
+              class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-gray-700 bg-white shadow-sm"
+            />
+            <svg
+              class="w-5 h-5 text-gray-400 absolute left-3 top-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+
+          @if (filteredCustomers().length === 0) {
+            <div
+              class="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border border-gray-200"
+            >
+              <p>No customers found matching your search.</p>
+            </div>
+          }
+
+          @for (customer of filteredCustomers(); track $index) {
+            <div
+              class="flex items-center justify-between p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white hover:shadow-sm transition-all cursor-pointer group"
+              (click)="selectExistingCustomer(customer)"
+              (keydown.enter)="selectExistingCustomer(customer)"
+              (keydown.space)="selectExistingCustomer(customer)"
+              tabindex="0"
+              role="button"
+              [attr.aria-label]="'Select ' + customer.name"
+            >
+              <div class="flex items-center gap-4">
+                <img [src]="customer.avatar" alt="" class="w-10 h-10 rounded-full object-cover" />
+                <div>
+                  <h4 class="font-medium text-gray-900">{{ customer.name }}</h4>
+                  <p class="text-sm text-gray-500">{{ customer.email }} • {{ customer.mobile }}</p>
+                </div>
+              </div>
+              <svg
+                class="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                ></path>
+              </svg>
+            </div>
+          }
+        </div>
+      }
+    </div> -->
+
+      <!-- @if (showOnboardingForm()) {
+      <div class="mt-8 animate-fade-in">
+        @if (selectedCustomer()) {
+          <div class="bg-green-600 rounded-lg p-4 flex items-center gap-3 w-fit mb-6">
+            <div class="bg-white p-1 rounded">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#16a34a"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-white font-medium">Edit Customer Information</h3>
+              <p class="text-green-100 text-xs">
+             
+              </p>
+            </div>
+          </div>
+        } @else {
+  } -->
+
+      <app-customer-onboarding-form
+        [isEmbedded]="true"
+        [isStepperMode]="true"
+        [mode]="mode()"
+        [group]="customerForm"
+        [prefilledData]="selectedCustomer()"
+      ></app-customer-onboarding-form>
+      <!-- </div>
+    } -->
+    </ng-template>
+
+    <ng-template #kycDetailsTpl>
+      <app-kyc-details
+        [group]="identityForm"
+        [isEmbedded]="true"
+        [isStepperMode]="true"
+      ></app-kyc-details>
+    </ng-template>
+
+    <ng-template #loanDetailsTpl>
+      <app-loan-details
+        [customerInfo]="customerInfoSignal()"
+        [group]="loanDetailsForm"
+      ></app-loan-details>
+    </ng-template>
+
+    <ng-template #bankDetailsTpl>
+      <div class="bg-white rounded-lg shadow-sm p-6">
+        <app-banking-details [mode]="mode()" [group]="bankDetailsForm"></app-banking-details>
+      </div>
+    </ng-template>
+
+    <ng-template #nomineeDetailsTpl>
+      <div class="bg-white rounded-lg shadow-sm p-6">
+        <app-nominee-details
+          [mode]="mode()"
+          [nomineesData]="nomineesBackendData"
+          [group]="nomineeForm"
+          (nomineesChange)="onNomineesChange($event)"
+        ></app-nominee-details>
+      </div>
+    </ng-template>
+
+    <ng-template #guarantorDetailsTpl>
+      <div class="bg-white rounded-lg shadow-sm p-6">
+        <app-guarantor-details
+          [mode]="mode()"
+          [guarantorsData]="guarantorsBackendData"
+          [group]="guarantorForm"
+          (guarantorChange)="onGuarantorsChange($event)"
+        ></app-guarantor-details>
+      </div>
+    </ng-template>
+
+    <ng-template #goldCollateralTpl>
+      <div class="space-y-6">
+        <div class="bg-white rounded-lg shadow-sm p-6">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+              <div class="w-1 h-8 bg-amber-500 rounded-full"></div>
+              <h2 class="text-xl font-bold text-gray-900">Gold Details</h2>
+            </div>
+            <div class="flex gap-3">
+              <app-button variant="outline" (action)="fetchGoldDetails()">
+                Retrieve Gold Details
+              </app-button>
+              <app-button variant="primary" (action)="openGoldDetailFormPopup()">
+                Add Gold Details
+              </app-button>
+            </div>
+          </div>
+          <app-gold-valuation-details
+            [valuationSummary]="valuationSummary()"
+            [securityDetails]="collateralSecurityDetails()"
+            [appraiserDetails]="collateralAppraiserDetails()"
+            [context]="collateralValuationContext()"
+          >
+          </app-gold-valuation-details>
+        </div>
+        <app-gold-articles-inventory
+          [articles]="goldArticles()"
+          (toggleDetailsEvent)="toggleArticleDetails($event)"
+        >
+        </app-gold-articles-inventory>
+      </div>
+    </ng-template>
+
+    <ng-template #reviewApplicationTpl>
+      <app-application-review
+        [customer]="customerReviewData()"
+        [kyc]="kycReviewData()"
+        [banking]="bankingReviewData()"
+        [security]="securityReviewData()"
+        [goldArticles]="goldArticles()"
+        [valuation]="valuationSummary()"
+        [reviewData]="reviewData"
+        (navigateBack)="prevStep()"
+      >
+      </app-application-review>
+    </ng-template>
+  </div>
+
+  <app-retrive-gold-details
+    [isVisible]="showRetrieve()"
+    [initialId]="customerInfoSignal().id"
+    (closed)="retriveClose()"
+    (customerIdEntered)="onCustomerId($event)"
+  >
+  </app-retrive-gold-details>
+
+  @if (showGoldArticleFormPopup()) {
+    <div class="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
+      <button
+        (click)="closeGoldDetailsFormPopup()"
+        class="absolute top-3 right-3 z-50 text-white hover:text-red-500 transition"
+      >
+        <!-- X Icon (Heroicons style) -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+      <div class="bg-white w-[95%] max-h-[95vh] overflow-auto rounded-xl p-4 relative">
+        <!-- Close Button -->
+
+        <app-gold-article-form
+          [parentForm]="goldDetailsForm"
+          (formSubmit)="onGoldDetailsSubmit($event)"
+        ></app-gold-article-form>
+      </div>
+    </div>
+  }
+}

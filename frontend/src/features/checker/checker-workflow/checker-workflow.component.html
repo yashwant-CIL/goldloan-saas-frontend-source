@@ -1,0 +1,224 @@
+<div class="flex flex-col h-full overflow-hidden w-full bg-white">
+  <div
+    class="w-full sticky bg-white border-b border-gray-100 px-6 py-4 flex flex-col md:flex-row items-center md:justify-between"
+  >
+    <!-- Left Section -->
+    <div class="flex items-start gap-3">
+      <!-- Icon -->
+      <div class="flex items-center justify-center h-11 w-11 rounded-lg bg-blue-700">
+        <!-- Replace with your icon -->
+        <!-- <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2"
+        viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" />
+      </svg> -->
+        <img [src]="img.REVIEW_PAGE" alt="aplicant-review" />
+      </div>
+
+      <!-- Title + Subtitle -->
+      <div>
+        <h1 class="text-lg md:text-2xl font-bold text-gray-900">Application Review</h1>
+        <p class="text-sm text-gray-500">Checker reviewing maker-submitted details</p>
+      </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="flex items-center gap-4">
+      <!-- Last Updated -->
+      <div class="flex items-center text-sm text-gray-500 gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span> Last updated: 2 minutes ago </span>
+      </div>
+
+      <!-- Back Button -->
+      <!-- <button
+      class="flex items-center  gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
+      
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+        viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M15 19l-7-7 7-7" />
+      </svg>
+
+      Back to Dashboard
+    </button> -->
+    </div>
+  </div>
+
+  <!-- ================status =========== -->
+
+  <div
+    class="w-full bg-blue-50 sticky border-b border-gray-100 px-6 py-3 flex flex-wrap items-center justify-between text-sm gap-4"
+  >
+    <!-- LEFT SIDE -->
+    <div class="flex flex-wrap items-center gap-6">
+      <!-- Status -->
+      <div class="flex items-center gap-2">
+        <span
+          class="w-2.5 h-2.5 rounded-full"
+          [ngClass]="{
+            'bg-green-500': data.status === 'approved',
+            'bg-red-500': data.status === 'rejected',
+            'bg-yellow-500': data.status === 'under-review',
+            'bg-blue-500': data.status === 'pending',
+          }"
+        >
+        </span>
+
+        <span class="text-gray-600">Status:</span>
+
+        <span
+          class="font-medium capitalize"
+          [ngClass]="{
+            'text-green-600': data.status === 'approved',
+            'text-red-600': data.status === 'rejected',
+            'text-yellow-600': data.status === 'under-review',
+            'text-blue-600': data.status === 'pending',
+          }"
+        >
+          {{ data.status === 'under-review' ? 'Under Review' : 'Pending' }}
+        </span>
+      </div>
+
+      <!-- Application ID -->
+      <div class="text-gray-600">
+        Application ID:
+        <span class="font-medium text-gray-800"> #{{ data.applicationId }} </span>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="flex flex-wrap items-center gap-6">
+      <!-- Priority -->
+      <div>
+        <span class="text-gray-600">Priority:</span>
+        <span
+          class="font-medium"
+          [ngClass]="{
+            'text-green-600': data.priority === 'low',
+            'text-orange-600': data.priority === 'medium',
+            'text-red-600 font-semibold': data.priority === 'high',
+            'text-red-700 font-bold': data.priority === 'critical',
+          }"
+        >
+          {{ data.priority }}
+        </span>
+      </div>
+
+      <!-- Assigned -->
+      <div class="text-gray-600">
+        Assigned to:
+        <span class="font-medium text-gray-800">
+          {{ data.assignedTo }}
+        </span>
+      </div>
+
+      <!-- Due Date (From Backend State) -->
+      <div class="text-gray-600">
+        Due:
+        <span
+          class="font-medium"
+          [ngClass]="{
+            'text-gray-800': data.dueState === 'normal',
+            'text-orange-600 font-medium': data.dueState === 'today',
+            'text-yellow-600 font-medium': data.dueState === 'soon',
+            'text-red-600 font-semibold': data.dueState === 'overdue',
+          }"
+        >
+          {{ data.dueDate | date: 'medium' }}
+        </span>
+      </div>
+    </div>
+  </div>
+  <nav
+    class="flex sticky items-center gap-8 px-8 mt-4 border-b-2 border-[#e0e0e0] bg-white overflow-x-auto whitespace-nowrap"
+  >
+    <a
+      routerLink="information"
+      routerLinkActive="active"
+      class="group flex items-center gap-2.5 px-1 py-4 text-[#888] font-semibold cursor-pointer border-b-[3px] border-transparent transition-all duration-200 opacity-80 hover:text-[#333] hover:opacity-100 [&.active]:text-[#448aff] [&.active]:border-[#448aff] [&.active]:opacity-100 [&.active]:font-bold text-base no-underline"
+    >
+      <img
+        [src]="img.PROFILE_GRAY"
+        alt="Applicant Information"
+        class="w-5 h-5 object-contain opacity-80 transition-all duration-200 group-[.active]:opacity-100 group-[.active]:[filter:invert(47%)_sepia(96%)_saturate(3574%)_hue-rotate(204deg)_brightness(100%)_contrast(101%)]"
+      />
+      <span>Applicant Information</span>
+    </a>
+
+    <a
+      routerLink="checker-applicant-gold-verification"
+      routerLinkActive="active"
+      class="group flex items-center gap-2.5 px-1 py-4 text-[#888] font-semibold cursor-pointer border-b-[3px] border-transparent transition-all duration-200 opacity-80 hover:text-[#333] hover:opacity-100 [&.active]:text-[#448aff] [&.active]:border-[#448aff] [&.active]:opacity-100 [&.active]:font-bold text-base no-underline"
+    >
+      <img
+        [src]="img.AIFILLGOLDEN"
+        alt="Gold Verification"
+        class="w-6 h-6 object-contain opacity-80 transition-all duration-200 group-[.active]:opacity-100 group-[.active]:[filter:invert(47%)_sepia(96%)_saturate(3574%)_hue-rotate(204deg)_brightness(100%)_contrast(101%)]"
+      />
+      <span>Gold Verification</span>
+    </a>
+
+    <a
+      routerLink="documents"
+      routerLinkActive="active"
+      class="group flex items-center gap-2.5 px-1 py-4 text-[#888] font-semibold cursor-pointer border-b-[3px] border-transparent transition-all duration-200 opacity-80 hover:text-[#333] hover:opacity-100 [&.active]:text-[#448aff] [&.active]:border-[#448aff] [&.active]:opacity-100 [&.active]:font-bold text-base no-underline"
+    >
+      <img
+        [src]="img.FILE_TEXT_PLANE_FOLD"
+        alt="Documents"
+        class="w-6 h-6 object-contain transition-all duration-200 filter grayscale brightness-75 opacity-70 group-[.active]:opacity-100 group-[.active]:[filter:invert(47%)_sepia(96%)_saturate(3574%)_hue-rotate(204deg)_brightness(100%)_contrast(101%)]"
+      />
+      <span>Documents</span>
+    </a>
+
+    <!-- <a
+      routerLink="verification"
+      routerLinkActive="active"
+      class="group flex items-center gap-2.5 px-1 py-4 text-[#888] font-semibold cursor-pointer border-b-[3px] border-transparent transition-all duration-200 opacity-80 hover:text-[#333] hover:opacity-100 [&.active]:text-[#448aff] [&.active]:border-[#448aff] [&.active]:opacity-100 [&.active]:font-bold text-base no-underline"
+    >
+      <img
+        [src]="img.SHIELD_ICON"
+        alt="Verification"
+        class="w-6 h-6 object-contain opacity-80 transition-all duration-200 group-[.active]:opacity-100 group-[.active]:[filter:invert(47%)_sepia(96%)_saturate(3574%)_hue-rotate(204deg)_brightness(100%)_contrast(101%)]"
+      />
+      <span>Verification</span>
+    </a> -->
+
+    <a
+      routerLink="discussion"
+      routerLinkActive="active"
+      class="group flex items-center gap-2.5 px-1 py-4 text-[#888] font-semibold cursor-pointer border-b-[3px] border-transparent transition-all duration-200 opacity-80 hover:text-[#333] hover:opacity-100 [&.active]:text-[#448aff] [&.active]:border-[#448aff] [&.active]:opacity-100 [&.active]:font-bold text-base no-underline"
+    >
+      <img
+        [src]="img.HAMMER_GRAY"
+        alt="Decision"
+        class="w-6 h-6 object-contain opacity-80 transition-all duration-200 group-[.active]:opacity-100 group-[.active]:[filter:invert(47%)_sepia(96%)_saturate(3574%)_hue-rotate(204deg)_brightness(100%)_contrast(101%)]"
+      />
+      <span>Decision</span>
+    </a>
+
+    <a
+      routerLink="history"
+      routerLinkActive="active"
+      class="group flex items-center gap-2.5 px-1 py-4 text-[#888] font-semibold cursor-pointer border-b-[3px] border-transparent transition-all duration-200 opacity-80 hover:text-[#333] hover:opacity-100 [&.active]:text-[#448aff] [&.active]:border-[#448aff] [&.active]:opacity-100 [&.active]:font-bold text-base no-underline"
+    >
+      <img
+        [src]="img.CLOCK_GRAY_ROUNDED_HALF"
+        alt="History"
+        class="w-5 h-5 object-contain opacity-80 transition-all duration-200 group-[.active]:opacity-100 group-[.active]:[filter:invert(47%)_sepia(96%)_saturate(3574%)_hue-rotate(204deg)_brightness(100%)_contrast(101%)]"
+      />
+      <span>History</span>
+    </a>
+  </nav>
+
+  <div class="flex-1">
+    <router-outlet></router-outlet>
+  </div>
+</div>

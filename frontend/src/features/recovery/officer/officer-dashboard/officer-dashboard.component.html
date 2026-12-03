@@ -1,0 +1,570 @@
+<div class="space-y-6">
+  <!-- Header -->
+
+  <!-- =================Section 1================== -->
+  <!-- <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4"> -->
+  <app-dashboard-metric-card [cardsConfig]="cards()"></app-dashboard-metric-card>
+  <!-- </div> -->
+
+  <!-- =================section 2=========-->
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+    <div class="col-span-5 md:col-span-3">
+      <app-card [title]="'Performance & Progress Insights'" class="h-full" className="!h-full">
+        <div class="flex gap-1 items-center" card-actions>
+          View: <app-button [variant]="'outline'" [label]="chartViewMode" (action)="toggleChartView()"></app-button>
+        </div>
+        <!-- Header -->
+        <div class="flex flex-col space-y-8">
+          <!-- <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-30 "> -->
+          <app-rec-summury-card [cards]="summaryCards()"></app-rec-summury-card>
+          <!-- </div> -->
+
+          <div class="flex mt-10 mb-10 font-medium text-gray-700 text-sm md:text-base">
+            Recovery Trend (Last 6 Months)
+          </div>
+          <div class="relative h-80 w-full">
+            <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" [type]="'line'">
+            </canvas>
+          </div>
+        </div>
+      </app-card>
+    </div>
+    <div class="col-span-5 md:col-span-2">
+      <app-card
+        title=" Today's Task Panel"
+        [icon]="img.LIST"
+        [iconColor]="'#16A34A'"
+        [iconClassName]="'w-5 h-5 mt-1'"
+      >
+        <section class="space-y-4">
+          <!-- Follow-ups -->
+          <section class="space-y-4">
+            <div class="flex items-center justify-between p-1">
+              <h3 class="text-base md:text-base font-medium leading-[24px] text-gray-700">
+                Follow-ups Due Today
+              </h3>
+
+              <span
+                class="inline-flex items-center rounded-full bg-[#FFF3D8] px-4 py-1 text-xs md:text-sm font-bold leading-[22px] text-[#C56A00]"
+              >
+                {{ taskconfig().totalPending }} pending
+              </span>
+            </div>
+
+            <div class="flex flex-col space-y-2 p-1 overflow-y-auto">
+              @for (task of followUps(); track trackByFollowUp($index, task)) {
+                <button
+                  type="button"
+                  (click)="onFollowUpClick(task)"
+                  class="group flex w-full items-center justify-between rounded-lg bg-[#F7F8FA] px-4 py-3 text-left transition-all duration-200 hover:bg-[#EEF7F0] focus:outline-none focus:ring-2 focus:ring-[#1AA64B]/20"
+                >
+                  <div class="flex items-center gap-4">
+                    <!-- ICON -->
+                    <div class="flex h-10 w-10 items-center justify-center">
+                      @switch (getActionIcon(task.actionType)) {
+                        @case ('phone') {
+                          <!-- <svg
+                    class="h-6 w-6 text-[#2F61E9]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M21 16.92V19.92C21 20.47 20.55 20.92 20 20.92C10.61 20.92 3 13.31 3 3.92C3 3.37 3.45 2.92 4 2.92H7.09C7.57 2.92 7.98 3.26 8.07 3.73L8.57 6.92C8.64 7.34 8.5 7.77 8.19 8.07L6.29 9.97C7.46 12.27 9.35 14.16 11.65 15.33L13.55 13.43C13.85 13.13 14.28 12.99 14.7 13.06L17.89 13.56C18.36 13.65 18.7 14.06 18.7 14.54V16.92H21Z"
+                      fill="currentColor"
+                    />
+                  </svg> -->
+                          <app-icon
+                            [src]="img.LANDLINE_FILL_WHITE"
+                            className=" w-6 h-6 "
+                            [color]="'#2563EB'"
+                          ></app-icon>
+                        }
+
+                        @case ('location') {
+                          <app-icon
+                            [src]="img.LOCATION_HOLLOW_ORANGE"
+                            className=" w-6 h-6 "
+                            [color]="'#16A34A'"
+                          ></app-icon>
+                        }
+
+                        @case ('whatsapp') {
+                          <!-- <svg
+                    class="h-6 w-6 text-[#22C55E]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M20 11.5C20 16.19 16.19 20 11.5 20C10.07 20 8.72 19.65 7.53 19.02L4 20L4.98 16.47C4.35 15.28 4 13.93 4 12.5C4 7.81 7.81 4 12.5 4C17.19 4 21 7.81 21 12.5"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M10 9.5C10 12 12 14 14.5 14"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg> -->
+                          <app-icon
+                            [src]="img.HELP_CIRCLE"
+                            className=" w-6 h-6 "
+                            [color]="'#16A34A'"
+                          ></app-icon>
+                        }
+                      }
+                    </div>
+
+                    <!-- CONTENT -->
+                    <div>
+                      <h4 class="text-sm md:text-base font-semibold leading-[24px] text-[#1D2433]">
+                        {{ task.customerName }} - {{ task.actionLabel }}
+                      </h4>
+
+                      <p class="mt-0.5 text-xs md:text-sm font-normal leading-[22px] text-gray-500">
+                        Case #{{ task.caseId }} | {{ task.time }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- ARROW -->
+                  <svg
+                    class="h-5 w-5 text-[#A1A9B8] transition-transform duration-200 group-hover:translate-x-1"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                  >
+                    <path
+                      d="M7 4L13 10L7 16"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              }
+            </div>
+
+            <!-- VIEW ALL -->
+            <button
+              type="button"
+              (click)="onViewAllFollowUps()"
+              class="text-sm md:text-base font-semibold leading-[24px] text-[#1AA64B] transition-opacity duration-200 hover:opacity-80"
+            >
+              {{ taskconfig().viewAllFollowUpsLabel }}
+            </button>
+          </section>
+
+          <!-- Divider -->
+          <div class="h-px w-full bg-gray-300"></div>
+
+          <!-- Assigned Cases -->
+          <section class="space-y-4">
+            <h3 class="text-sm md:text-base font-semibold leading-[24px] text-gray-700">
+              Newly Assigned Cases <span class="text-gray-400">(Last 7 days)</span>
+            </h3>
+
+            <div class="spac-y-4 flex flex-col gap-4 overflow-y-auto">
+              @for (caseItem of assignedCases(); track trackByAssignedCase($index, caseItem)) {
+                <button
+                  type="button"
+                  (click)="onAssignedCaseClick(caseItem)"
+                  class="flex w-full items-center justify-between rounded-lg bg-[#F4F7FB] px-4 py-3 text-left transition-all duration-200 hover:bg-[#EAF2FC] focus:outline-none focus:ring-2 focus:ring-[#2F61E9]/20"
+                >
+                  <div>
+                    <h4 class="text-sm md:text-base font-semibold leading-[24px] text-[#1D2433]">
+                      {{ caseItem.customerName }}
+                    </h4>
+
+                    <p class="mt-0.5 text-xs md:text-sm font-normal leading-[22px] text-gray-500">
+                      Case #{{ caseItem.caseId }} |
+                      {{ caseItem.amount | currency: 'INR' : 'symbol' : '1.0-0' }}
+                    </p>
+                  </div>
+
+                  @if (caseItem.isNew) {
+                    <span
+                      class="inline-flex items-center justify-center rounded-full bg-[#2F61E9] px-4 py-1.5 text-sm font-semibold leading-[20px] text-white"
+                    >
+                      New
+                    </span>
+                  }
+                </button>
+              }
+            </div>
+
+            <!-- VIEW ALL -->
+            <button
+              type="button"
+              (click)="onViewAllCases()"
+              class="text-sm md:text-base font-semibold leading-[24px] text-[#1AA64B] transition-opacity duration-200 hover:opacity-80"
+            >
+              {{ taskconfig().viewAllCasesLabel }}
+            </button>
+          </section>
+        </section>
+      </app-card>
+    </div>
+  </div>
+
+  <!-- ========Section 9 ========== -->
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <app-card [title]="alertsAutomationConfig.title || ''" class="h-full" className=" !h-full ">
+      <div class="flex justify-between items-center" card-actions>
+        <!-- Upload Button -->
+        <div class="text-sm font-medium flex py-1 px-2 gap-1 bg-[#F0F9F4] text-red-600 rounded-sm">
+          {{ alertsAutomationConfig.newAlertCount }} New
+        </div>
+      </div>
+      <app-alert-automation [config]="alertsAutomationConfig"> </app-alert-automation>
+    </app-card>
+    <!-- ==============Doc management========== -->
+    <app-card title="Pending Documents" class="h-full" className="!h-full">
+      <!-- Header -->
+      <div class="flex justify-between items-center" card-actions>
+        <!-- Upload Button -->
+        <div
+          class="text-sm flex rounded-sm font-medium py-1 px-2 gap-1 bg-[#F0F9F4] text-yellow-600"
+        >
+          7 Items
+        </div>
+      </div>
+      <div class="flex flex-col space-y-4">
+        <!-- Document List -->
+        @for (doc of documents; track doc.id) {
+          <li class="flex items-start justify-between border border-gray-200 mb-2 p-4 rounded-lg">
+            <div class="flex flex-col items-start space-x-3">
+              <!-- Icon -->
+
+              <div class="flex items-start gap-2">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-sm"
+                  [ngClass]="
+                    doc.type === 'pdf'
+                      ? 'bg-blue-50'
+                      : doc.type === 'excel'
+                        ? 'bg-green-50'
+                        : 'bg-yellow-50'
+                  "
+                >
+                  <span
+                    [ngClass]="{
+                      'text-red-500': doc.type === 'pdf',
+                      'text-green-500': doc.type === 'excel',
+                      'text-blue-500': doc.type === 'word',
+                    }"
+                    class="material-icons"
+                  >
+                    @if (doc.type === 'pdf') {
+                      <app-icon [src]="img.DOC_PROOF_FILE_PAGE" [color]="'#2563EB'"></app-icon>
+                    } @else if (doc.type === 'excel') {
+                      <app-icon [src]="img.PENCIL_FILE" [color]="'#16A34A'"></app-icon>
+                    } @else {
+                      <app-icon [src]="img.FILE_FOLD"></app-icon>
+                    }
+                  </span>
+                </div>
+                <!-- Name + Metadata -->
+                <!-- <div>
+              <p class="font-medium text-gray-700">{{ doc.name }}</p>
+              <p class="text-sm text-gray-500">
+                Updated {{ doc.updated }}
+                <span class="mx-1 inline-block h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                {{ doc.sizeKb }} KB
+              </p>
+            </div> -->
+                <div>
+                  <p class="font-medium text-gray-700">{{ doc.id }}</p>
+                  <p class="text-sm text-gray-500">
+                    {{ doc.userName }}
+                  </p>
+                </div>
+              </div>
+              @if (doc.status === 'pending') {
+                <span
+                  class="inline-flex items-center justify-center rounded-full text-xs md:text-sm mt-1 font-normal text-gray-600"
+                >
+                  {{ doc.name }} required.
+                </span>
+              }
+              @if (doc.status !== 'pending') {
+                <span
+                  class="inline-flex items-center justify-center rounded-full text-xs md:text-sm mt-1 font-normal text-gray-600"
+                >
+                  {{ doc.name }}.
+                </span>
+              }
+            </div>
+
+            <!-- Download Button -->
+            <!-- <button
+            class="px-3 py-1 rounded hover:bg-gray-300 transition"
+            (click)="downloadDocument(doc)"
+          >
+            <app-icon [src]="img.DOWNLOAD_GRAY" [color]="'#3B82F6'"></app-icon>
+          </button> -->
+            <span
+              class="inline-flex items-start justify-center rounded-sm px-3 py-1 text-xs md:text-sm font-medium"
+              [ngClass]="{
+                'text-red-600': doc.status === 'failed',
+                ' text-yellow-600': doc.status === 'pending',
+                ' text-blue-600': doc.status === 'completed',
+                'text-red-700': doc.status === 'critical',
+              }"
+            >
+              {{
+                doc.status === 'failed'
+                  ? 'Failed'
+                  : doc.status === 'pending'
+                    ? 'Pending'
+                    : doc.status === 'completed'
+                      ? 'Completed'
+                      : doc.status === 'critical'
+                        ? 'Critical'
+                        : 'In-progress'
+              }}
+            </span>
+          </li>
+        }
+
+        <!-- Compliance Alert -->
+        <!-- @if (complianceAlert) {
+        <div
+          class="mt-6 flex gap-2 items-center bg-yellow-50 border border-yellow-300 text-yellow-700 p-4 rounded-lg"
+        >
+          <span><app-icon [src]="img.FILL_TRIANGLE_INFO" [color]="'#F59E0B'"></app-icon></span>
+          <div>
+            <p class="font-semibold gap-2 flex">Document Compliance Alert</p>
+            <p>{{ complianceAlert }}</p>
+          </div>
+        </div>
+      } -->
+        <div class="flex flex-col mt-4">
+          <app-button
+            label="View All Documents"
+            [variant]="'outline'"
+            [isFullWidth]="true"
+            (action)="viewAllDocuments()"
+          ></app-button>
+        </div>
+        <div class="flex flex-col mt-4">
+          <app-alert-automation [config]="escalationAlertsData"> </app-alert-automation>
+        </div>
+      </div>
+    </app-card>
+  </div>
+
+  <!-- ==================== section 5============-->
+  <app-card
+    title="Pending Cases Requiring Action"
+    [subtitle]="'Track overdue borrowers and follow-up activities'"
+  >
+    <!-- HEADER -->
+    <div class="flex items-center gap-3" card-actions>
+      <!-- SEARCH -->
+      <div class="relative">
+        <app-inputbox
+          placeholder="Search cases..."
+          [leftIcon]="img.SEARCH_ICON"
+          [size]="'sm'"
+          (valueChange)="onSearchPending($event)"
+        ></app-inputbox>
+      </div>
+
+      <!-- FILTER -->
+      <button
+        type="button"
+        (click)="onFilterPending()"
+        class="h-10 px-4 rounded-lg border border-gray-300 flex items-center gap-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+      >
+        <app-icon [src]="img.FILTER_GRAY" className="w-4 h-4"></app-icon>
+        Filter
+      </button>
+
+      <!-- EXPORT -->
+      <button
+        type="button"
+        (click)="exportPendingCases()"
+        class="h-10 px-4 rounded-lg bg-[#16A34A] text-white flex items-center gap-2 text-sm font-medium hover:bg-green-700"
+      >
+        <app-icon [src]="img.DOWNLOAD_GRAY" className="w-4 h-4" [color]="'#ffffff'"></app-icon>
+        Export
+      </button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="border border-gray-200 rounded-b-2xl overflow-hidden">
+      @if (officerList$ | async; as rows) {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="rows"
+          [colTemplates]="{
+            selectTpl: selectTpl,
+            caseIdTpl: caseIdTpl,
+            borrowerTpl: borrowerTpl,
+            amountTpl: amountTpl,
+            daysTpl: daysTpl,
+            priorityTpl: priorityTpl,
+            nextActionTpl: nextActionTpl,
+            statusTpl: statusTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+      <ng-template #selectTpl let-row>
+        <input type="checkbox" class="w-4 h-4 accent-blue-600 cursor-pointer" />
+      </ng-template>
+      <!-- CASE ID -->
+      <ng-template #caseIdTpl let-value>
+        <button
+          type="button"
+          (click)="goToCaseDetails(value)"
+          class="text-[#16A34A] text-sm font-medium hover:underline cursor-pointer"
+        >
+          {{ value }}
+        </button>
+      </ng-template>
+
+      <!-- BORROWER -->
+      <ng-template #borrowerTpl let-name let-row="row">
+        <div class="flex items-center gap-3 py-1">
+          <img [src]="row.customerImg" class="w-10 h-10 rounded-full object-cover" alt="" />
+
+          <div>
+            <div class="text-sm font-semibold text-gray-900">
+              {{ name }}
+            </div>
+
+            <div class="text-xs text-gray-500">
+              {{ row.phone }}
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- AMOUNT -->
+      <ng-template #amountTpl let-value>
+        <span class="text-sm font-semibold text-gray-900">
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <!-- DAYS -->
+      <ng-template #daysTpl let-value let-row="row">
+        <span
+          class="text-sm font-medium"
+          [ngClass]="{
+            'text-red-600': row.priority === 'High' || row.priority === 'Critical',
+
+            'text-yellow-600': row.priority === 'Medium',
+
+            'text-blue-600': row.priority === 'Low',
+          }"
+        >
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <!-- PRIORITY -->
+      <ng-template #priorityTpl let-value>
+        <span
+          class="inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-medium"
+          [ngClass]="{
+            'bg-red-100 text-red-700': value === 'High' || value === 'Critical',
+            'bg-yellow-100 text-yellow-700': value === 'Medium',
+            'bg-blue-100 text-blue-600': value === 'Low',
+          }"
+        >
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <!-- NEXT ACTION -->
+      <ng-template #nextActionTpl let-value let-row="row">
+        <div class="flex flex-col">
+          <span class="text-sm font-medium text-gray-900">
+            {{ value }}
+          </span>
+
+          <span class="text-xs text-gray-500">
+            {{ row.actionTime }}
+          </span>
+        </div>
+      </ng-template>
+
+      <!-- STATUS -->
+      <ng-template #statusTpl let-value>
+        <span
+          class="inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-medium"
+          [ngClass]="{
+            'bg-yellow-100 text-yellow-700': value === 'Follow-up',
+            'bg-blue-100 text-blue-600': value === 'Negotiation',
+            'bg-purple-100 text-purple-600': value === 'Escalated',
+            'bg-violet-100 text-violet-600': value === 'Legal',
+          }"
+        >
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <!-- ACTIONS -->
+      <ng-template #actionsTpl let-row="row">
+        <div class="flex justify-center">
+          <button
+            type="button"
+            title="Open Case Details"
+            (click)="goToCaseDetails(row.caseId)"
+            class="flex flex-col gap-[3px] items-center justify-center p-2 rounded-md hover:bg-gray-100 transition"
+          >
+            <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+            <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+            <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+          </button>
+        </div>
+      </ng-template>
+
+      <!-- PAGINATION -->
+      <div
+        class="px-5 py-4 border-t border-gray-200 flex items-center justify-between flex-wrap gap-4"
+      >
+        <div class="text-sm text-gray-500">Showing 1-5 of 84 cases</div>
+
+        <div class="flex items-center gap-2">
+          <button
+            class="px-4 h-8 rounded-lg border border-gray-300 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            Previous
+          </button>
+
+          <button class="w-8 h-8 rounded-lg bg-[#16A34A] text-white text-sm font-medium">1</button>
+
+          <button
+            class="w-8 h-8 rounded-lg border border-gray-300 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            2
+          </button>
+
+          <button
+            class="w-8 h-8 rounded-lg border border-gray-300 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            3
+          </button>
+
+          <button
+            class="px-4 h-8 rounded-lg border border-gray-300 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </app-card>
+</div>

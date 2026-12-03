@@ -1,0 +1,521 @@
+<div class="flex-1 overflow-y-auto p-4 md:p-8 lg:p-8">
+  <div class="mx-auto space-y-3 md:space-y-6">
+    <!-- ========================= -->
+
+    <!-- Card 1: Add New Caste -->
+    <section
+      id="add-cate-card"
+      class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden"
+    >
+      <div class="relative px-6 py-4 border-b border-slate-200 border-l-4 border-l-blue-500">
+        <div class="absolute bottom-0 left-0 w-56 h-[1px] bg-blue-300"></div>
+
+        <div class="flex flex-col md:flex-row">
+          <h2 class="flex items-center gap-2 text-base font-semibold text-slate-800">
+            <app-icon
+              [src]="img.ROUNDED_PLUS"
+              className="h-4 w-4 mt-1"
+              [color]="'#3B82F6'"
+            ></app-icon>
+
+            {{ isEditMode ? 'Update Caste' : 'Add New Caste' }}
+          </h2>
+
+          <span
+            class="ml-auto text-xs text-slate-400 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full flex items-center gap-1.5"
+          >
+            <app-icon [src]="img.INFO_BLUE" className="w-3 h-3 mt-1" [color]="'#60A5FA'"></app-icon>
+            Select Religion first to enable form
+          </span>
+        </div>
+      </div>
+
+      <div class="p-3 md:p-6">
+        <form [formGroup]="casteForm" (ngSubmit)="saveCaste()">
+          <!-- Multi-step cascading form -->
+          <div class="grid grid-cols-1 mb-5">
+            <!-- Step 1: Religion -->
+            <div class="space-y-1">
+              <div class="flex flex-col md:flex-row gap-1">
+                <div class="flex gap-1">
+                  <span
+                    class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-bold"
+                    >1</span
+                  >
+                  <label class="text-sm font-semibold text-slate-700" for="religion"
+                    >Select Religion <span class="text-red-500">*</span>
+                  </label>
+                </div>
+                <p class="text-xs text-slate-400 flex items-center gap-1">
+                  (Only active religions shown)
+                </p>
+              </div>
+
+              <app-dropdown
+                formControlName="religion"
+                [options]="religionOptions || []"
+                [error]="getError('religion')"
+                (selectionChange)="dropdownValueChange('religion', $event)"
+                placeholder="Select Religion"
+              ></app-dropdown>
+
+              <!-- Selected state badge -->
+              @if (selectedOptions['religion']?.label) {
+                <div class="flex gap-1 items-center">
+                  <div
+                    class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                  >
+                    <app-icon
+                      [src]="img.Right_Round_Tick"
+                      className="w-3 h-3 mt-1"
+                      [color]="'#3B82F6'"
+                    ></app-icon>
+                    {{ selectedOptions['religion']?.label }} selected
+                  </div>
+                  <span class="text-xs mt-2 text-slate-400"
+                    >Castes below will be linked to this religion</span
+                  >
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="border-t border-dashed border-slate-200 mb-3 md:mb-5"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+            <div class="space-y-1">
+              <div class="flex flex-col md:flex-row gap-1 md:items-center">
+                <div class="flex gap-1">
+                  <span
+                    class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#E2E8F0] text-slate-700 text-xs font-bold"
+                    >2</span
+                  >
+                  <label class="block text-sm font-medium text-slate-700 gap-1" for="caste_code"
+                    >Caste Name<span class="text-red-500">*</span>
+                  </label>
+                </div>
+                <span class="text-xs text-slate-400">(Unlocked after Religion selected)</span>
+              </div>
+
+              <app-inputbox
+                title="(Unlocked after Religion selected)"
+                [size]="'sm'"
+                formControlName="caste"
+                appTextTransform="title"
+                [required]="true"
+                placeholder="e.g., Brahmin, Syed"
+                [error]="getError('caste')"
+              >
+              </app-inputbox>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5" for="caste_code"
+                >Cast Code <span class="text-red-500">*</span></label
+              >
+              <div
+                class="flex rounded-lg overflow-hidden border border-slate-200 focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all"
+                [ngClass]="{
+                  'bg-red-50 border-red-500 text-red-700':
+                    f['caste_code'].invalid && (f['caste_code'].touched || f['caste_code'].dirty),
+                  'bg-slate-50 border-slate-200 text-slate-700': !(
+                    f['caste_code'].invalid &&
+                    (f['caste_code'].touched || f['caste_code'].dirty)
+                  ),
+                }"
+              >
+                <span
+                  class="px-3 py-2 bg-slate-100 text-slate-500 text-sm font-medium border-r border-slate-200 select-none"
+                  >CAS_</span
+                >
+                <input
+                  type="text"
+                  maxlength="10"
+                  formControlName="caste_code"
+                  inputmode="numeric"
+                  placeholder="eg.001"
+                  class="flex-1 px-3.5 py-2 bg-white text-sm focus:outline-none placeholder:text-slate-400 font-mono"
+                />
+              </div>
+              @if (getError('caste_code'); as error) {
+                <p class="mt-1 text-sm text-red-600">
+                  {{ error }}
+                </p>
+              }
+            </div>
+
+            <div
+              class="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-white transition-all duration-200 outline-none disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed read-only:bg-gray-50 read-only:text-gray-600 bg-[#F8FAFC] py-1.5 px-2.5"
+            >
+              <span class="text-sm flex flex-col gap-1 font-medium">
+                <span>Status</span>
+                <span class="text-xs font-normal text-slate-500"> Active / Inactive </span>
+              </span>
+
+              <div class="flex items-center gap-3">
+                <label class="toggle-wrap">
+                  <input type="checkbox" formControlName="status" />
+
+                  <span class="slider"></span>
+                </label>
+
+                <span
+                  class="text-xs font-semibold"
+                  [ngClass]="{
+                    'text-green-600': casteForm.controls['status'].value,
+                    'text-gray-500': !casteForm.controls['status'].value,
+                  }"
+                >
+                  {{ casteForm.controls['status'].value ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div class="flex justify-end gap-3 mt-6">
+          <app-button label="Reset" [variant]="'outline'" (action)="resetCasteForm()"> </app-button>
+
+          <app-button
+            [label]="isEditMode ? 'Update Caste' : 'Save Caste'"
+            [title]="'Please Fill Mantetory Feilds'"
+            [disabled]="formInvalid()"
+            (action)="saveCaste()"
+            className=" !bg-gradient-to-r from-[#2563EB] to-[#3B82F6] "
+          >
+          </app-button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================== -->
+    <!-- All Religions -->
+    <!-- ======================================== -->
+
+    <section class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+      <!-- Header -->
+
+      <div
+        class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <!-- Left -->
+
+        <div class="flex items-center gap-3">
+          <h2 class="text-base text-base md:text-lg font-semibold text-slate-800">All Castes</h2>
+
+          <span
+            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700"
+          >
+            {{ totalRecords() }}
+
+            Records
+          </span>
+        </div>
+
+        <!-- Right -->
+
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative">
+            <span class="absolute left-3 -top-2 bg-white px-1 text-xs text-gray-500 z-10"
+              >Religion</span
+            >
+            <app-dropdown
+              [ngModel]="model.religion"
+              (ngModelChange)="onFilterChange('religion', 'Religion', $event)"
+              [options]="religionOptions"
+              placeholder="Select Religion"
+            ></app-dropdown>
+          </div>
+
+          <app-dropdown
+            [ngModel]="model.status"
+            (ngModelChange)="onFilterChange('status', 'Status', $event)"
+            [options]="statusOptions || []"
+            placeholder="All Status"
+          ></app-dropdown>
+
+          <app-inputbox
+            placeholder="Search Caste..."
+            [ngModel]="model.search"
+            (ngModelChange)="onFilterChange('search', 'Search', $event)"
+            [leftIcon]="img.SEARCH_ICON"
+            [size]="'sm'"
+          ></app-inputbox>
+        </div>
+      </div>
+
+      @if (activeFilters().length > 0) {
+        <div class="flex items-center justify-between gap-2 mb-4 px-6 py-2 bg-[#DBEAFE]">
+          <div class="gap-2 flex">
+            <span class="text-sm text-[#1D4ED8]"
+              ><app-icon
+                [src]="img.FILTER_GRAY"
+                className="w-3 h-3 mt-1"
+                [color]="'#60A5FA'"
+              ></app-icon>
+              Filtering by:
+            </span>
+
+            @for (filter of activeFilters(); track filter.key) {
+              <span
+                class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 font-medium text-[#1E40AF] text-xs"
+              >
+                {{ filter.label }}:
+                @if (filter.key !== 'religion' && filter.key !== 'caste') {
+                  {{ filter.value }}
+                } @else {
+                  {{ getOptionLabel(religionOptions, filter.value) }}
+                }
+
+                <button
+                  type="button"
+                  (click)="removeFilter(filter.key)"
+                  class="ml-1 text-xs text-blue-600 hover:underline"
+                >
+                  <app-icon
+                    [src]="img.CROSS"
+                    className="w-2 h-2 mt-1"
+                    [color]="'#2563EB'"
+                  ></app-icon>
+                </button>
+              </span>
+              <app-icon
+                [src]="img.RIGHT_ARROW"
+                className="w-3 h-3 mt-1"
+                [color]="'#2563EB'"
+              ></app-icon>
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="clearFilters()"
+            class="ml-2 text-sm underline text-blue-600 hover:underline justify-right"
+          >
+            Clear all filters
+          </button>
+        </div>
+      }
+
+      <!-- ======================================== -->
+      <!-- Table Starts Here -->
+      <!-- ======================================== -->
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr
+              class="bg-slate-50/50 border-b border-slate-100 text-sm font-semibold text-slate-600"
+            >
+              @for (column of tableColumn; track column.key) {
+                <th
+                  class="px-6 py-3 text-left gap-1"
+                  [style.width]="column.width"
+                  [ngClass]="{
+                    ' justify-end text-right': column.header === 'Actions',
+                  }"
+                  (click)="column.sortable && setSort(column.key)"
+                >
+                  {{ column.header }}
+
+                  @if (column.sortable) {
+                    <app-icon
+                      [src]="img.COLUMN_SORT"
+                      className="w-3 h-3 mt-2"
+                      [color]="sortState()?.column === column.key ? '#60A5FA' : '#CBD5E1'"
+                    ></app-icon>
+                  }
+                </th>
+              }
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+            @if (pagedReligions().length > 0) {
+              @for (row of pagedReligions(); track row.id; let i = $index) {
+                <tr
+                  class="hover:bg-blue-50/40 transition-colors text-left"
+                  [class.bg-slate-50/30]="i % 2 !== 0"
+                >
+                  <!-- Sr No -->
+                  <td class="px-6 py-3.5 text-slate-400 text-left font-medium">
+                    {{ (page() - 1) * pageSize() + i + 1 }}
+                  </td>
+                  <!-- Religion Name -->
+                  <td class="px-6 py-3.5 font-medium text-left text-slate-700">
+                    <span
+                      class="inline-flex capitalize items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-medium border"
+                      [ngClass]="{
+                        'bg-[#EEF2FF] text-[#4338CA] border-[#E0E7FF]':
+                          getOptionLabel(religionOptions, row.religion) === 'Hindu',
+                        'bg-green-50 text-green-600 border-green-100':
+                          getOptionLabel(religionOptions, row.religion) === 'Muslim',
+                        'bg-[#F0F9FF] text-[#0369A1] border-[#E0F2FE]':
+                          getOptionLabel(religionOptions, row.religion) === 'Christian',
+                        'bg-[#FEFCE8] text-[#A16207] border-[#FEF9C3]':
+                          getOptionLabel(religionOptions, row.religion) === 'Sikh',
+                        'bg-yellow-50 text-yellow-600 border-yellow-100':
+                          getOptionLabel(religionOptions, row.religion) === 'Buddhist',
+                        'bg-pink-50 text-pink-600 border-pink-100':
+                          getOptionLabel(religionOptions, row.religion) === 'Jain',
+                      }"
+                    >
+                      @switch (getOptionLabel(religionOptions, row.religion)) {
+                        @case ('Hindu') {
+                          <app-icon [src]="img.OM_FILL" className="w-3 h-3 mt-0.5"></app-icon>
+                        }
+                        @case ('Muslim') {
+                          <app-icon [src]="img.MOON_STAR_FILL" className="w-3 h-3 "></app-icon>
+                        }
+                        @case ('Christian') {
+                          <app-icon [src]="img.Christianity" className="w-3 h-3 "></app-icon>
+                        }
+                        @case ('Sikh') {
+                          <app-icon [src]="img.SIKH_FILL" className="w-3 h-3 "></app-icon>
+                        }
+                        <!-- @case ('Buddhist') {
+      <app-icon [src]="img.BUDDHIST_FILL" className="w-4 h-4 mt-1"></app-icon>
+    }
+    @case ('Jain') {
+      <app-icon [src]="img.JAIN_FILL" className="w-4 h-4 mt-1"></app-icon>
+    }
+    @default {
+      <app-icon [src]="img.DEFAULT_ICON" className="w-4 h-4 mt-1"></app-icon>
+    } -->
+                      }
+
+                      {{ getOptionLabel(religionOptions, row.religion) }}
+                    </span>
+                  </td>
+
+                  <!-- Code -->
+                  <td class="px-6 py-3.5 text-slate-600 font-mono capitalize">
+                    {{ row.caste }}
+                  </td>
+                  <td class="px-6 py-3.5 text-slate-600 font-mono">
+                    {{ row.caste_code }}
+                  </td>
+                  <!-- Status -->
+                  <td class="px-6 py-3.5">
+                    @if (row.status) {
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-600 border border-green-100"
+                      >
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                        Active
+                      </span>
+                    } @else {
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-500 border border-gray-100"
+                      >
+                        <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                        Inactive
+                      </span>
+                    }
+                  </td>
+                  <!-- Actions -->
+                  <td class="px-6 py-3.5 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <app-button [variant]="'outline'" size="sm" (action)="editCaste(row)">
+                        <app-icon
+                          [src]="img.PENCIL_FILL"
+                          className="w-4 h-4 mt-1"
+                          [color]="'#2563EB'"
+                        ></app-icon>
+                      </app-button>
+
+                      <app-button [variant]="'outline'" size="sm" (action)="toggleCasteStatus(row)">
+                        <app-icon
+                          [src]="row.status ? img.BAN : img.RIGHT_HOLOW_ROUND_TICK"
+                          [color]="'#45464F'"
+                          alt="View"
+                          className="w-4 h-4 mt-1"
+                        />
+                      </app-button>
+
+                      <app-button [variant]="'outline'" size="sm" (action)="deleteCaste(row)">
+                        <app-icon
+                          [src]="img.DELETE_DUSTBIN"
+                          [color]="'#EF4444'"
+                          className="w-4 h-4 mt-1"
+                        ></app-icon
+                      ></app-button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @else {
+              <tr>
+                <td colspan="6" class="py-16 text-center">
+                  <div class="flex flex-col items-center">
+                    <i class="fa-solid fa-database text-5xl text-slate-300 mb-4"></i>
+                    <h3 class="text-lg font-semibold text-slate-700">No Caste Found</h3>
+                    <p class="text-sm text-slate-400 mt-2">No records available.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <!-- ============================= -->
+      <!-- Pagination -->
+      <!-- ============================= -->
+
+      <div
+        class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4"
+      >
+        <span class="text-sm text-slate-500">
+          Showing
+          <span class="font-medium text-slate-700">
+            {{ totalRecords() === 0 ? 0 : (page() - 1) * pageSize() + 1 }}
+          </span>
+          -
+          <span class="font-medium text-slate-700">
+            {{ showingTo() }}
+          </span>
+          of
+          <span class="font-medium text-slate-700">
+            {{ totalRecords() }}
+          </span>
+          entries
+        </span>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="page() === 1"
+            class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <app-icon
+              [src]="img.RIGHT_ARROW"
+              className="w-3 h-3 rotate-180 mt-1"
+              [color]="page() === 1 ? '#94A3B8' : '#475569'"
+            ></app-icon>
+          </button>
+
+          <button class="w-8 h-8 rounded-lg bg-blue-600 text-white text-xs font-medium">
+            {{ page() }}
+          </button>
+
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="page() * pageSize() >= totalRecords()"
+            class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <app-icon
+              [src]="img.RIGHT_ARROW"
+              className="w-3 h-3 mt-1 "
+              [color]="page() * pageSize() >= totalRecords() ? '#94A3B8' : '#475569'"
+            ></app-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<app-confirmation-modal></app-confirmation-modal>

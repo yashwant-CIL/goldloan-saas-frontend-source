@@ -1,0 +1,23 @@
+@use '../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.section-indicator {
+  background-color: $maker-green-primary;
+}
+
+.btn-add {
+  background-color: $maker-green-primary;
+  &:hover {
+    background-color: $maker-green-dark;
+  }
+}
+
+.btn-photo {
+  background-color: $maker-blue-primary;
+  &:hover {
+    background-color: $maker-blue-dark;
+  }
+}

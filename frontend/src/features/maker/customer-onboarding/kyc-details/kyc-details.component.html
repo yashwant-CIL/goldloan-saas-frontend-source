@@ -1,0 +1,402 @@
+<main
+  class="w-full text-slate-700"
+  [ngClass]="{
+    'p-0': isStepperMode,
+    'px-4 sm:px-6 lg:p-4  py-8 ': !isStepperMode,
+  }"
+>
+  @if (!isStepperMode) {
+    <app-card [className]="' mb-3 md:mb-6 hidden w-full  md:grid'">
+      <div class="w-full">
+        <div class="flex">
+          <div class="flex mr-2">
+            <button
+              type="button"
+              class="p-2 flex justify-center align-center my-auto rounded-full hover:bg-gray-100"
+              (click)="backTo()"
+            >
+              <img [src]="img.LEFT_BACK_ARROW" alt="" class="w-5 h-5 m-auto" />
+            </button>
+          </div>
+
+          <h1 class="text-xl md:text-2xl text-base font-semibold text-heading text-slate-700 mb-2">
+            Identity Verification Form
+          </h1>
+        </div>
+
+        <p class="text-body text-sm mb-4">
+          Complete all required fields to verify your identity. This process typically takes 5-10
+          minutes.
+        </p>
+
+        <!-- <div class="flex items-center space-x-4 text-sm"> 
+
+                <div class="flex items-center space-x-2"> 
+
+                    <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-medium">1</div> 
+
+                    <span class="text-heading font-medium">Identity Documents</span> 
+
+                </div> 
+
+                <div class="w-12 h-0.5 bg-gray-300"></div> 
+
+                <div class="flex items-center space-x-2"> 
+
+                    <div class="w-8 h-8 rounded-full bg-gray-300 text-body flex items-center justify-center font-medium">2</div> 
+
+                    <span class="text-body">Biometric Data</span> 
+
+                </div> 
+
+                <div class="w-12 h-0.5 bg-gray-300"></div> 
+
+                <div class="flex items-center space-x-2"> 
+
+                    <div class="w-8 h-8 rounded-full bg-gray-300 text-body flex items-center justify-center font-medium">3</div> 
+
+                    <span class="text-body">Review &amp; Submit</span> 
+
+                </div> 
+
+            </div>  -->
+      </div>
+    </app-card>
+  }
+  <section id="instructions-section" class="mb-4 md:mb-6 md:hidden w-full lg:hidden">
+    <app-info-box
+      title="Important Instructions"
+      icon="assets/SVG/infoBlue.svg"
+      variant="info"
+      [items]="instructions"
+      [containerClass]="'border-l-4 border-blue-500'"
+    ></app-info-box>
+  </section>
+
+  @if (form) {
+    <form [formGroup]="form" appFocusInvalid>
+      <app-card [className]="' mb-4 md:mb-8'">
+        <app-identity-verification
+          formGroupKey="identityVerification"
+          (vefifyProfille)="onProfileVerify($event)"
+        ></app-identity-verification>
+      </app-card>
+    </form>
+  }
+  <app-card [className]="' mb-3 md:mb-6'">
+    <app-biometric-verification></app-biometric-verification>
+  </app-card>
+
+  <!-- <app-card [className]="' mb-3 md:mb-6'">
+    <app-data-sharing-preferences></app-data-sharing-preferences>
+  </app-card> -->
+
+  <app-card [className]="' mb-3 md:mb-6'">
+    <app-suporting-documents></app-suporting-documents>
+  </app-card>
+
+  <section id="verification-summary-section-desktop" class="w-full hidden md:grid">
+    <app-card [className]="' mb-3 md:mb-6'">
+      <div><img [src]="img.REVIEW_PAGE" alt="Verification Summary" class="text-blue-700" /></div>
+      <h2 class="text-xl font-semibold text-heading mb-4">Verification Summary</h2>
+
+      <div class="grid grid-cols-2 gap-6 mb-4 md:mb-6">
+        <div class="border border-gray-200 rounded-lg p-4">
+          <h3 class="font-semibold text-heading mb-2 flex items-center">
+            <div class="hidden md:block pr-2">
+              <img [src]="img.AADHAR" alt="Identity Documents" />
+            </div>
+
+            Identity Documents
+          </h3>
+
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Aadhaar Status:</span>
+              <span
+                class="font-medium"
+                [ngClass]="{
+                  'text-yellow-500': kycStatus.aadhaar === 'PENDING',
+                  'text-green-600': kycStatus.aadhaar === 'VERIFIED',
+                  'text-red-500': kycStatus.aadhaar === 'REJECTED',
+                }"
+              >
+                {{
+                  kycStatus.aadhaar === 'PENDING'
+                    ? 'Pending Verification'
+                    : kycStatus.aadhaar === 'VERIFIED'
+                      ? 'Verified'
+                      : 'Rejected'
+                }}
+              </span>
+            </div>
+
+            <div class="flex justify-between">
+              <span class="text-slate-500">PAN Status:</span>
+              <span
+                class="font-medium"
+                [ngClass]="{
+                  'text-yellow-500': kycStatus.pan === 'PENDING',
+                  'text-green-600': kycStatus.pan === 'VERIFIED',
+                  'text-red-500': kycStatus.pan === 'REJECTED',
+                }"
+              >
+                {{ kycStatus.pan }}
+              </span>
+            </div>
+
+            <div class="flex justify-between">
+              <span class="text-slate-500">Documents Uploaded:</span>
+              <span class="text-heading font-medium">
+                {{ kycStatus.documentsUploaded }} of {{ kycStatus.totalDocuments }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="border border-gray-200 rounded-lg p-4">
+          <h3 class="font-semibold text-heading mb-3 flex items-center">
+            <div class="hidden md:block pr-2">
+              <img [src]="img.FINGER_PRINT" alt="Biometric Data" />
+            </div>
+
+            Biometric Data
+          </h3>
+
+          <div class="space-y-2 text-sm">
+            <!-- Photo Status -->
+            <div class="flex justify-between">
+              <span class="text-slate-500">Photo Status:</span>
+              <span
+                class="font-medium"
+                [ngClass]="{
+                  'text-red-500': captureStatus.photo === 'NOT_CAPTURED',
+                  'text-green-600': photoStatus === 'CAPTURED',
+                }"
+              >
+                {{ photoStatus === 'CAPTURED' ? 'Captured' : 'Not Captured' }}
+              </span>
+            </div>
+
+            <!-- Signature Status -->
+            <div class="flex justify-between">
+              <span class="text-slate-500">Signature Status:</span>
+              <span
+                class="font-medium"
+                [ngClass]="{
+                  'text-red-500': signatureStatus === 'NOT_PROVIDED',
+                  'text-green-600': signatureStatus === 'PROVIDED',
+                }"
+              >
+                {{ signatureStatus === 'PROVIDED' ? 'Provided' : 'Not Provided' }}
+              </span>
+            </div>
+
+            <!-- Completion -->
+            <div class="flex justify-between">
+              <span class="text-slate-500">Completion:</span>
+              <span
+                class="font-medium"
+                [ngClass]="{
+                  'text-red-500': completionPercent === 0,
+                  'text-yellow-500': completionPercent > 0 && completionPercent < 100,
+                  'text-green-600': completionPercent === 100,
+                }"
+              >
+                {{ completionPercent }}%
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <app-info-box
+        title="Before You Submit"
+        icon="assets/SVG/infoBlue.svg"
+        variant="info"
+        [items]="submissionGuidelines"
+        [containerClass]="'bg-blue-50 border border-blue-200 rounded-lg'"
+      ></app-info-box>
+    </app-card>
+  </section>
+
+  <!-- ============Mobile view========== -->
+
+  <section id="verification-summary-section-mobile" class="w-full grid md:hidden bg-surface">
+    <app-card [className]="' mb-4 md:mb-8'">
+      <div class="flex items-center space-x-2 mb-3">
+        <img [src]="img.REVIEW_PAGE" alt="Verification Summary" class="block pr-2 md:hidden" />
+        <h2 class="text-base font-semibold text-text-primary">Verification Summary</h2>
+      </div>
+
+      <div class="space-y-3 py-4">
+        <div class="flex items-center justify-between py-3 border-b border-text-placeholder">
+          <div class="flex items-center space-x-3">
+            <div><img [src]="img.AADHAR" alt="Aadhaar Verification" class="text-gray-300" /></div>
+            <span class="text-sm text-text-primary">Aadhaar Verification</span>
+          </div>
+
+          <span class="text-xs font-medium text-pending bg-pending/10 px-3 py-1 rounded-full"
+            >Pending</span
+          >
+        </div>
+
+        <div class="flex items-center justify-between py-3 border-b border-text-placeholder">
+          <div class="flex items-center space-x-3">
+            <div>
+              <img [src]="img.WALET_PAN_SMALL" alt="PAN Verification" class="text-gray-300" />
+            </div>
+
+            <span class="text-sm text-text-primary">PAN Verification</span>
+          </div>
+
+          <span class="text-xs font-medium text-pending bg-pending/10 px-3 py-1 rounded-full"
+            >Pending</span
+          >
+        </div>
+
+        <div class="flex items-center justify-between py-3 border-b border-text-placeholder">
+          <div class="flex items-center space-x-3">
+            <img [src]="img.CAMERA_SMALL" alt="Live Photo" class="text-gray-400" />
+
+            <span class="text-sm text-text-primary">Live Photo</span>
+          </div>
+
+          <span class="text-xs font-medium text-error bg-error/10 px-3 py-1 rounded-full"
+            >Not Captured</span
+          >
+        </div>
+
+        <div class="flex items-center justify-between py-3 border-b border-text-placeholder">
+          <div class="flex items-center space-x-3">
+            <div><img [src]="img.SIGN_SMALL" alt="Digital Signature" class="text-gray-400" /></div>
+
+            <span class="text-sm text-text-primary">Digital Signature</span>
+          </div>
+
+          <span class="text-xs font-medium text-error bg-error/10 px-3 py-1 rounded-full"
+            >Not Provided</span
+          >
+        </div>
+      </div>
+
+      <!-- ==================Action Required Verificaiton Summry ========================== -->
+
+      <app-info-box
+        title="Action Required"
+        [icon]="img.RED_ACTION_REQUIRED"
+        variant="error"
+        [items]="VarficationTips"
+        [containerClass]="'border  border-red-500 rounded-lg '"
+      ></app-info-box>
+    </app-card>
+  </section>
+
+  <section id="consent-submit" class="w-full">
+    <!-- <app-card [className]="' mb-4 md:mb-8'">
+      <div class="mb-4 md:mb-6">
+        <label class="flex items-start cursor-pointer">
+          <input type="checkbox" id="consent-checkbox" class="mt-1 mr-3" />
+
+          <div class="text-xs md:text-sm text-body">
+            <p class="mb-2">
+              I hereby declare that the information provided above is true and correct to the best
+              of my knowledge. I understand that:
+            </p>
+
+            <ul class="list-disc list-inside space-y-1 ml-4">
+              @for (item of termsList; track item) {
+                <li class="text-slate-500">
+                  {{ item.text }}
+
+                  @if (item.link) {
+                    <a [href]="item.link.url" class="text-accent hover:underline">
+                      {{ item.link.label }}
+                    </a>
+                  }
+
+                  @if (item.suffix) {
+                    {{ item.suffix }}
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        </label>
+      </div>
+
+     
+
+      <div
+        id="submit-loading"
+        class="hidden w-full bg-primary text-white py-4 rounded-lg font-semibold text-lg flex items-center justify-center"
+      >
+        Processing Application...
+      </div>
+
+      <p class="text-center text-sm text-body mt-4">
+        Need help? <a href="#" class="text-accent hover:underline">Contact Support</a> or call
+        1800-XXX-XXXX
+      </p>
+    </app-card> -->
+    <div class="flex justify-between">
+      @if (isEmbedded) {
+        <button
+          type="button"
+          class="w-full py-2 md:py-4 rounded-lg font-semibold text-lg transition bg-white text-blue-800 border-2 border-blue-800 hover:bg-blue-50 cursor-pointer"
+          (click)="prevStep.emit()"
+        >
+          Back
+        </button>
+      }
+
+      @if (!isStepperMode) {
+        <app-button
+          [icon]="img.LEFT_BACK_ARROW"
+          [label]="'Back'"
+          [variant]="'outline'"
+          (action)="backTo()"
+        >
+        </app-button>
+
+        <app-button
+          [icon]="img.RIGHT_NEXT_ARROW"
+          [label]="'Next'"
+          [iconPosition]="'right'"
+          (action)="submit()"
+        >
+        </app-button>
+      }
+      <!-- id="submit-btn"
+            type="button"
+            class="w-full py-2 md:py-4 rounded-lg font-semibold text-lg transition bg-blue-800 text-white hover:bg-blue-700 cursor-pointer"
+            (click)="submit()" -->
+    </div>
+  </section>
+</main>
+
+@if (showConfirmDialog) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/40">
+    <div class="bg-white rounded-lg w-full max-w-md p-6 shadow-lg">
+      <h2 class="text-lg font-semibold mb-2">Continue Application?</h2>
+
+      <p class="text-gray-600 mb-6">Do you want to continue loading the application?</p>
+
+      <div class="flex justify-end gap-3">
+        <button
+          class="px-6 py-1 border rounded-md text-gray-700 hover:bg-gray-100"
+          (click)="onConfirmNo()"
+        >
+          No
+        </button>
+
+        <button
+          class="px-6 py-1 bg-blue-800 text-white rounded-md hover:bg-blue-600"
+          (click)="onConfirmYes()"
+        >
+          Yes
+        </button>
+      </div>
+    </div>
+  </div>
+}

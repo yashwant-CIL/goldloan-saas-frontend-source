@@ -1,0 +1,51 @@
+<div [formGroup]="loanRequestDetails" class="space-y-6">
+  <div class="px-2 md:px-4">
+    <!-- Header with Red Line -->
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-1 h-8 section-indicator rounded-full"></div>
+      <h2 class="text-xl font-bold text-gray-900">Loan Product & Request Details</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
+      <!-- Product Type -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          formControlName="productType"
+          label="Product Type"
+          [options]="productTypes || []"
+          [required]="true"
+          placeholder="Select Product Type"
+        ></app-dropdown>
+      </div>
+
+      <!-- Requested Amount -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          formControlName="requestedAmount"
+          type="number"
+          label="Requested Amount"
+          [required]="true"
+          placeholder="Enter Amount"
+        ></app-inputbox>
+      </div>
+
+      <!-- Purpose -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          formControlName="purpose"
+          label="Purpose"
+          [isSearchable]="true"
+          [options]="purposeOptions || []"
+          [required]="true"
+          [allowCustomValue]="true"
+          placeholder="Select Purpose"
+        ></app-dropdown>
+      </div>
+
+      <!-- PSL Applicable -->
+      <div class="flex flex-col justify-center gap-2">
+        <app-checkbox formControlName="pslApplicable" label="PSL Applicable"></app-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

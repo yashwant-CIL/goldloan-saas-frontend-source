@@ -1,0 +1,88 @@
+<div class="overflow-x-auto w-full">
+  <table
+    class="w-full text-left border-collapse"
+    [ngClass]="{
+      border: config().bordered,
+      'border-gray-200': config().bordered,
+    }"
+  >
+    <thead
+      [style.background-color]="config().headerBgColor"
+      [style.color]="config().headerTextColor"
+      [style.font-family]="config().headerFont"
+      class="text-sm font-semibold uppercase tracking-wider"
+    >
+      <tr>
+        @for (col of columns(); track $index) {
+          <th
+            class="px-3 py-3"
+            [style.width]="col.width"
+            [style.text-align]="col.align || 'left'"
+            [ngClass]="{ 'border-b': config().bordered, 'border-gray-200': config().bordered }"
+          >
+            {{ col.header }}
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody [style.font-family]="config().rowFont" class="text-sm">
+      @for (row of data(); track $index; let i = $index; let odd = $odd) {
+        <tr
+          [style.background-color]="
+            config().striped && odd ? '#f9fafb' : config().rowBgColor || '#ffffff'
+          "
+          [style.color]="config().rowTextColor"
+          [ngClass]="{
+            'hover:bg-gray-50': config().hover,
+            'border-b': config().bordered,
+            'border-gray-200': config().bordered,
+          }"
+          class="transition-colors duration-150"
+        >
+          @for (col of columns(); track $index) {
+            <td
+              class="px-4 py-3"
+              [style.padding]="config().padding"
+              [style.text-align]="col.align || 'left'"
+            >
+              @switch (col.type) {
+                @case ('template') {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      col.templateRef || defaultTemplate;
+                      context: { $implicit: row, value: getCellValue(row, col), index: i }
+                    "
+                  ></ng-container>
+                }
+                @case ('date') {
+                  {{ $any(getCellValue(row, col)) | date: 'mediumDate' }}
+                }
+                @case ('currency') {
+                  {{ $any(getCellValue(row, col)) | currency: 'INR' }}
+                }
+                @case ('percent') {
+                  {{ $any(getCellValue(row, col)) | percent }}
+                }
+                @default {
+                  {{ getCellValue(row, col) }}
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+
+      @if (data().length === 0) {
+        <tr>
+          <td [attr.colspan]="columns().length" class="px-4 py-8 text-center text-gray-500">
+            No data available
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<ng-template #defaultTemplate let-value>
+  {{ value }}
+</ng-template>

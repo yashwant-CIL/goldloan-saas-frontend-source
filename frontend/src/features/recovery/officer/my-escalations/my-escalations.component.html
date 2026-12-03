@@ -1,0 +1,279 @@
+<section
+  class="flex bg-white flex-col bg-[#FFFFFF] md:flex-row justify-between items-start md:items-center p-6 gap-4"
+>
+  <div class="flex flex-col">
+    <div class="flex gap-2">
+      <!-- <div
+          class="iconbg p-3 rounded-lg bg-green-100/70 items-center justify-center flex w-15 h-15"
+        >
+          <app-icon [src]="img.HAND_BAG_FILL" className="w-6 h-6 " [color]="'#247D54'" />
+        </div> -->
+      <div class="flex flex-col gap-1">
+        <h1 class="text-xl md:text-3xl font-bold text-gray-900">My Escalations</h1>
+        <p class="text-gray-500">Track and manage all your escalated cases.</p>
+      </div>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <!-- <app-button
+        [label]="'Export'"
+        [icon]="img.DOWNLOAD_GRAY"
+        [iconColor]="'#6B7280'"
+        [iconSize]="'w-4 h-4'"
+        [size]="'md'"
+        [variant]="'outline'"
+        className="!border-gray-200"
+      ></app-button> -->
+    <app-button
+      [label]="'New Escalation'"
+      [icon]="img.PLUS"
+      [iconColor]="'#FFFFFF'"
+      [iconSize]="'w-4 h-4'"
+      [size]="'md'"
+      [variant]="'outline'"
+      className="!bg-[#247D54] !border-[#247D54] !text-white hover:bg-[#247D54] hover:border-[#247D54]"
+    >
+    </app-button>
+  </div>
+</section>
+
+<!-- section 2 -->
+<section class="flex flex-col p-6 bg-white">
+  <app-rec-summury-card [cards]="cards" [columns]="4"></app-rec-summury-card>
+</section>
+
+<div class="font-sans space-y-6 p-6">
+  <!-- HEADER -->
+  <!-- <app-card custom-card  > -->
+
+  <!-- </app-card> -->
+  <section class="flex flex-col">
+    <app-rec-summury-card [cards]="REVIEW_METRIC_CARDS" [columns]="4"></app-rec-summury-card>
+  </section>
+
+  <!-- SEARCH & FILTER -->
+  <app-card [title]="'Top 3 Escalation Reasons'" headerClassName=" !border-none">
+    <!-- <div  class="border border-gray-300 p-4 rounded-xl shadow-md"> -->
+    <app-pie-chart
+      [data]="caseStatusDistributionData()"
+      [type]="'pie'"
+      [size]="'250px'"
+      [showLegend]="true"
+      [legendPosition]="'bottom'"
+      [legendAlign]="'left'"
+      [gap]="0"
+      [animated]="true"
+      [showValuesInLegend]="true"
+    >
+    </app-pie-chart>
+  </app-card>
+
+  <!-- APPLICATION LIST -->
+  <app-card title="Escalated Cases">
+    <!-- HEADER -->
+
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between" card-actions>
+      <!-- RIGHT -->
+
+      <div class="flex items-center gap-3">
+        <app-button
+          [label]="'Export'"
+          [icon]="img.DOWNLOAD_GRAY"
+          [iconSize]="'w-4 h-4'"
+          [size]="'sm'"
+          [variant]="'outline'"
+          className="!border-gray-200"
+        >
+        </app-button>
+
+        <app-button
+          [label]="'Filters'"
+          [icon]="img.FILTER_GRAY"
+          [iconSize]="'w-4 h-4'"
+          [size]="'sm'"
+          [variant]="'outline'"
+          className="!border-gray-200"
+        >
+        </app-button>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-3 md:flex-row">
+      <div class="w-full col-span-3">
+        <app-inputbox
+          placeholder="Search by Case ID, Borrower Name..."
+          [rightIcon]="img.SEARCH_ICON"
+          [size]="'sm'"
+        >
+        </app-inputbox>
+      </div>
+
+      <div class="w-full">
+        <app-dropdown [placeholder]="'All Status'" [options]="statusOptions"> </app-dropdown>
+      </div>
+
+      <div class="w-full">
+        <app-dropdown [placeholder]="'All Reasons'" [options]="reasonOptions"> </app-dropdown>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+
+    <div class="mt-5 border border-gray-200 rounded-2xl overflow-hidden">
+      @if (recentApplications$ | async; as rows) {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="rows"
+          [colTemplates]="{
+            escalationIdTpl: escalationIdTpl,
+            caseLoanIdTpl: caseLoanIdTpl,
+            borrowerNameTpl: borrowerNameTpl,
+            outstandingTpl: outstandingTpl,
+            dpdTpl: dpdTpl,
+            reasonTpl: reasonTpl,
+            dateTpl: dateTpl,
+            statusTpl: statusTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+    </div>
+
+    <!-- ESCALATION ID -->
+
+    <ng-template #escalationIdTpl let-value>
+      <div class="text-[#0F9D58] text-sm font-semibold whitespace-nowrap">
+        {{ value }}
+      </div>
+    </ng-template>
+
+    <!-- CASE LOAN ID -->
+
+    <ng-template #caseLoanIdTpl let-value>
+      <div class="text-sm text-gray-700 whitespace-nowrap">
+        {{ value }}
+      </div>
+    </ng-template>
+
+    <!-- BORROWER -->
+
+    <ng-template #borrowerNameTpl let-value>
+      <div class="text-sm text-gray-900 font-medium whitespace-nowrap">
+        {{ value }}
+      </div>
+    </ng-template>
+
+    <!-- OUTSTANDING -->
+
+    <ng-template #outstandingTpl let-value>
+      <div class="text-sm font-semibold text-gray-900 whitespace-nowrap">
+        {{ value }}
+      </div>
+    </ng-template>
+
+    <!-- DPD -->
+
+    <ng-template #dpdTpl let-value>
+      <span
+        class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap"
+        [ngClass]="{
+          'bg-red-100 text-red-600': value >= 100,
+          'bg-orange-100 text-orange-600': value >= 70 && value < 100,
+          'bg-yellow-100 text-yellow-700': value < 70,
+        }"
+      >
+        {{ value }} days
+      </span>
+    </ng-template>
+
+    <!-- REASON -->
+
+    <ng-template #reasonTpl let-value>
+      <div class="text-sm text-gray-600 whitespace-nowrap">
+        {{ value }}
+      </div>
+    </ng-template>
+
+    <!-- DATE -->
+
+    <ng-template #dateTpl let-value>
+      <div class="text-sm text-gray-500 whitespace-nowrap">
+        {{ value }}
+      </div>
+    </ng-template>
+
+    <!-- STATUS -->
+
+    <ng-template #statusTpl let-value>
+      <span
+        class="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold whitespace-nowrap"
+        [ngClass]="{
+          'bg-blue-100 text-blue-700': value === 'Pending Review',
+          'bg-green-100 text-green-700': value === 'Approved',
+          'bg-red-100 text-red-600': value === 'Returned',
+          'bg-orange-100 text-orange-700': value === 'In Progress',
+        }"
+      >
+        {{ value }}
+      </span>
+    </ng-template>
+
+    <ng-template #actionsTpl let-row="row">
+      <button
+        class="text-green-700 hover:text-blue-900 text-sm font-semibold transition-all duration-200 hover:underline"
+        (click)="goToReview(row.appId)"
+      >
+        View
+      </button>
+    </ng-template>
+
+    <!-- FOOTER -->
+
+    <div
+      class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-t border-gray-200 px-4 py-4"
+    >
+      <div class="text-sm text-gray-500">Showing 1 to 6 of 200 results</div>
+
+      <div class="flex items-center gap-2">
+        <!-- PREV -->
+
+        <button
+          class="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-400 hover:bg-gray-50"
+        >
+          <img [src]="img.RIGHT_ARROW" [alt]="'back'" class="w-4 h-4 rotate-180" />
+        </button>
+
+        <!-- PAGE -->
+
+        <button class="w-9 h-9 rounded-lg bg-[#16A34A] text-white text-sm font-medium">1</button>
+
+        <button
+          class="w-9 h-9 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50"
+        >
+          2
+        </button>
+
+        <button
+          class="w-9 h-9 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50"
+        >
+          3
+        </button>
+
+        <!-- NEXT -->
+
+        <button
+          class="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-400 hover:bg-gray-50"
+        >
+          <img [src]="img.RIGHT_ARROW" class="w-4 h-4" [alt]="'next'" />
+        </button>
+      </div>
+    </div>
+  </app-card>
+</div>

@@ -1,0 +1,563 @@
+<div class="flex flex-col gap-6 w-full h-full p-6 md:p-8 overflow-y-auto">
+  <!-- ════════ HEADER ════════ -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+      <h2 class="text-2xl font-extrabold tracking-tight">Register New Bank Employee</h2>
+      <p class="text-slate-500 text-sm font-medium">
+        Ensure all fields match Government ID for compliance
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <app-button
+        label="Save Draft"
+        variant="outline"
+        size="sm"
+        [icon]="IMAGES.SAVE_DRAFT"
+        (action)="onSaveDraft()"
+      ></app-button>
+      <div class="flex items-center gap-3 px-4 py-2">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider"
+          >Employee Status</span
+        >
+        <app-toggleswitch
+          size="sm"
+          [checked]="employeeActive"
+          (toggled)="onEmployeeStatusToggle($event)"
+        ></app-toggleswitch>
+        <span
+          class="text-sm font-bold"
+          [class.text-green-600]="employeeActive"
+          [class.text-slate-400]="!employeeActive"
+        >
+          {{ employeeActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ SECTION 1: IDENTITY & KYC ════════ -->
+  <app-card
+    title="Section 1: Identity & KYC"
+    icon="{{ IMAGES.PROFILE_GRAY }}"
+    [formGroup]="identityForm"
+  >
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Profile Photo -->
+      <div class="col-span-12 md:col-span-3 flex flex-col items-center justify-start pt-2">
+        <app-uploadinput
+          variant="avatar"
+          accept="image/jpeg,image/png"
+          [maxSize]="2000000"
+          label="Profile Photo"
+          avatarSize="xl"
+          (filesChange)="onPhotoSelected($event)"
+        ></app-uploadinput>
+        <p class="text-[11px] text-center text-slate-500 mt-4 leading-relaxed">
+          Upload Passport Size Photo
+          <br />
+          JPG, PNG up to 2MB
+        </p>
+      </div>
+
+      <!-- Form Fields -->
+      <div class="col-span-12 md:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <app-inputbox
+          label="First Name"
+          formControlName="firstName"
+          placeholder="e.g. Rahul"
+          [required]="true"
+          [error]="getErrorMessage(identityForm, 'firstName')"
+        ></app-inputbox>
+
+        <app-inputbox
+          label="Middle Name"
+          formControlName="middleName"
+          placeholder="Optional"
+        ></app-inputbox>
+
+        <app-inputbox
+          label="Last Name"
+          formControlName="lastName"
+          placeholder="e.g. Sharma"
+          [required]="true"
+          [error]="getErrorMessage(identityForm, 'lastName')"
+        ></app-inputbox>
+
+        <app-dateinput
+          label="Date of Birth"
+          formControlName="dateOfBirth"
+          [required]="true"
+        ></app-dateinput>
+
+        <app-dropdown
+          label="Gender"
+          [options]="genders"
+          formControlName="gender"
+          placeholder="Select Gender"
+          [required]="true"
+          [error]="getErrorMessage(identityForm, 'gender')"
+        ></app-dropdown>
+
+        <app-inputbox
+          label="Nationality"
+          formControlName="nationality"
+          [readOnly]="true"
+        ></app-inputbox>
+
+        <!-- Bank Email Card with Verify -->
+        <div class="space-y-1">
+          <app-inputbox
+            label="Bank Mail ID"
+            formControlName="mailid"
+            placeholder="maker@example.com"
+            [required]="true"
+            [error]="getErrorMessage(identityForm, 'mailid')"
+          ></app-inputbox>
+          <button
+            type="button"
+            (click)="verifyBankEmail()"
+            class="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-full hover:bg-blue-100 transition-colors"
+          >
+            {{ bankEmailVerified ? 'VERIFIED ✓' : 'VERIFY' }}
+          </button>
+        </div>
+
+        <!-- PAN Card with Verify -->
+        <div class="space-y-1">
+          <app-inputbox
+            label="PAN Card"
+            formControlName="panCard"
+            placeholder="ABCDE1234F"
+            [required]="true"
+            [error]="getErrorMessage(identityForm, 'panCard')"
+          ></app-inputbox>
+          <button
+            type="button"
+            (click)="verifyPan()"
+            class="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-full hover:bg-blue-100 transition-colors"
+          >
+            {{ panVerified ? 'VERIFIED ✓' : 'VERIFY' }}
+          </button>
+        </div>
+
+        <!-- Aadhaar with Verify -->
+        <div class="space-y-1">
+          <app-inputbox
+            label="Aadhaar Number"
+            formControlName="aadhaarNumber"
+            placeholder="XXXX XXXX XXXX"
+            [required]="true"
+            [error]="getErrorMessage(identityForm, 'aadhaarNumber')"
+          ></app-inputbox>
+          <button
+            type="button"
+            (click)="verifyAadhaar()"
+            class="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-full hover:bg-blue-100 transition-colors"
+          >
+            {{ aadhaarVerified ? 'VERIFIED ✓' : 'VERIFY' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- ════════ SECTION 2: ADDRESS & CONTACT ════════ -->
+  <app-card title="Section 2: Address & Contact" icon="{{ IMAGES.LOCATION_HOLLOW_ORANGE }}">
+    <!-- Permanent Address -->
+    <div class="space-y-5" [formGroup]="permanentAddressForm">
+      <h4 class="text-sm font-bold uppercase tracking-wider">Permanent Address</h4>
+
+      <app-inputbox
+        label="Address Line 1 (House No / Flat No / Building Name)"
+        formControlName="addressLine1"
+        placeholder="e.g. Flat 402, Sunshine Residency"
+        [required]="true"
+        [error]="getErrorMessage(permanentAddressForm, 'addressLine1')"
+      ></app-inputbox>
+
+      <app-inputbox
+        label="Address Line 2 (Street / Locality / Landmark)"
+        formControlName="addressLine2"
+        placeholder="e.g. MG Road"
+      ></app-inputbox>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <app-inputbox
+          label="Village / Town / City"
+          formControlName="city"
+          placeholder="e.g. Mumbai"
+          [required]="true"
+          [error]="getErrorMessage(permanentAddressForm, 'city')"
+        ></app-inputbox>
+
+        <app-dropdown
+          label="Country"
+          [options]="countries"
+          formControlName="country"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="State"
+          [options]="states"
+          formControlName="state"
+          placeholder="Select State"
+          [required]="true"
+          [error]="getErrorMessage(permanentAddressForm, 'state')"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="District"
+          [options]="districts"
+          formControlName="district"
+          placeholder="Select District"
+        ></app-dropdown>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <app-inputbox
+          label="Pin Code"
+          formControlName="pinCode"
+          placeholder="400001"
+          [required]="true"
+          [error]="getErrorMessage(permanentAddressForm, 'pinCode')"
+        ></app-inputbox>
+
+        <app-inputbox
+          label="Landmark (Optional)"
+          formControlName="landmark"
+          placeholder="e.g. Near Metro Station"
+        ></app-inputbox>
+      </div>
+    </div>
+
+    <!-- Same as above checkbox -->
+    <div class="my-5">
+      <app-checkbox
+        label="Current address is same as above"
+        [checked]="sameAsAbove"
+        (valueChange)="onSameAsAboveChange($event)"
+      ></app-checkbox>
+    </div>
+
+    <hr class="border-gray-100 mb-5" />
+
+    <!-- Current Address -->
+    <div class="space-y-5" [formGroup]="currentAddressForm">
+      <h4 class="text-sm font-bold uppercase tracking-wider">Current Address</h4>
+
+      <app-inputbox
+        label="Address Line 1 (House No / Flat No / Building Name)"
+        formControlName="addressLine1"
+        placeholder="e.g. Flat 402, Sunshine Residency"
+        [required]="true"
+        [error]="getErrorMessage(currentAddressForm, 'addressLine1')"
+      ></app-inputbox>
+
+      <app-inputbox
+        label="Address Line 2 (Street / Locality / Landmark)"
+        formControlName="addressLine2"
+        placeholder="e.g. MG Road"
+      ></app-inputbox>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <app-inputbox
+          label="Village / Town / City"
+          formControlName="city"
+          placeholder="e.g. Mumbai"
+          [required]="true"
+          [error]="getErrorMessage(currentAddressForm, 'city')"
+        ></app-inputbox>
+
+        <app-dropdown
+          label="Country"
+          [options]="countries"
+          formControlName="country"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="State"
+          [options]="states"
+          formControlName="state"
+          placeholder="Select State"
+          [required]="true"
+          [error]="getErrorMessage(currentAddressForm, 'state')"
+        ></app-dropdown>
+
+        <app-dropdown
+          label="District"
+          [options]="districts"
+          formControlName="district"
+          placeholder="Select District"
+        ></app-dropdown>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <app-inputbox
+          label="Pin Code"
+          formControlName="pinCode"
+          placeholder="400001"
+          [required]="true"
+          [error]="getErrorMessage(currentAddressForm, 'pinCode')"
+        ></app-inputbox>
+
+        <app-inputbox
+          label="Landmark (Optional)"
+          formControlName="landmark"
+          placeholder="e.g. Near Metro Station"
+        ></app-inputbox>
+      </div>
+    </div>
+
+    <hr class="border-gray-100 my-5" />
+
+    <!-- Contact Info -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" [formGroup]="contactForm">
+      <app-inputbox
+        label="Phone Number"
+        formControlName="phoneNumber"
+        placeholder="9876543210"
+        leftIcon="+91"
+        [required]="true"
+        [error]="getErrorMessage(contactForm, 'phoneNumber')"
+      ></app-inputbox>
+
+      <app-inputbox
+        label="Personal Email Address"
+        formControlName="personalEmail"
+        type="email"
+        placeholder="rahul.sharma@example.com"
+        [required]="true"
+        [error]="getErrorMessage(contactForm, 'personalEmail')"
+      ></app-inputbox>
+    </div>
+  </app-card>
+
+  <!-- ════════ SECTION 3: PROFESSIONAL ASSIGNMENT ════════ -->
+  <app-card
+    title="Section 3: Professional Assignment"
+    icon="{{ IMAGES.STAFF_MANAGEMENT }}"
+    [formGroup]="professionalForm"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <app-inputbox
+        label="Employee ID"
+        formControlName="employeeId"
+        [readOnly]="true"
+      ></app-inputbox>
+
+      <app-dropdown
+        label="Department"
+        [options]="departments"
+        formControlName="department"
+        placeholder="Select Department"
+        [required]="true"
+        [error]="getErrorMessage(professionalForm, 'department')"
+      ></app-dropdown>
+
+      <app-dropdown
+        label="Designation"
+        [options]="designations"
+        formControlName="designation"
+        placeholder="Select Role"
+        [required]="true"
+        [error]="getErrorMessage(professionalForm, 'designation')"
+      ></app-dropdown>
+
+      <app-dateinput
+        label="Date of Joining"
+        formControlName="dateOfJoining"
+        [required]="true"
+      ></app-dateinput>
+
+      <div class="col-span-1 md:col-span-2">
+        <app-dropdown
+          label="Reporting Manager"
+          [options]="reportingManagers"
+          formControlName="reportingManager"
+          placeholder="Search by name or EMP ID"
+          [isSearchable]="true"
+          leftIcon="{{ IMAGES.SEARCH_ICON }}"
+        ></app-dropdown>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- ════════ SECTION 5: ACADEMIC & BGV ════════ -->
+  <app-card
+    title="Section 5: Academic & BGV"
+    icon="{{ IMAGES.FILE_BLUE }}"
+    [formGroup]="academicForm"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <app-dropdown
+        label="Highest Qualification"
+        [options]="qualifications"
+        formControlName="highestQualification"
+        placeholder="Select Qualification"
+      ></app-dropdown>
+
+      <div class="col-span-1 md:col-span-2">
+        <app-inputbox
+          label="University/Institute Name"
+          formControlName="universityName"
+          placeholder="e.g. University of Mumbai"
+        ></app-inputbox>
+      </div>
+
+      <app-inputbox
+        label="Year of Graduation"
+        formControlName="yearOfGraduation"
+        type="number"
+        placeholder="YYYY"
+      ></app-inputbox>
+
+      <div class="col-span-1 md:col-span-2">
+        <div class="flex items-center justify-between p-3">
+          <span class="text-sm text-slate-600 dark:text-slate-400">
+            Background Verification (BGV) Status
+          </span>
+          <app-toggleswitch formControlName="bgvStatus" size="md"></app-toggleswitch>
+        </div>
+      </div>
+
+      <div class="col-span-1 md:col-span-2">
+        <app-uploadinput
+          variant="zone"
+          accept=".pdf"
+          [maxSize]="2000000"
+          label="Upload Degree Certificate"
+          helperText="Click to upload or drag and drop (PDF, Max 2MB)"
+          (filesChange)="onDegreeSelected($event)"
+        ></app-uploadinput>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- ════════ SECTION 6: PAYROLL SETUP ════════ -->
+  <app-card
+    title="Section 6: Payroll Setup"
+    icon="{{ IMAGES.BANK_CARD }}"
+    [formGroup]="payrollForm"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <app-inputbox
+        label="Salary Account Number"
+        formControlName="salaryAccountNumber"
+        type="password"
+      ></app-inputbox>
+
+      <app-inputbox
+        label="IFSC Code"
+        formControlName="ifscCode"
+        placeholder="BKID0001234"
+      ></app-inputbox>
+
+      <app-inputbox
+        label="PF Number (UAN)"
+        formControlName="pfNumber"
+        placeholder="100XXXXXXXXX"
+      ></app-inputbox>
+
+      <app-dropdown
+        label="Tax Regime"
+        [options]="taxRegimes"
+        formControlName="taxRegime"
+      ></app-dropdown>
+    </div>
+  </app-card>
+
+  <!-- ════════ SECTION 5: COMPLIANCE & ENROLLMENT ════════ -->
+  <app-card
+    title="Section 5: Compliance & Enrollment"
+    icon="{{ IMAGES.SHIELDCOLOR }}"
+    [formGroup]="complianceForm"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Left: Document Uploads -->
+      <div class="space-y-4">
+        <div
+          class="p-4 border border-gray-200 dark:border-slate-800 rounded-lg flex items-center justify-between"
+        >
+          <div class="flex items-center gap-3">
+            <img [src]="IMAGES.GAVEL_BOLD" class="w-5 h-5 opacity-50" alt="Gavel" />
+            <div>
+              <p class="text-sm font-semibold">Criminal Record Disclosure</p>
+              <p class="text-xs text-slate-500">Upload self-declaration or police verification</p>
+            </div>
+          </div>
+          <input
+            #criminalDocInput
+            type="file"
+            class="hidden"
+            accept=".pdf,image/*"
+            (change)="onComplianceDocSelected('criminal', $event)"
+          />
+          <app-button
+            [label]="criminalDisclosureDocName ? 'UPLOADED' : 'UPLOAD'"
+            variant="outline"
+            size="sm"
+            (action)="criminalDocInput.click()"
+          ></app-button>
+        </div>
+
+        <div
+          class="p-4 border border-gray-200 dark:border-slate-800 rounded-lg flex items-center justify-between"
+        >
+          <div class="flex items-center gap-3">
+            <img [src]="IMAGES.WARNING_TRIANGLE_BLUE" class="w-5 h-5 opacity-50" alt="Warning" />
+            <div>
+              <p class="text-sm font-semibold">Conflict of Interest</p>
+              <p class="text-xs text-slate-500">{{ conflictOfInterestDocName || 'Annual disclosure document' }}</p>
+            </div>
+          </div>
+          <input
+            #conflictDocInput
+            type="file"
+            class="hidden"
+            accept=".pdf,image/*"
+            (change)="onComplianceDocSelected('conflict', $event)"
+          />
+          <app-button
+            [label]="conflictOfInterestDocName ? 'UPLOADED' : 'UPLOAD'"
+            variant="outline"
+            size="sm"
+            (action)="conflictDocInput.click()"
+          ></app-button>
+        </div>
+      </div>
+
+      <!-- Right: Biometric & Confirmation -->
+      <div class="space-y-6">
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center gap-3">
+            <img [src]="IMAGES.FINGER_PRINT" class="w-5 h-5" alt="Fingerprint" />
+            <div>
+              <p class="text-sm font-semibold">Biometric Enrollment</p>
+              <p class="text-xs text-slate-500">Enable fingerprint and facial recognition access</p>
+            </div>
+          </div>
+          <app-toggleswitch formControlName="biometricEnrollment" size="md"></app-toggleswitch>
+        </div>
+
+        <app-checkbox
+          formControlName="confirmCompliance"
+          label="I hereby confirm that all the information provided above is true to the best of my knowledge and matches the official government records. Any discrepancies found later may lead to termination of contract."
+        ></app-checkbox>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- ════════ FOOTER ════════ -->
+  @if (!isReadOnly) {
+    <div class="flex justify-end items-center gap-4 mt-2 pt-4 border-t border-gray-100 mb-8">
+      <app-button label="Discard changes" variant="ghost" (action)="onDiscard()"></app-button>
+      <app-button
+        label="Submit Registration"
+        variant="primary"
+        [icon]="IMAGES.SEND"
+        iconPosition="right"
+        (action)="onSubmit()"
+      ></app-button>
+    </div>
+  }
+</div>

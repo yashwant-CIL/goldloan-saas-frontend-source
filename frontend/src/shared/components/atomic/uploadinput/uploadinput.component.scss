@@ -1,0 +1,16 @@
+/* Custom animations - styles are primarily handled by Tailwind CSS in the template */
+
+@keyframes pulse-border {
+  0%,
+  100% {
+    border-color: #818cf8;
+  }
+
+  50% {
+    border-color: #4f46e5;
+  }
+}
+
+.animate-pulse-border {
+  animation: pulse-border 1s ease-in-out infinite;
+}

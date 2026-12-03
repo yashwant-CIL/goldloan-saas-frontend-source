@@ -1,0 +1,376 @@
+<main
+  class="min-h-screen bg-white p-4 md:p-8 space-y-3 md:space-y-6 font-sans selection:bg-indigo-100"
+>
+  <div class="w-full space-y-4">
+    <!-- Breadcrumb -->
+    <app-breadcrumb [items]="breadcrumbPath()"></app-breadcrumb>
+
+    <header>
+      <div class="flex flex-col md:flex-row md:justify-between gap-2 md:items-center">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-[#051846] tracking-tight">
+            Loan Product Category Configuration
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-slate-500 font-normal">
+            Manage educational qualification categories for loan processing.
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <app-button
+            label="Add Option"
+            [isFullWidth]="true"
+            [icon]="img.PLUS"
+            [iconColor]="'#FFFFFF'"
+            [iconSize]="' !w-3 !h-3 mt-1 '"
+            className="!bg-[#051846] text-white"
+            (action)="saveRecord()"
+          >
+          </app-button>
+        </div>
+      </div>
+    </header>
+  </div>
+  <app-card custom-card bodyClassName=" !p-3 md:!p-6">
+    <!-- <div  class="border border-gray-300 p-4 rounded-xl shadow-md"> -->
+
+    <div class="flex items-center mb-6 border-b border-gray-200 pb-4 gap-1">
+      <app-icon [src]="img.HOLLOW_PAPER_PENCIL" className="w-4 h-4"></app-icon>
+      <h2 class="text-lg font-medium text-[#051846]">Add New Categories</h2>
+    </div>
+
+    <form [formGroup]="loanProductForm">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
+        <div>
+          <app-inputbox
+            [size]="'sm'"
+            formControlName="option_name"
+            appTextTransform="title"
+            label="Option Label"
+            [required]="true"
+            placeholder="e.g., Education Loan"
+            [error]="getError('option_name')"
+          >
+          </app-inputbox>
+        </div>
+
+        <div>
+          <app-inputbox
+            [size]="'sm'"
+            [required]="true"
+            formControlName="loan_product_code"
+            label="Loan Code"
+            placeholder="LOA_001"
+            [error]="getError('loan_product_code')"
+          >
+          </app-inputbox>
+        </div>
+
+        <div>
+          <p class="text-sm font-medium text-gray-700 mb-1 flex">Status</p>
+
+          <div class="flex gap-1">
+            <app-toggleswitch formControlName="status"> </app-toggleswitch>
+            <span
+              class="text-sm font-medium"
+              [ngClass]="{
+                'text-blue-900': statusControl?.value,
+                'text-gray-500': !statusControl?.value,
+              }"
+            >
+              {{ statusControl?.value ? 'Active' : 'Inactive' }}</span
+            >
+          </div>
+        </div>
+
+        <div class="flex gap-4 items-center justify-end">
+          <!-- <div class="w-full flex flex-col"> -->
+          <app-button
+            [size]="'sm'"
+            label="Reset"
+            [variant]="'outline'"
+            (action)="resetLoanProductForm()"
+          >
+          </app-button>
+          <!-- </div> -->
+          <!-- <div class="w-full flex flex-col"> -->
+          <app-button
+            [size]="'sm'"
+            [label]="isEditMode ? 'Update Option' : 'Save Option'"
+            [disabled]="formInvalid()"
+            [title]="'Please Fill Mantetory Feilds'"
+            className="!bg-[#745B00] text-white"
+            (action)="saveRecord()"
+          >
+          </app-button>
+          <!-- </div> -->
+        </div>
+      </div>
+    </form>
+  </app-card>
+  <app-card [bodyClassName]="'!p-0'" custom-card className=" !border-none">
+    <div
+      class="flex items-center flex-col md:flex-row justify-between px-5 py-4 border-b border-gray-200"
+    >
+      <div class="flex items-center gap-3">
+        <h2 class="text-lg flex items-center gap-1 font-semibold text-[#051846]">
+          <span class="flex items-center justify-center w- h-4 rounded-xs border border-gray-700">
+            <app-icon [src]="img.LIST" className="w-3 h-3"></app-icon>
+          </span>
+
+          Existing Categories
+        </h2>
+        <span class="text-sm text-gray-500 bg-gray-100 font-medium px-3 py-1 rounded-full"
+          >{{ filteredQualifications().length }} item</span
+        >
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- Search -->
+        <app-inputbox
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="onSearchTable()"
+          (ngModelChange)="onSearchTable()"
+          placeholder="Search Category "
+          [leftIcon]="img.SEARCH_ICON"
+          [size]="'sm'"
+        >
+        </app-inputbox>
+
+        <!-- Export -->
+        <button
+          class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50"
+        >
+          <app-icon [src]="img.DOWNLOAD_GRAY" className="w-4 h-4"></app-icon>
+        </button>
+
+        <!-- Filter -->
+        <button
+          class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50"
+        >
+          <app-icon [src]="img.HORIZONTAL_LINES_PYRAMID" className="w-4 h-4"></app-icon>
+        </button>
+      </div>
+    </div>
+    @if (activeFilters().length > 0) {
+      <div class="flex items-center justify-between gap-2 mb-4 px-3 md:px-6 py-2 bg-[#DBEAFE]">
+        <div class="gap-2 flex flex-wrap items-center">
+          <span class="text-sm text-[#1D4ED8]"
+            ><app-icon
+              [src]="img.FILTER_GRAY"
+              className="w-3 h-3 mt-1"
+              [color]="'#60A5FA'"
+            ></app-icon>
+            Filtering by:</span
+          >
+
+          @for (filter of activeFilters(); track filter.key) {
+            <span
+              class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 font-medium text-[#1E40AF] text-xs"
+            >
+              {{ filter.label }}: {{ filter.value }}
+              <button
+                type="button"
+                (click)="removeFilter(filter.key)"
+                class="ml-1 text-xs text-blue-600 hover:underline"
+              >
+                <app-icon [src]="img.CROSS" className="w-2 h-2 mt-1" [color]="'#2563EB'"></app-icon>
+              </button>
+            </span>
+            <app-icon
+              [src]="img.RIGHT_ARROW"
+              className="w-3 h-3 mt-1"
+              [color]="'#2563EB'"
+            ></app-icon>
+          }
+        </div>
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="ml-2 text-sm text-blue-600 hover:underline"
+        >
+          Clear all filters
+        </button>
+      </div>
+    }
+
+    <!-- HEADER ACTIONS -->
+
+    <!-- TABLE -->
+    <div class="border border-gray-200 rounded-b-2xl overflow-hidden">
+      <!-- @if (qualificationList$ | async; as rows) { -->
+      @if (filteredQualifications().length === 0) {
+        <div class="flex flex-col items-center justify-center py-16 border-t border-gray-200">
+          <!-- <app-icon
+          [src]="img.EMPTY_BOX"
+          class="w-14 h-14 mb-4 opacity-60">
+        </app-icon> -->
+
+          <h3 class="text-base font-semibold text-gray-700">No Loan Products Found</h3>
+
+          <p class="mt-1 text-sm text-gray-500">There are no Loan Products records available.</p>
+        </div>
+      } @else {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="paginatedRecords()"
+          [colTemplates]="{
+            dragTpl: dragTpl,
+            optionNameTpl: optionNameTpl,
+            systemCodeTpl: systemCodeTpl,
+            statusTpl: statusTpl,
+            lastUpdatedTpl: lastUpdatedTpl,
+            createdByTpl: createdByTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+      <!-- } -->
+      <ng-template #dragTpl>
+        <div class="flex justify-center cursor-move">
+          <app-icon [src]="img.DRAG_DOTS" className="w-4 h-4"></app-icon>
+        </div>
+      </ng-template>
+
+      <!-- OPTION NAME -->
+      <ng-template #optionNameTpl let-value>
+        <span class="text-sm font-medium text-gray-900 capitalize">
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <!-- SYSTEM CODE -->
+      <ng-template #systemCodeTpl let-value>
+        <span class="text-sm text-gray-700"> LOA_{{ value }} </span>
+      </ng-template>
+
+      <!-- STATUS -->
+      <ng-template #statusTpl let-value>
+        <span
+          class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
+          [ngClass]="{
+            'bg-green-50 border-green-200 text-green-700': value,
+            'bg-gray-100 border-gray-300 text-gray-600': !value,
+          }"
+        >
+          <span
+            class="w-2 h-2 rounded-full"
+            [ngClass]="{
+              'bg-green-500': value,
+              'bg-gray-500': !value,
+            }"
+          ></span>
+
+          {{ value ? 'Active' : 'Inactive' }}
+        </span>
+      </ng-template>
+
+      <ng-template #createdByTpl let-row="row">
+        <div class="flex flex-col">
+          <span class="text-sm font-medium text-gray-900">
+            {{ row.created_by }}
+          </span>
+
+          <span class="text-xs font-medium text-gray-500">
+            {{ row.created_on | date: 'MMM dd, yyyy, hh:mm:ss a' }}
+          </span>
+        </div>
+      </ng-template>
+      <!-- LAST UPDATED -->
+      <ng-template #lastUpdatedTpl let-row="row">
+        <div class="flex flex-col">
+          <span class="text-sm font-medium text-gray-900">
+            {{ row.last_updated_by }}
+          </span>
+
+          <span class="text-xs font-medium text-gray-500">
+            {{ row.last_updated_on | date: 'MMM dd, yyyy, hh:mm:ss a' }}
+          </span>
+        </div>
+      </ng-template>
+
+      <!-- ACTIONS -->
+      <ng-template #actionsTpl let-row="row">
+        <div class="flex items-center justify-center gap-4">
+          <!-- Edit -->
+          <app-icon
+            (click)="editRecord(row)"
+            [src]="img.HOLLOW_PENCIL"
+            alt="Edit"
+            [color]="'#10B981'"
+            class="w-4 h-4"
+          />
+
+          <app-icon
+            (click)="toggleStatus(row)"
+            [src]="row.status ? img.BAN : img.RIGHT_HOLOW_ROUND_TICK"
+            [color]="'#45464F'"
+            alt="View"
+            class="w-4 h-4"
+          />
+
+          <!-- <app-button
+            
+            className=" !p-0 !bg-white !border-none !focus:outline-none focus:!ring-none"
+          > -->
+          <app-icon
+            (click)="deleteLoanProduct(row)"
+            [src]="img.HOLLOW_DELETE"
+            [color]="'#BA1A1A'"
+            alt="View"
+            class="w-4 h-4"
+          />
+          <!-- </app-button> -->
+        </div>
+      </ng-template>
+
+      <!-- PAGINATION -->
+      <!-- <div
+        class="px-5 py-4 border-t border-gray-200 flex items-center justify-between flex-wrap gap-4"
+      >
+        <div class="text-sm text-gray-500">
+          Showing {{ totalRecords() === 0 ? 0 : (page() - 1) * pageSize() + 1 }} to
+          {{ showingTo() }} of {{ totalRecords() }} entries
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            (click)="previousPage()"
+            [disabled]="page() === 1"
+            class="px-4 h-8 rounded-lg border border-gray-300 text-sm text-gray-400 hover:bg-[#0F2B6B] hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Prev
+          </button>
+
+          <button
+            class="w-8 h-8 rounded-lg bg-[#0F2B6B] text-white hover:text-[#0F2B6B] hover:bg-white text-sm font-medium"
+          >
+            {{ page() }}
+          </button>
+
+          <button
+            (click)="nextPage()"
+            [disabled]="page() * pageSize() >= totalRecords()"
+            class="px-4 h-8 rounded-lg border border-gray-300 text-sm hover:bg-[#0F2B6B] hover:text-white text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+      </div> -->
+      <div class="px-5 py-4 border-t border-gray-200 justify-between gap-4">
+        <app-pagination
+          [totalItems]="filteredQualifications().length"
+          [pageSize]="pageSize()"
+          [currentPage]="currentPage()"
+          (pageChange)="onPageChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)"
+        />
+      </div>
+    </div>
+  </app-card>
+</main>
+
+<app-confirmation-modal></app-confirmation-modal>

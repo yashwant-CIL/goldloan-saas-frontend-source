@@ -1,0 +1,219 @@
+<div class="absolute inset-0 flex flex-col bg-slate-50 overflow-hidden z-[100]">
+  <!-- Header Section -->
+  <div class="flex-shrink-0 bg-white border-b border-gray-200 px-8 py-5 shadow-sm z-20">
+    <div
+      class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+    >
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Icon Library</h1>
+        <p class="text-sm text-gray-500 mt-1">
+          Showing {{ icons().length || 0 }} available SVG icons in the assets folder. Drop new .svg
+          files into
+          <code class="bg-gray-100 px-1 py-0.5 rounded text-indigo-600 font-mono text-xs"
+            >src/assets/SVG</code
+          >
+          to see them immediately.
+        </p>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-4 w-full sm:w-auto mt-2 sm:mt-0">
+        <!-- Search Input -->
+        <div class="relative w-full sm:w-64">
+          <svg
+            class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search icons..."
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+            class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none w-full text-sm bg-gray-50 transition-shadow"
+          />
+        </div>
+
+        <!-- Background Toggle -->
+        <button
+          (click)="darkBackground.set(!darkBackground())"
+          class="flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors text-sm font-medium shrink-0"
+          [class.bg-slate-800]="darkBackground()"
+          [class.text-white]="darkBackground()"
+          [class.border-slate-800]="darkBackground()"
+          [class.bg-white]="!darkBackground()"
+          [class.text-gray-700]="!darkBackground()"
+          [class.border-gray-300]="!darkBackground()"
+          [class.hover:bg-gray-50]="!darkBackground()"
+        >
+          @if (!darkBackground()) {
+            <!-- Moon Icon for dark mode -->
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+              ></path>
+            </svg>
+          } @else {
+            <!-- Sun Icon for light mode -->
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+              ></path>
+            </svg>
+          }
+          {{ darkBackground() ? 'Light Mode' : 'Dark Mode' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <!-- We apply background color based on toggle mode here to make the scrolling smooth -->
+  <div
+    class="flex-1 overflow-y-auto p-8 transition-colors duration-300"
+    [class.bg-slate-50]="!darkBackground()"
+    [class.bg-slate-900]="darkBackground()"
+  >
+    <div class="max-w-7xl mx-auto">
+      <!-- Icon Grid -->
+      <div
+        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-6"
+      >
+        @for (icon of filteredIcons(); track icon.name) {
+          <button
+            (click)="copyToClipboard(icon)"
+            [class.bg-slate-800]="darkBackground()"
+            [class.border-slate-700]="darkBackground()"
+            [class.hover:border-indigo-400]="darkBackground()"
+            [class.bg-white]="!darkBackground()"
+            [class.border-gray-200]="!darkBackground()"
+            [class.hover:border-indigo-300]="!darkBackground()"
+            class="group relative flex flex-col items-center justify-center p-4 h-32 rounded-xl border shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          >
+            <!-- Checkmark Overlay on Copy -->
+            <div
+              class="absolute inset-0 bg-white/90 backdrop-blur-sm rounded-xl flex items-center justify-center opacity-0 transition-opacity duration-200 z-10"
+              [class.!opacity-100]="copiedIcon() === icon.name"
+              [class.bg-slate-800/90]="darkBackground()"
+              [class.bg-white/90]="!darkBackground()"
+            >
+              <div
+                class="flex flex-col items-center"
+                [class.text-indigo-400]="darkBackground()"
+                [class.text-indigo-600]="!darkBackground()"
+              >
+                <svg
+                  class="w-8 h-8 mb-1"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span class="text-xs font-semibold">Copied!</span>
+              </div>
+            </div>
+
+            <!-- Icon Display -->
+            <div
+              class="h-12 w-12 flex items-center justify-center mb-3 transition-colors"
+              [class.text-gray-300]="darkBackground()"
+              [class.group-hover:text-indigo-400]="darkBackground()"
+              [class.text-gray-600]="!darkBackground()"
+              [class.group-hover:text-indigo-600]="!darkBackground()"
+            >
+              <!-- Keep original SVGs colored if they contain hardcoded colors, 
+                   otherwise they will inherit the text color -->
+              <img
+                [src]="icon.path"
+                [alt]="icon.basename"
+                class="max-h-full max-w-full object-contain"
+              />
+            </div>
+
+            <!-- Filename -->
+            <span
+              class="text-xs font-medium truncate w-full text-center transition-colors"
+              [title]="icon.name"
+              [class.text-gray-400]="darkBackground()"
+              [class.group-hover:text-gray-200]="darkBackground()"
+              [class.text-gray-600]="!darkBackground()"
+              [class.group-hover:text-gray-900]="!darkBackground()"
+            >
+              {{ icon.basename }}
+            </span>
+
+            <!-- Hidden path for sr-only -->
+            <span class="sr-only">Copy path: assets/SVG/{{ icon.name }}</span>
+          </button>
+        }
+      </div>
+
+      <!-- Empty State handling -->
+      @if (filteredIcons().length === 0) {
+        <div
+          class="flex flex-col items-center justify-center py-20 rounded-xl border border-dashed"
+          [class.bg-white]="!darkBackground()"
+          [class.border-gray-300]="!darkBackground()"
+          [class.bg-slate-800]="darkBackground()"
+          [class.border-slate-700]="darkBackground()"
+        >
+          <div
+            class="w-16 h-16 rounded-full flex items-center justify-center mb-4"
+            [class.bg-gray-50]="!darkBackground()"
+            [class.bg-slate-700]="darkBackground()"
+          >
+            <svg
+              class="w-8 h-8"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              [class.text-gray-400]="!darkBackground()"
+              [class.text-gray-500]="darkBackground()"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+          <h3
+            class="text-base font-semibold"
+            [class.text-gray-900]="!darkBackground()"
+            [class.text-white]="darkBackground()"
+          >
+            No icons found
+          </h3>
+          <p
+            class="text-sm mt-1 max-w-sm text-center"
+            [class.text-gray-500]="!darkBackground()"
+            [class.text-gray-400]="darkBackground()"
+          >
+            @if (searchTerm()) {
+              No icons match your search for "{{ searchTerm() }}".
+            } @else {
+              Add SVG files to the <code>src/assets/SVG</code> directory to see them listed here.
+            }
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

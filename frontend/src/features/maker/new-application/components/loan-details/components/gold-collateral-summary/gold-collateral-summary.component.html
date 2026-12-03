@@ -1,0 +1,36 @@
+<app-card title="Gold Collateral Details" [icon]="img.DIAMOND_YELLOW" [compact]="true">
+  <div class="flex items-start gap-4 mb-4">
+    <div
+      class="w-12 h-12 rounded-lg bg-amber-50 flex items-center justify-center border border-amber-100 shrink-0"
+    >
+      <!-- Placeholder for gold ornament icon -->
+      <span class="text-2xl">📿</span>
+    </div>
+    <div>
+      <h4 class="font-bold text-gray-900">Gold Ornaments Set</h4>
+      <!-- <p class="text-sm text-gray-500">{{collateral().description}}</p> -->
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
+    <div class="flex flex-col">
+      <span class="text-gray-500 text-xs uppercase tracking-wide">Weight</span>
+      <span class="font-semibold text-gray-900">{{ collateral().weight }}</span>
+    </div>
+    <div class="flex flex-col text-right">
+      <span class="text-gray-500 text-xs uppercase tracking-wide">Purity</span>
+      <span class="font-semibold text-gray-900">{{ collateral().purity }}</span>
+    </div>
+
+    <div class="flex flex-col border-t border-gray-100 pt-2">
+      <span class="text-gray-500 text-xs uppercase tracking-wide">Market Value</span>
+      <span class="font-bold text-gray-900">{{
+        collateral().marketValue | currency: 'INR' : 'symbol' : '1.0-0'
+      }}</span>
+    </div>
+    <div class="flex flex-col text-right border-t border-gray-100 pt-2">
+      <span class="text-gray-500 text-xs uppercase tracking-wide">LTV</span>
+      <span class="font-bold text-gray-900">{{ collateral().ltv }}</span>
+    </div>
+  </div>
+</app-card>

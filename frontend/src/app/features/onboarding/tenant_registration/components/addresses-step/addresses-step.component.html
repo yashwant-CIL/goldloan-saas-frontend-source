@@ -1,0 +1,385 @@
+<div class="space-y-6">
+  <!-- Top Banner & Quick Presets -->
+  <div
+    class="p-5 bg-gradient-to-r from-teal-50/80 via-emerald-50/50 to-white rounded-xl border border-teal-100 flex flex-col md:flex-row md:items-center justify-between gap-4"
+  >
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="text-xl">📍</span>
+        <h2 class="text-base md:text-lg font-bold text-slate-800">
+          Physical & Operating Addresses
+        </h2>
+      </div>
+      <p class="text-xs text-slate-500 mt-1">
+        Add registered office, executive HQ, branches, safe vault warehouses, and GST places of
+        business
+      </p>
+    </div>
+
+    <!-- Quick Add Shortcuts -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold text-slate-500 mr-1">Quick Add:</span>
+      <button
+        type="button"
+        (click)="addAddress('REGISTERED_OFFICE')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-600 shadow-xs transition-all cursor-pointer"
+      >
+        + Regd Office
+      </button>
+      <button
+        type="button"
+        (click)="addAddress('CORPORATE_OFFICE')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-600 shadow-xs transition-all cursor-pointer"
+      >
+        + Corporate HQ
+      </button>
+      <button
+        type="button"
+        (click)="addAddress('WAREHOUSE')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-600 shadow-xs transition-all cursor-pointer"
+      >
+        + Safe Vault / Warehouse
+      </button>
+      <button
+        type="button"
+        (click)="addAddress('GST_PRINCIPAL_PLACE')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-600 shadow-xs transition-all cursor-pointer"
+      >
+        + GST Principal
+      </button>
+    </div>
+  </div>
+
+  <!-- Dynamic Addresses List -->
+  <div class="space-y-6">
+    @for (addr of addressesArray.controls; track $index; let i = $index) {
+      <app-card
+        [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6 transition-all hover:border-teal-300'"
+      >
+        <div [formGroup]="getFormGroup(i)" class="space-y-5">
+          <!-- Card Header -->
+          <div
+            class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3 gap-3"
+          >
+            <div class="flex items-center gap-3">
+              <span
+                class="w-7 h-7 rounded-full bg-teal-100 text-teal-800 text-xs font-bold flex items-center justify-center"
+              >
+                {{ i + 1 }}
+              </span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                  <span>{{
+                    getFormGroup(i).get('address_type')?.value || 'Address Location'
+                  }}</span>
+                  @if (getFormGroup(i).get('is_primary')?.value) {
+                    <span
+                      class="px-2 py-0.5 text-xs bg-amber-100 text-amber-800 font-semibold rounded-full border border-amber-300"
+                    >
+                      ★ Primary Location
+                    </span>
+                  }
+                  @if (!getFormGroup(i).get('operational_flag')?.value) {
+                    <span
+                      class="px-2 py-0.5 text-xs bg-slate-200 text-slate-700 font-semibold rounded-full"
+                    >
+                      Non-Operational
+                    </span>
+                  }
+                </h3>
+                @if (getFormGroup(i).get('address_label')?.value) {
+                  <p class="text-xs text-slate-500">
+                    {{ getFormGroup(i).get('address_label')?.value }}
+                  </p>
+                }
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <!-- Operational & is_primary Toggles -->
+              <div class="flex items-center gap-4">
+                <app-toggleswitch
+                  formControlName="operational_flag"
+                  label="Operational"
+                  size="sm"
+                ></app-toggleswitch>
+
+                <app-toggleswitch
+                  formControlName="is_primary"
+                  label="Mark as Primary"
+                  size="sm"
+                  (change)="setPrimary(i)"
+                ></app-toggleswitch>
+              </div>
+
+              @if (addressesArray.length > 1) {
+                <button
+                  type="button"
+                  (click)="removeAddress(i)"
+                  class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer"
+                  title="Remove this location"
+                >
+                  <span class="text-base leading-none">✕</span>
+                  <span class="hidden sm:inline">Delete</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Subsection 1: Type & Friendly Label -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 1. address_type -->
+            <div>
+              <app-dropdown
+                label="Address Type *"
+                [options]="addressTypeOptions"
+                formControlName="address_type"
+                placeholder="Select address classification"
+                helperText="Registered office, Corporate office, GST place, etc."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- 2. address_label -->
+            <div>
+              <app-inputbox
+                label="Location Label / Branch Name"
+                formControlName="address_label"
+                placeholder="e.g. Mumbai Head Office"
+                helperText="Tenant-friendly label; not part of the postal address."
+              ></app-inputbox>
+            </div>
+          </div>
+
+          <!-- Subsection 2: Premise, Floor & Street Building -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 3. care_of_name -->
+            <div>
+              <app-inputbox
+                label="Care of (C/O) / Premises Holder"
+                formControlName="care_of_name"
+                placeholder="e.g. C/O Trade Tower Mgmt"
+                helperText="Premises holder if legally required."
+              ></app-inputbox>
+            </div>
+
+            <!-- 4. unit_flat_office_no -->
+            <div>
+              <app-inputbox
+                label="Unit / Flat / Office No."
+                formControlName="unit_flat_office_no"
+                placeholder="e.g. Suite 402"
+              ></app-inputbox>
+            </div>
+
+            <!-- 5. floor -->
+            <div>
+              <app-inputbox
+                label="Floor / Level"
+                formControlName="floor"
+                placeholder="e.g. 4th Floor"
+                helperText="Floor/level text format."
+              ></app-inputbox>
+            </div>
+
+            <!-- 6. building_premise_name -->
+            <div>
+              <app-inputbox
+                label="Building / Premise Name"
+                formControlName="building_premise_name"
+                placeholder="e.g. Mulyank Financial Tower"
+              ></app-inputbox>
+            </div>
+
+            <!-- 7. plot_house_number -->
+            <div>
+              <app-inputbox
+                label="Plot / House Number"
+                formControlName="plot_house_number"
+                placeholder="e.g. Plot C-54"
+              ></app-inputbox>
+            </div>
+
+            <!-- 8. street_road -->
+            <div class="md:col-span-2">
+              <app-inputbox
+                label="Street / Road / Lane"
+                formControlName="street_road"
+                placeholder="e.g. Bandra-Kurla Complex Road"
+              ></app-inputbox>
+            </div>
+
+            <!-- 9. locality_area -->
+            <div>
+              <app-inputbox
+                label="Locality / Sector / Area"
+                formControlName="locality_area"
+                placeholder="e.g. Bandra East"
+              ></app-inputbox>
+            </div>
+
+            <!-- 10. landmark -->
+            <div>
+              <app-inputbox
+                label="Landmark"
+                formControlName="landmark"
+                placeholder="e.g. Opposite National Stock Exchange"
+                helperText="Landmark used for field operations."
+              ></app-inputbox>
+            </div>
+          </div>
+
+          <!-- Subsection 3: Jurisdiction, City, District & Postal -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 11. village_town_city -->
+            <div>
+              <app-inputbox
+                label="City / Town / Village *"
+                formControlName="village_town_city"
+                placeholder="e.g. Mumbai"
+                [required]="true"
+              ></app-inputbox>
+            </div>
+
+            <!-- 12. subdistrict_tehsil_taluka -->
+            <div>
+              <app-inputbox
+                label="Taluka / Tehsil / Mandal"
+                formControlName="subdistrict_tehsil_taluka"
+                placeholder="e.g. Bandra"
+              ></app-inputbox>
+            </div>
+
+            <!-- 13. district -->
+            <div>
+              <app-inputbox
+                label="District *"
+                formControlName="district"
+                placeholder="e.g. Mumbai Suburban"
+                helperText="District for legal jurisdiction."
+                [required]="true"
+              ></app-inputbox>
+            </div>
+
+            <!-- 14. post_office_name -->
+            <div>
+              <app-inputbox
+                label="Post Office Name"
+                formControlName="post_office_name"
+                placeholder="e.g. BKC Post Office"
+              ></app-inputbox>
+            </div>
+
+            <!-- 15. state_ut_code -->
+            <div>
+              <app-dropdown
+                label="State / Union Territory *"
+                [options]="stateOptions"
+                formControlName="state_ut_code"
+                placeholder="Select State/UT"
+                helperText="Controlled India State/UT code."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- 16. pin_code -->
+            <div>
+              <app-inputbox
+                label="PIN Code (6 Digits) *"
+                formControlName="pin_code"
+                placeholder="e.g. 400051"
+                helperText="Six-digit India PIN (preserves leading zero)."
+                [required]="true"
+              ></app-inputbox>
+            </div>
+
+            <!-- digipin -->
+            <div>
+              <app-inputbox
+                label="India Post DIGIPIN"
+                formControlName="digipin"
+                placeholder="e.g. 400053-MUM-01"
+                helperText="India Post DIGIPIN where obtained."
+              ></app-inputbox>
+            </div>
+
+            <!-- 17. country_code -->
+            <div>
+              <app-dropdown
+                label="Country Code *"
+                [options]="countryOptions"
+                formControlName="country_code"
+                helperText="India rules require IN in version 1."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+          </div>
+
+          <!-- Subsection 4: Geo-coordinates & Document Proof (18, 19, 21) -->
+          <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+              Geographic Coordinates (WGS84) & Document Reference
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- 18. latitude -->
+              <div>
+                <app-inputbox
+                  label="Latitude (-90 to +90)"
+                  type="number"
+                  formControlName="latitude"
+                  placeholder="e.g. 19.065700"
+                  helperText="WGS84 latitude."
+                ></app-inputbox>
+              </div>
+
+              <!-- 19. longitude -->
+              <div>
+                <app-inputbox
+                  label="Longitude (-180 to +180)"
+                  type="number"
+                  formControlName="longitude"
+                  placeholder="e.g. 72.868700"
+                  helperText="WGS84 longitude."
+                ></app-inputbox>
+              </div>
+
+              <!-- geocode_source -->
+              <div>
+                <app-dropdown
+                  label="Geocode Source"
+                  [options]="geocodeSourceOptions"
+                  formControlName="geocode_source"
+                  placeholder="Select source"
+                  helperText="e.g. Google Maps, Survey"
+                ></app-dropdown>
+              </div>
+
+              <!-- geocode_accuracy_metres -->
+              <div>
+                <app-inputbox
+                  label="Accuracy (Metres)"
+                  type="number"
+                  formControlName="geocode_accuracy_metres"
+                  placeholder="e.g. 10.5"
+                  helperText="Claimed positional accuracy."
+                ></app-inputbox>
+              </div>
+            </div>
+          </div>
+        </div>
+      </app-card>
+    }
+  </div>
+
+  <!-- Add Another Address Button -->
+  <div class="flex justify-center pt-2">
+    <button
+      type="button"
+      (click)="addAddress()"
+      class="px-5 py-2.5 rounded-xl border-2 border-dashed border-teal-300 hover:border-teal-600 bg-teal-50/50 hover:bg-teal-50 text-teal-700 font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+    >
+      <span class="text-lg leading-none">+</span>
+      <span>Add Another Operating Address / Branch</span>
+    </button>
+  </div>
+</div>

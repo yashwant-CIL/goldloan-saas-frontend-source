@@ -1,0 +1,29 @@
+@use '../../../../styles/variables.scss' as *;
+
+.btn-primary {
+  background-color: $maker-blue-primary;
+  &:hover {
+    background-color: $maker-blue-dark;
+  }
+}
+
+.btn-secondary {
+  background-color: $maker-gray;
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.btn-danger {
+  background-color: $maker-red-primary;
+  &:hover {
+    background-color: $maker-red-dark;
+  }
+}
+
+.btn-success {
+  background-color: $maker-green-primary;
+  &:hover {
+    background-color: $maker-green-dark;
+  }
+}

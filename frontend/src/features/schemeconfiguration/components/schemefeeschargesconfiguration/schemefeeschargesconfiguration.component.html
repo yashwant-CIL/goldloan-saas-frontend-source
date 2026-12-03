@@ -1,0 +1,246 @@
+<div class="flex flex-col gap-6 w-full h-full p-6 md:p-8 overflow-y-auto bg-gray-50">
+  <!-- Section 1: Configuration Form -->
+  <app-card
+    title="Fees & Charges"
+    subtitle="Configure processing fees, charges, and other applicable fees"
+    [formGroup]="feesForm"
+  >
+    <!-- Header Badge -->
+    <div card-actions class="flex items-center gap-2">
+      <span
+        class="bg-amber-100 text-amber-700 text-xs font-medium px-3 py-1 rounded-full border border-amber-200"
+      >
+        Charges Structure
+      </span>
+      <img [src]="IMAGES.INFO_GRAY" class="w-4 h-4 cursor-pointer" alt="Info" />
+    </div>
+
+    <!-- Form Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <!-- Row 1 -->
+      <app-inputbox
+        label="Charges Name"
+        formControlName="chargesName"
+        placeholder="Enter Charges Name"
+        helperText="Example: Processing Fee, Renewal Fee"
+        [required]="true"
+        [error]="getErrorMessage('chargesName')"
+      >
+      </app-inputbox>
+
+      <app-dropdown
+        label="Charges Type"
+        [options]="chargeTypes"
+        formControlName="chargesType"
+        [required]="true"
+        placeholder="Select charges type"
+        helperText="The charge depends on loan amount or is fixed. Options: Amount-Dependent / Amount-Independent"
+        [error]="getErrorMessage('chargesType')"
+      >
+      </app-dropdown>
+
+      <!-- Row 2 -->
+      <app-dropdown
+        label="Calculation Basis"
+        [options]="calcBasisOptions"
+        formControlName="calculationBasis"
+        [required]="true"
+        placeholder="Select Calculation Basis"
+        helperText="Fixed Amount / % of Loan Amount / % of Outstanding Principal"
+        [error]="getErrorMessage('calculationBasis')"
+      >
+      </app-dropdown>
+
+      <app-inputbox
+        label="Charge Value"
+        formControlName="chargeValue"
+        placeholder="1.0"
+        rightIcon="%"
+        type="number"
+        helperText="Actual value of fee. Can be amount or percentage depending on Calculation Basis."
+        [required]="true"
+        [error]="getErrorMessage('chargeValue')"
+      >
+      </app-inputbox>
+
+      <!-- Row 3 -->
+      <div>
+        <span class="block text-sm font-medium text-gray-700 mb-1">Charges Range</span>
+        <div class="grid grid-cols-2 gap-4">
+          <app-inputbox
+            formControlName="minCharge"
+            placeholder="Min ₹ 250"
+            leftIcon="₹"
+            [required]="true"
+            type="number"
+            [error]="getErrorMessage('minCharge')"
+          >
+          </app-inputbox>
+          <app-inputbox
+            formControlName="maxCharge"
+            placeholder="Max ₹ 500000"
+            leftIcon="₹"
+            [required]="true"
+            type="number"
+            [error]="getErrorMessage('maxCharge')"
+          >
+          </app-inputbox>
+        </div>
+        <p class="mt-1 text-xs text-gray-500">Minimum and maximum charges limits</p>
+      </div>
+
+      <app-dropdown
+        label="Applicability"
+        [options]="applicabilityOptions"
+        formControlName="applicability"
+        [required]="true"
+        placeholder="Select Applicability type"
+        helperText="When the charge applies. Options: New Loan / Renewal / Both"
+        [error]="getErrorMessage('applicability')"
+      >
+      </app-dropdown>
+
+      <!-- Row 4 -->
+      <app-dropdown
+        label="Waiver Mode"
+        [options]="waiverModeOptions"
+        formControlName="waiverMode"
+        [required]="true"
+        placeholder="Select waiver option"
+        helperText="Charges can be waived for special schemes. Options: Yes / No"
+        [error]="getErrorMessage('waiverMode')"
+      >
+      </app-dropdown>
+
+      <app-dropdown
+        label="Waiver Type"
+        [options]="waiverTypeOptions"
+        formControlName="waiverType"
+        [required]="true"
+        placeholder="Select waiver Type"
+        helperText="Options: Numeric / Percentage"
+        [error]="getErrorMessage('waiverType')"
+      >
+      </app-dropdown>
+
+      <!-- Row 5 -->
+      <app-inputbox
+        label="Waiver Limit"
+        formControlName="waiverLimit"
+        placeholder="200"
+        [leftIcon]="waiverLimitIcon.left"
+        [rightIcon]="waiverLimitIcon.right"
+        type="number"
+        helperText="Type: Numeric / Percentage Description: Maximum allowable waiver."
+        [required]="true"
+        [error]="getErrorMessage('waiverLimit')"
+      >
+      </app-inputbox>
+
+      <app-dropdown
+        label="GST / Taxes Applicable"
+        [options]="gstOptions"
+        formControlName="gstApplicable"
+        [required]="true"
+        placeholder="Select GST / Taxes Applicable"
+        helperText="Options: Yes / No"
+        [error]="getErrorMessage('gstApplicable')"
+      >
+      </app-dropdown>
+    </div>
+
+    <!-- Row 6: Full Width Notes -->
+    <div class="mb-8">
+      <app-inputbox
+        label="Notes / Description"
+        formControlName="notes"
+        placeholder="Add Note / Description"
+        helperText="Description: Optional explanation or internal notes. Example: RBI guideline reference, internal policy"
+      >
+      </app-inputbox>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end gap-4 mt-6">
+      <button
+        type="button"
+        (click)="onAddMore()"
+        class="bg-amber-500 hover:bg-amber-600 text-white font-medium py-2 px-4 rounded-md shadow-sm flex items-center gap-2 transition-colors"
+      >
+        <img [src]="IMAGES.PLUS_WHITE" alt="plus" class="w-4 h-4" />
+        Add More Charges
+      </button>
+
+      <button
+        (click)="onSave()"
+        class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md shadow-sm flex items-center gap-2 transition-colors"
+      >
+        <img [src]="IMAGES.CHECK_CIRCLE" alt="checkcircle" class="w-5 h-5" />
+        Save Charges
+      </button>
+    </div>
+  </app-card>
+
+  <!-- Section 2: Preview Table -->
+  <app-card title="Fees & Charges (Preview)">
+    <div class="overflow-x-auto -mx-6 px-6 pb-2">
+      <!-- Negative margin to flush with card edges if desired, but padding seems standard in card -->
+      <table class="w-full min-w-max text-left border-collapse">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="py-3 pr-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              EMI No.
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Charges Name
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Charges Type
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Calculation Basis
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Charge Value
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Charges Range
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Applicability
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Waiver Mode
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Waiver Type
+            </th>
+            <th class="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Waiver Limit
+            </th>
+            <th class="py-3 pl-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              GST / Taxes Applicable
+            </th>
+          </tr>
+        </thead>
+        <tbody class="text-sm text-gray-700">
+          @for (charge of chargesList; track charge.id) {
+            <tr class="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+              <td class="py-3 pr-4 text-gray-500">{{ charge.id }}.</td>
+              <td class="py-3 px-4 font-medium">{{ charge.name }}</td>
+              <td class="py-3 px-4">{{ charge.type }}</td>
+              <td class="py-3 px-4">{{ charge.basis }}</td>
+              <td class="py-3 px-4">{{ charge.value }}</td>
+              <td class="py-3 px-4">{{ charge.range }}</td>
+              <td class="py-3 px-4">{{ charge.applicability }}</td>
+              <td class="py-3 px-4">{{ charge.waiverMode }}</td>
+              <td class="py-3 px-4">{{ charge.waiverType }}</td>
+              <td class="py-3 px-4">{{ charge.waiverLimit }}</td>
+              <td class="py-3 pl-4">{{ charge.gst }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </app-card>
+</div>

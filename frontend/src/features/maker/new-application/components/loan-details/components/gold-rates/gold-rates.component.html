@@ -1,0 +1,43 @@
+<app-card title="Today's Gold Rates" [icon]="img.GRAPH_BLUE" [compact]="true">
+  <div class="space-y-2">
+    <div class="flex justify-between items-center group cursor-default">
+      <span class="text-gray-600 font-medium">24K Gold:</span>
+      <div class="text-right">
+        <div class="font-bold text-gray-900">
+          {{ rates().rate24k | currency: 'INR' : 'symbol' : '1.0-0' }}/g
+        </div>
+        <!-- <div class="text-xs font-semibold" [class.text-green-600]="rates().trend24k >= 0" [class.text-red-500]="rates().trend24k < 0">
+                    {{rates().trend24k >= 0 ? '↑' : '↓'}} {{rates().trend24k | currency:'INR':'symbol':'1.0-0'}}
+                </div> -->
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center group cursor-default">
+      <span class="text-gray-600 font-medium">22K Gold:</span>
+      <div class="text-right">
+        <div class="font-bold text-amber-600">
+          {{ rates().rate22k | currency: 'INR' : 'symbol' : '1.0-0' }}/g
+        </div>
+        <!-- <div class="text-xs font-semibold" [class.text-green-600]="rates().trend22k >= 0" [class.text-red-500]="rates().trend22k < 0">
+                     {{rates().trend22k >= 0 ? '↑' : '↓'}} {{rates().trend22k | currency:'INR':'symbol':'1.0-0'}}
+                 </div> -->
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center group cursor-default">
+      <span class="text-gray-600 font-medium">18K Gold:</span>
+      <div class="text-right">
+        <div class="font-bold text-gray-900">
+          {{ rates().rate18k | currency: 'INR' : 'symbol' : '1.0-0' }}/g
+        </div>
+        <!-- <div class="text-xs font-semibold" [class.text-green-600]="rates().trend18k >= 0" [class.text-red-500]="rates().trend18k < 0">
+                     {{rates().trend18k >= 0 ? '↑' : '↓'}} {{rates().trend18k | currency:'INR':'symbol':'1.0-0'}}
+                 </div> -->
+      </div>
+    </div>
+
+    <!-- <div class="pt-3 mt-2 border-t border-gray-100 text-center">
+             <span class="text-xs text-gray-400">Last updated: {{rates().lastUpdated}}</span>
+         </div> -->
+  </div>
+</app-card>

@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* Custom scrollbar for multi-chip container if needed */
+.chip-container::-webkit-scrollbar {
+  height: 4px;
+}
+
+.chip-container::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}

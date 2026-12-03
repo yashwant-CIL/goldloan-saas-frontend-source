@@ -1,0 +1,249 @@
+.not-found-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e9fdff 0%, #d4f5f7 50%, #c4eef1 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 2rem;
+
+  .not-found-content {
+    text-align: center;
+    max-width: 800px;
+    z-index: 10;
+    animation: fadeInUp 0.8s ease-out;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Illustration
+.illustration-wrapper {
+  margin-bottom: 2rem;
+
+  .error-illustration {
+    max-width: 100%;
+    width: 500px;
+    height: auto;
+    filter: drop-shadow(0 20px 40px rgba(49, 209, 214, 0.2));
+    animation: float 6s ease-in-out infinite;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+// Text Content
+.text-content {
+  animation: fadeInUp 0.8s ease-out 0.2s backwards;
+
+  .error-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1a365d;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #31d1d6, #45a3fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .error-message {
+    font-size: 1.125rem;
+    color: #4a5568;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+// Action Buttons
+.action-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    border: none;
+
+    &-primary {
+      background: linear-gradient(135deg, #31d1d6 0%, #45a3fa 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(49, 209, 214, 0.4);
+
+      &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(49, 209, 214, 0.5);
+      }
+    }
+
+    &-secondary {
+      background: white;
+      color: #31d1d6;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border: 2px solid #31d1d6;
+
+      &:hover {
+        background: #31d1d6;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(49, 209, 214, 0.3);
+      }
+    }
+  }
+}
+
+// Floating Shapes
+.floating-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+
+  .shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.4;
+
+    &-1 {
+      width: 300px;
+      height: 300px;
+      background: linear-gradient(135deg, #31d1d6, #45a3fa);
+      top: -100px;
+      left: -100px;
+      animation: pulse 8s ease-in-out infinite;
+    }
+
+    &-2 {
+      width: 200px;
+      height: 200px;
+      background: linear-gradient(135deg, #7b6ed6, #45a3fa);
+      bottom: -50px;
+      right: -50px;
+      animation: pulse 6s ease-in-out infinite 1s;
+    }
+
+    &-3 {
+      width: 150px;
+      height: 150px;
+      background: linear-gradient(135deg, #8aebd6, #31d1d6);
+      top: 50%;
+      left: 5%;
+      animation: float 10s ease-in-out infinite;
+    }
+
+    &-4 {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #f7be86, #f79244);
+      top: 20%;
+      right: 10%;
+      animation: float 8s ease-in-out infinite 2s;
+    }
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+
+  50% {
+    transform: scale(1.1);
+    opacity: 0.2;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .illustration-wrapper .error-illustration {
+    width: 350px;
+  }
+
+  .text-content {
+    .error-title {
+      font-size: 2rem;
+    }
+
+    .error-message {
+      font-size: 1rem;
+    }
+  }
+
+  .action-buttons .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .floating-shapes {
+    .shape-1 {
+      width: 200px;
+      height: 200px;
+    }
+
+    .shape-2 {
+      width: 150px;
+      height: 150px;
+    }
+
+    .shape-3,
+    .shape-4 {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .illustration-wrapper .error-illustration {
+    width: 280px;
+  }
+
+  .text-content .error-title {
+    font-size: 1.5rem;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    align-items: center;
+
+    .btn {
+      width: 100%;
+      max-width: 250px;
+      justify-content: center;
+    }
+  }
+}

@@ -1,0 +1,416 @@
+<main
+  class="min-h-screen bg-white p-4 md:p-8 space-y-3 md:space-y-6 font-sans selection:bg-indigo-100"
+>
+  <div class="w-full space-y-4">
+    <!-- Breadcrumb -->
+    <app-breadcrumb [items]="breadcrumbPath()"></app-breadcrumb>
+
+    <!-- Header Section -->
+    <header>
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-[#051846] tracking-tight">
+            Income Slabs Configuration
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-slate-500 font-normal">
+            Define and manage income brackets used across loan qualification algorithms.
+          </p>
+        </div>
+        <!-- <div class="flex flex-col">
+          <app-button
+            label="Add Option"
+            [isFullWidth]="true"
+            [icon]="img.PLUS"
+            [iconColor]="'#FFFFFF'"
+            [iconSize]="' !w-3 !h-3 mt-1 '"
+            className="!bg-[#051846] text-white"
+            (action)="saveIncomeSlab()"
+          >
+          </app-button>
+        </div> -->
+      </div>
+    </header>
+  </div>
+  <app-card custom-card bodyClassName=" !p-3 md:!p-6">
+    <!-- <div  class="border border-gray-300 p-4 rounded-xl shadow-md"> -->
+
+    <div class="flex items-center mb-4 gap-1">
+      <app-icon [src]="img.HOLLOW_ROUNDED_PLUS" className="w-4 h-4"></app-icon>
+      <h2 class="text-lg font-medium text-[#051846]">Add New Income Slab</h2>
+    </div>
+
+    <form [formGroup]="incomeSlabForm">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 md:gap-3 items-center">
+        <div>
+          <app-inputbox
+            [size]="'sm'"
+            formControlName="slabLabel"
+            appTextTransform="title"
+            [required]="true"
+            label="Slab Name"
+            placeholder="e.g., Middle Income Tier 1"
+            [error]="getError('slabLabel')"
+          >
+          </app-inputbox>
+        </div>
+
+        <div>
+          <!-- <app-inputbox
+            formControlName="income_slab_code"
+            [size]="'sm'"
+            [required]="true"
+            label="Slab Code"
+            placeholder="e.g. INC_001"
+            [error]="getError('income_slab_code')"
+          >
+          </app-inputbox> -->
+
+          <div>
+            <label for="dial_code" class="mb-1.5 block text-sm font-medium text-slate-700">
+              Slab Code <span class="text-red-500">*</span>
+            </label>
+
+            <div class="flex h-10 overflow-hidden rounded-lg border border-slate-200 bg-white">
+              <!-- Prefix -->
+              <div
+                class="flex items-center border-r border-slate-200 bg-slate-100 px-4 text-sm font-medium text-slate-500"
+              >
+                INC_
+              </div>
+
+              <!-- Input -->
+              <input
+                type="text"
+                inputmode="numeric"
+                min="1"
+                max="999"
+                formControlName="income_slab_code"
+                placeholder="e.g. 001"
+                class="flex-1 border-0 px-3 text-sm text-slate-800 outline-none focus:ring-0"
+              />
+            </div>
+
+            @if (getError('income_slab_code'); as error) {
+              <p class="mt-1 text-sm text-red-600">
+                {{ error }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <div>
+          <app-inputbox
+            formControlName="min_income"
+            [size]="'sm'"
+            type="number"
+            label="Min Income(₹)"
+            [required]="true"
+            placeholder="₹ 50000"
+            [error]="getError('min_income')"
+          >
+          </app-inputbox>
+        </div>
+
+        <div>
+          <app-inputbox
+            formControlName="max_income"
+            [size]="'sm'"
+            [required]="true"
+            type="number"
+            label="Max Income(₹)"
+            placeholder="₹ 80000"
+            [error]="getError('max_income')"
+          >
+          </app-inputbox>
+        </div>
+
+        <div>
+          <p class="text-sm font-medium text-gray-700 mb-1 flex">Status</p>
+
+          <div class="flex gap-1">
+            <app-toggleswitch formControlName="status"> </app-toggleswitch>
+            <span
+              class="text-sm font-medium"
+              [ngClass]="{
+                'text-blue-900': statusControl?.value,
+                'text-gray-500': !statusControl?.value,
+              }"
+            >
+              {{ statusControl?.value ? 'Active' : 'Inactive' }}</span
+            >
+          </div>
+        </div>
+
+        <div class="flex gap-4 items-center justify-between">
+          <div class="w-full flex flex-col">
+            <app-button
+              [label]="isEditMode ? 'Update Option' : 'Save Option'"
+              [isFullWidth]="true"
+              className="!bg-[#051846] text-white"
+              [disabled]="formInvalid()"
+              (action)="saveIncomeSlab()"
+            >
+            </app-button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </app-card>
+  <app-card [bodyClassName]="'!p-0 '" [className]="'!border-none '" [customCard]="true">
+    <div
+      class="flex flex-col md:flex-row items-center justify-between px-5 py-4 bg-[#F8F9FB80] border-b border-gray-200"
+    >
+      <div class="flex items-center gap-3">
+        <h2 class="text-lg font-semibold items-center flex gap-1 text-[#051846]">
+          <span class="flex items-center justify-center h-4 w-4 rounded-xs border border-gray-700">
+            <app-icon [src]="img.LIST" className="w-3 h-3"></app-icon> </span
+          >Existing Income Slabs
+        </h2>
+        <span class="text-sm text-gray-500 bg-gray-100 font-medium px-3 py-1 rounded-full"
+          >{{ incomeSlabs().length }} item</span
+        >
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- Search -->
+        <app-inputbox
+          placeholder="Search Income Slabs"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchInput()"
+          (keyup.enter)="onSearchTable()"
+          [leftIcon]="img.SEARCH_ICON"
+          [size]="'sm'"
+        >
+        </app-inputbox>
+
+        <!-- Export -->
+        <button
+          class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50"
+        >
+          <app-icon [src]="img.DOWNLOAD_GRAY" className="w-4 h-4"></app-icon>
+        </button>
+
+        <!-- Filter -->
+        <button
+          class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50"
+        >
+          <app-icon [src]="img.HORIZONTAL_LINES_PYRAMID" className="w-4 h-4"></app-icon>
+        </button>
+      </div>
+    </div>
+    @if (searchTerm.length > 0) {
+      <div class="flex items-center justify-between gap-2 mb-4 px-6 py-2 bg-[#DBEAFE]">
+        <div class="gap-2 flex flex-wrap items-center">
+          <span class="text-sm text-[#1D4ED8] flex items-center gap-1">
+            <app-icon [src]="img.FILTER_GRAY" className="w-3 h-3" [color]="'#60A5FA'"></app-icon>
+            Filtering by:
+          </span>
+
+          <!-- @for (col of matchedColumns(); track col.key; let last = $last) { -->
+          <span
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 font-medium text-[#1E40AF] text-xs"
+          >
+            Search: {{ searchTerm }}
+
+            <button
+              type="button"
+              (click)="clearSearch()"
+              class="ml-1 flex items-center justify-center"
+            >
+              <app-icon [src]="img.CROSS" className="w-2 h-2" [color]="'#2563EB'"></app-icon>
+            </button>
+          </span>
+
+          <!-- @if (!last) { -->
+          <!-- <app-icon [src]="img.RIGHT_ARROW" className="w-3 h-3" [color]="'#2563EB'"></app-icon> -->
+          <!-- } -->
+          <!-- } -->
+        </div>
+
+        <button
+          type="button"
+          (click)="clearSearch()"
+          class="ml-2 text-sm underline text-blue-600 hover:underline whitespace-nowrap"
+        >
+          Clear all filters
+        </button>
+      </div>
+    }
+    <!-- HEADER ACTIONS -->
+
+    <!-- TABLE -->
+    <div class="rounded-b-2xl overflow-hidden">
+      <!-- @if (incomeSlabList$ | async; as rows) { -->
+      @if (searchIncSlab().length === 0) {
+        <div class="flex flex-col items-center justify-center py-16 border-t border-gray-200">
+          <!-- <app-icon
+          [src]="img.EMPTY_BOX"
+          class="w-14 h-14 mb-4 opacity-60">
+        </app-icon> -->
+
+          <h3 class="text-base font-semibold text-gray-700">No Income Slabs Found</h3>
+
+          <p class="mt-1 text-sm text-gray-500">There are no income slab records available.</p>
+        </div>
+      } @else {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="searchIncSlab()"
+          [colTemplates]="{
+            dragTpl: dragTpl,
+            slabLabelTpl: slabLabelTpl,
+            systemCodeTpl: systemCodeTpl,
+            incomRangeTpl: incomRangeTpl,
+            statusTpl: statusTpl,
+            lastUpdatedTpl: lastUpdatedTpl,
+            createdByTpl: createdByTpl,
+            actionsTpl: actionsTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+      <!-- } -->
+      <ng-template #dragTpl>
+        <div class="flex justify-center cursor-move">
+          <app-icon [src]="img.DRAG_DOTS" className="w-4 h-4"></app-icon>
+        </div>
+      </ng-template>
+
+      <!-- OPTION NAME -->
+      <ng-template #slabLabelTpl let-value>
+        <span class="text-sm font-medium text-gray-900 capitalize">
+          {{ value }}
+        </span>
+      </ng-template>
+
+      <ng-template #incomRangeTpl let-row="row">
+        <span class="text-sm text-gray-500">
+          {{ row.min_income | currency: 'INR' : 'symbol' : '1.0-0' }} -
+          {{ row.max_income | currency: 'INR' : 'symbol' : '1.0-0' }}
+        </span>
+      </ng-template>
+
+      <!-- SYSTEM CODE -->
+      <ng-template #systemCodeTpl let-value>
+        <span class="text-sm text-gray-700"> {{ value }} </span>
+      </ng-template>
+
+      <!-- STATUS -->
+      <ng-template #statusTpl let-value>
+        <span
+          class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
+          [ngClass]="{
+            'bg-green-50 border-green-200 text-green-700': value,
+            'bg-gray-100 border-gray-300 text-gray-600': !value,
+          }"
+        >
+          <span
+            class="w-2 h-2 rounded-full"
+            [ngClass]="{
+              'bg-green-500': value,
+              'bg-gray-500': !value,
+            }"
+          ></span>
+
+          {{ value ? 'Active' : ('Inactive' | titlecase) }}
+        </span>
+      </ng-template>
+
+      <!-- LAST UPDATED -->
+      <ng-template #lastUpdatedTpl let-row="row">
+        <div class="flex flex-col">
+          <span class="text-sm font-medium text-gray-900">
+            {{ row.last_updated_by }}
+          </span>
+
+          <span class="text-xs text-gray-500 font-medium">
+            {{ row.last_updated_on | date: 'MMM dd, yyyy, hh:mm:ss a' }}
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template #createdByTpl let-row="row">
+        <div class="flex flex-col">
+          <span class="text-sm font-medium text-gray-900">
+            {{ row.created_by }}
+          </span>
+
+          <span class="text-xs text-gray-500 font-medium">
+            {{ row.created_on | date: 'MMM dd, yyyy, hh:mm:ss a' }}
+          </span>
+        </div>
+      </ng-template>
+
+      <!-- ACTIONS -->
+
+      <ng-template #actionsTpl let-row="row">
+        <div class="flex items-center justify-center gap-4">
+          <!-- Edit -->
+          <!-- 
+          <app-button
+            className=" !p-0 !bg-white !border-none !focus:outline-none focus:!ring-none"
+            (action)="editIncomeSlab(row)"
+          > -->
+          <app-icon
+            (click)="editIncomeSlab(row)"
+            [src]="img.HOLLOW_PENCIL"
+            alt="Edit"
+            [color]="'#10B981'"
+            class="w-4 h-4"
+          />
+          <!-- </app-button> -->
+
+          <!-- <app-button className=" !p-0 !bg-white !border-none !focus:outline-none focus:!ring-none"> -->
+          <app-icon
+            (click)="toggleIncomeSlabStatus(row)"
+            [src]="row.status ? img.BAN : img.RIGHT_HOLOW_ROUND_TICK"
+            [color]="'#45464F'"
+            alt="View"
+            class="w-4 h-4"
+          />
+          <!-- </app-button> -->
+
+          <!-- <app-button
+            
+            className=" !p-0 !bg-white !border-none !focus:outline-none focus:!ring-none"
+          > -->
+          <app-icon
+            (click)="deleteIncomeSlab(row)"
+            [src]="img.HOLLOW_DELETE"
+            [color]="'#BA1A1A'"
+            alt="View"
+            class="w-4 h-4"
+          />
+          <!-- </app-button> -->
+        </div>
+      </ng-template>
+      <!-- PAGINATION -->
+      <div
+        class="px-5 py-4 border-t border-gray-200 flex items-center justify-between flex-wrap gap-4"
+      >
+        <div class="text-sm text-gray-500">Showing 1 to 4 of 4 entries</div>
+
+        <div class="flex items-center gap-2">
+          <button
+            class="px-4 h-8 rounded-lg border border-gray-300 text-sm text-gray-400 cursor-not-allowed"
+          >
+            Prev
+          </button>
+
+          <button class="w-8 h-8 rounded-lg bg-[#0F2B6B] text-white text-sm font-medium">1</button>
+
+          <button
+            class="px-4 h-8 rounded-lg border border-gray-300 text-sm text-gray-400 cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </app-card>
+</main>
+
+<app-confirmation-modal></app-confirmation-modal>

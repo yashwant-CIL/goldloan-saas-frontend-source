@@ -1,0 +1,68 @@
+<div
+  class="relative flex items-center justify-center bg-gray-50 mx-auto rounded-xl border border-gray-200 shadow-md overflow-hidden transition-all duration-200"
+  [ngClass]="customClass() ? customClass() : '  '"
+>
+  <!-- PDF -->
+  @if (fileType() === 'pdf' || pdfConfig()) {
+    <div class="w-full overflow-auto flex flex-col justify-center">
+      <canvas #pdfCanvas class="w-[100%] h-auto object-contain shadow-sm rounded-md"></canvas>
+    </div>
+  }
+
+  <!-- <div
+  class="w-full overflow-auto flex flex-col justify-center"
+  [class.hidden]="fileType() !== 'pdf' && !(pdfConfig() && pdfData())"
+>
+  <canvas
+    #pdfCanvas
+    class="w-[100%] h-auto object-contain shadow-sm rounded-md"
+  ></canvas>
+</div> -->
+
+  <!-- IMAGE -->
+  @else if (fileType() === 'image') {
+    <div class="w-full overflow-auto flex flex-col w-[80%] justify-center">
+      <img
+        [src]="fileUrl()!"
+        alt="preview"
+        class="w-[100%] h-[100%] object-contain rounded-lg shadow-sm"
+      />
+    </div>
+  }
+
+  <!-- VIDEO -->
+  @else if (fileType() === 'video') {
+    <video controls class="max-w-full max-h-full rounded-lg shadow-sm">
+      <source [src]="fileUrl()!" type="video/mp4" />
+    </video>
+  }
+
+  <!-- DOCX -->
+  @else if (fileType() === 'docx') {
+    <div class="w-full overflow-auto flex flex-col justify-center">
+      <div #docxContainer class="docx-wrapper bg-white shadow-lg rounded-lg p-4"></div>
+    </div>
+  }
+
+  <!-- UNSUPPORTED -->
+  @else if (fileType() !== 'docx' || fileType() !== 'image' || fileType() !== 'pdf') {
+    <div class="flex flex-col items-center justify-center text-gray-500 text-sm">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-10 h-10 mb-2 text-gray-400"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M7 7h10M7 11h10M7 15h6M4 4h16v16H4z"
+        />
+      </svg>
+
+      <p>Unsupported file</p>
+    </div>
+  }
+</div>

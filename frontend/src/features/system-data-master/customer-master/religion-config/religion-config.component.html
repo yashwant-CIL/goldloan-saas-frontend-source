@@ -1,0 +1,102 @@
+<main class="min-h-screen bg-white p-8 space-y-6 font-sans selection:bg-indigo-100">
+  <div class="w-full space-y-4">
+    <!-- Breadcrumb -->
+    <app-breadcrumb [items]="breadcrumbPath()"></app-breadcrumb>
+
+    <!-- Header Section -->
+    <header>
+      <h1 class="text-2xl sm:text-3xl font-bold text-[#051846] tracking-tight">
+        Religion Configuration
+      </h1>
+      <p class="mt-1 text-sm sm:text-base text-slate-500 font-normal">
+        Manage master data options for Religion Configuration.
+      </p>
+    </header>
+  </div>
+  <!-- Workspace Container Card -->
+
+  <!-- Inner Presentational View -->
+  <!-- @if(qualificationList$ | async; as list){ -->
+
+  <app-card
+    [bodyClassName]="'!p-0  flex items-center justify-center !w-full bg-slate-50  !p-0'"
+    [customCard]="true"
+  >
+    <!-- <div class="flex items-center justify-center min-full w-full bg-slate-50">
+      Main Container Box -->
+    <div
+      class="w-full bg-white rounded-xl p-12 flex flex-col items-center justify-center relative overflow-hidden"
+    >
+      <!-- Subtle Background Gradients to match the image corners -->
+      <div
+        class="absolute -top-24 -right-24 w-64 h-64 bg-amber-100/50 rounded-full blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute -bottom-24 -left-24 w-64 h-64 bg-slate-200 rounded-full blur-3xl pointer-events-none"
+      ></div>
+
+      <!-- Decorative Illustration Area -->
+      <div class="relative w-48 h-48 mb-6 flex items-center justify-center">
+        <!-- Outer circular ring wrapper -->
+        <!-- <div class="w-40 h-40 rounded-full bg-indigo-50/50 flex items-center justify-center"> -->
+        <!-- Center blue circle -->
+        <div class="w-34 h-34 rounded-full bg-[#E1E2E4] flex items-center justify-center">
+          <!-- Center Cap Icon -->
+          <app-icon [src]="img.HAND_PRAYING" className="w-16 h-16"></app-icon>
+        </div>
+        <!-- </div> -->
+      </div>
+
+      <!-- Heading Text -->
+      <h2 class="text-xl md:text-2xl font-semibold text-[#051846] mb-3 tracking-tight font-sans">
+        No Religions Found
+      </h2>
+
+      <!-- Description Text paragraph -->
+      <p
+        class="text-[#45464F] text-center max-w-lg mb-8 text-sm md:text-base leading-relaxed font-sans"
+      >
+        Your Religions category master list is currently empty. Start by adding your first Religions
+        category to the system to begin defining rules and limits.
+      </p>
+
+      <!-- Dynamic Action Buttons Row -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 w-full justify-center mb-12">
+        <!-- Primary Call to Action -->
+        <button
+          type="button"
+          (click)="onAddNewReligion()"
+          class="flex items-center justify-center gap-2 bg-[#003EC7] hover:bg-[#003EC7] text-white font-medium px-6 py-3 rounded-lg shadow-sm border border-[#003EC7] transition-all w-full sm:w-auto cursor-pointer text-sm"
+        >
+          <app-icon
+            [src]="img.HOLLOW_ROUNDED_PLUS"
+            className="w-4 h-4 mt-1"
+            color="#FFFFFF"
+          ></app-icon>
+          Add New Religions
+        </button>
+
+        <!-- Secondary Call to Action -->
+        <button
+          type="button"
+          class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-800 font-medium px-6 py-3 rounded-lg border border-slate-300 transition-all w-full sm:w-auto cursor-pointer text-sm shadow-sm"
+        >
+          <app-icon [src]="img.STARS_SHINE"></app-icon>
+          Import Religion Data
+        </button>
+      </div>
+
+      <!-- Footer Documentation Info Link -->
+      <div class="text-xs text-slate-500 font-sans tracking-wide">
+        Need help setting up religion?
+        <a href="#" class="text-slate-900 font-bold hover:underline ml-1"> View Documentation </a>
+      </div>
+
+      <!-- </div> -->
+    </div>
+  </app-card>
+
+  <!-- } -->
+</main>
+
+<!-- <app-confirmation-modal></app-confirmation-modal> -->

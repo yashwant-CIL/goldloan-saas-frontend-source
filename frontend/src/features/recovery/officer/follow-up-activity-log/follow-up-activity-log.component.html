@@ -1,0 +1,658 @@
+<div class="w-full bg-white p-6 space-y-6 border-b border-gray-200">
+  <!-- Top Navigation & Action Bar -->
+  <div>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-1">
+      <button
+        (click)="goBack()"
+        class="inline-flex items-center text-emerald-700 hover:text-emerald-800 font-medium text-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 rounded"
+        aria-label="Go back to cases list"
+      >
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.5"
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          />
+        </svg>
+        Back to Cases
+      </button>
+
+      <!-- <button 
+      (click)="onEscalate()" 
+      class="inline-flex items-center justify-center px-4 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold text-sm rounded-md border border-rose-200 transition-colors duration-150 shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+      [disabled]="loading()"
+      aria-label="Escalate this loan case">
+      <svg class="w-4 h-4 mr-2 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clip-rule="evenodd"/>
+      </svg>
+      Escalate Case
+    </button> -->
+    </div>
+
+    <!-- Main Title -->
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Follow-Up Activity Log</h1>
+  </div>
+  <!-- Loading / Error UI Blocks -->
+  @if (error()) {
+    <div class="p-4 mb-6 bg-red-50 text-red-700 rounded-lg border border-red-200">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Primary Metrics Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+    <!-- Case ID Card -->
+    <div
+      class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-4 transition-shadow hover:shadow-sm"
+    >
+      <span class="flex text-xs md:text-sm font-normal text-gray-500 tracking-wider mb-1"
+        >Case ID / Loan ID</span
+      >
+      <span class="text-lg font-bold text-gray-800 tracking-tight">{{
+        caseData()?.caseId || '—'
+      }}</span>
+    </div>
+
+    <!-- Borrower Name Card -->
+    <div
+      class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-4 transition-shadow hover:shadow-sm"
+    >
+      <span class="flex text-xs md:text-sm font-normal text-gray-500 tracking-wider mb-1"
+        >Borrower Name</span
+      >
+      <span class="text-lg font-bold text-green-700 tracking-tight">{{
+        caseData()?.borrowerName || '—'
+      }}</span>
+    </div>
+
+    <!-- Case Status Card -->
+    <div
+      class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-4 flex flex-col justify-between transition-shadow hover:shadow-sm"
+    >
+      <span class="flex text-xs md:text-sm font-normal text-gray-500 tracking-wider mb-1"
+        >Case Status</span
+      >
+      <div>
+        <span
+          class="inline-flex items-center px-4 py-0.5 rounded-full text-sm md:text-base font-bold bg-orange-100 text-orange-700 capitalize"
+        >
+          {{ caseData()?.status || '—' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Pending Amount Card -->
+    <div
+      class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-4 transition-shadow hover:shadow-sm"
+    >
+      <span class="flex text-xs md:text-sm font-normal text-gray-500 tracking-wider mb-1"
+        >Pending Amount</span
+      >
+      <span class="text-lg font-bold text-rose-600 tracking-tight">
+        {{ formattedAmount() }}
+      </span>
+    </div>
+
+    <!-- DPD Card -->
+    <div
+      class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-4 transition-shadow hover:shadow-sm"
+    >
+      <span class="flex text-xs md:text-sm font-normal text-gray-500 tracking-wider mb-1"
+        >DPD (Days Past Due)</span
+      >
+      <span class="text-lg font-bold text-rose-600 tracking-tight">
+        {{ caseData()?.daysPastDue ? caseData()?.daysPastDue + ' Days' : '—' }}
+      </span>
+    </div>
+  </div>
+
+  <hr class="border-gray-200" />
+
+  <!-- Interaction Count Row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+    <!-- Total Calls Component -->
+    <div class="flex items-center space-x-4">
+      <div
+        class="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0"
+      >
+        <app-icon
+          [src]="img.LANDLINE_FILL_WHITE"
+          [color]="'#2563EB'"
+          [className]="' w-6 h-6 mt-1 '"
+        ></app-icon>
+      </div>
+      <div>
+        <span class="flex text-xs md:text-sm font-normal text-gray-500">Total Calls</span>
+        <span class="text-xl font-bold text-gray-900">{{
+          caseData()?.metrics?.totalCalls ?? 0
+        }}</span>
+      </div>
+    </div>
+
+    <!-- Field Visits Component -->
+    <div class="flex items-center space-x-4">
+      <div
+        class="w-12 h-12 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center shrink-0"
+      >
+        <app-icon
+          [src]="img.LOCATION_FILL"
+          [color]="'#9333EA'"
+          [className]="' w-5 h-5 mt-1 '"
+        ></app-icon>
+      </div>
+      <div>
+        <span class="flex text-xs md:text-sm font-normal text-gray-500">Field Visits</span>
+        <span class="text-xl font-bold text-gray-900">{{
+          caseData()?.metrics?.fieldVisits ?? 0
+        }}</span>
+      </div>
+    </div>
+
+    <!-- Promises to Pay Component -->
+    <div class="flex items-center space-x-4">
+      <div
+        class="w-12 h-12 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0"
+      >
+        <app-icon
+          [src]="img.HAND_SHAKE"
+          [color]="'#16A34A'"
+          [className]="' w-6 h-6 mt-1 '"
+        ></app-icon>
+      </div>
+      <div>
+        <span class="flex text-xs md:text-sm font-normal text-gray-500">Promises to Pay</span>
+        <span class="text-xl font-bold text-gray-900">{{
+          caseData()?.metrics?.promisesToPay ?? 0
+        }}</span>
+      </div>
+    </div>
+
+    <!-- Emails Sent Component -->
+    <div class="flex items-center space-x-4">
+      <div
+        class="w-12 h-12 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"
+      >
+        <app-icon
+          [src]="img.ENVELOPE"
+          [color]="'#D97706'"
+          [className]="' w-5 h-5 mt-1 '"
+        ></app-icon>
+      </div>
+      <div>
+        <span class="flex text-xs md:text-sm font-normal text-gray-500">Emails Sent</span>
+        <span class="text-xl font-bold text-gray-900">{{
+          caseData()?.metrics?.emailsSent ?? 0
+        }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="p-6 w-full space-y-6">
+  <app-card title="Add Follow-Up Log">
+    <div class="flex text-sm text-gray-500 mb-4 items-center gap-2" card-actions>
+      Auto-save enabled <span class="h-2 w-2 bg-green-600 rounded-full"></span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <app-dropdown
+        [label]="'Follow-Up Type'"
+        [options]="followUpTypes"
+        [required]="true"
+        placeholder="Select Type"
+        [size]="'md'"
+      ></app-dropdown>
+
+      <!-- <app-dateinput type="'datetime-local'" [label]="'Date & Time'" ></app-dateinput> -->
+      <div>
+        <label for="followUpDateTime" class="block text-sm font-medium text-gray-700 mb-1"
+          >Remarks</label
+        >
+        <input
+          id="followUpDateTime"
+          type="datetime-local"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2"
+        />
+      </div>
+
+      <app-dropdown
+        [label]="'Outcome Status'"
+        [options]="followUpOutcomes"
+        [required]="true"
+        placeholder="Select Outcome"
+        [size]="'md'"
+      ></app-dropdown>
+
+      <app-inputbox
+        [label]="'Amount Collected (Optional)'"
+        formControlName="minCharge"
+        placeholder="0.00"
+        leftIcon="₹"
+        type="number"
+      ></app-inputbox>
+
+      <div class="md:col-span-2">
+        <label for="followUpsummury" class="block text-sm font-medium text-gray-700 mb-1"
+          >Follow-Up Summary / Remarks <span class="text-red-500">*</span></label
+        >
+        <textarea
+          id="followUpsummury"
+          type="text"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:ring-1 focus:ring-blue-100 focus:border-blue-500 transition-colors duration-150"
+          rows="4"
+          placeholder="Enter detailed notes about the conversation or visit..."
+        ></textarea>
+        <span class="text-xs text-gray-500 flex px-1"
+          >Be specific about borrower response, commitments, and any relevant details.</span
+        >
+      </div>
+
+      <app-dateinput [label]="'Next Follow-Up Date'"></app-dateinput>
+
+      <div>
+        <p class="block text-sm font-medium text-gray-700 mb-1">Attachment Upload</p>
+        <app-uploadinput
+          [multiple]="false"
+          [maxFiles]="1"
+          [label]="'Click to upload or drag and drop'"
+          helperText="PDF, JPG, PNG up to 10MB"
+          accept="image/*,.pdf"
+        ></app-uploadinput>
+      </div>
+    </div>
+
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#F0F9F4] p-4 rounded-lg mt-4 border border-[#BAE5CD]"
+    >
+      <div class="col-span-2">
+        <app-checkbox [label]="'Add Reminder for Next Follow-Up'"></app-checkbox>
+      </div>
+
+      <app-dateinput></app-dateinput>
+
+      <div>
+        <input
+          id="reminderFollowUpTimee"
+          type="time"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:ring-1 focus:ring-blue-100 focus:border-blue-500 transition-colors duration-150 bg-white"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap w-full mt-8 py-6 border-t border-[#E5E7EB] space-y-1">
+      <div class="md:justify-start gap-2 w-full md:w-[40%]">
+        <app-button
+          [label]="'Cancel'"
+          [variant]="'outline'"
+          className="!border-none !bg-gray-100 w-full md:w-[30%]"
+        ></app-button>
+      </div>
+      <div class="flex flex-col md:flex-row gap-2 md:justify-end md:w-[60%]">
+        <app-button
+          [label]="'Mark Visit Done'"
+          className=" !border-none !bg-[#F0F9F4] !text-[#1F7D4F] !w-full md:w-auto "
+          [icon]="img.DOUBLE_TICK_CHECK"
+          iconSize=" w-4 h-4 mt-1 "
+          [size]="'md'"
+          [iconColor]="'#1F7D4F'"
+        ></app-button>
+        <app-button [label]="'Save & Add Next'" [variant]="'secondary'" [size]="'md'"></app-button>
+        <app-button [label]="'Save Log'" [variant]="'success'"></app-button>
+        <app-button
+          [label]="'Escalate Case'"
+          [variant]="'danger'"
+          [icon]="img.FILL_TRIANGLE_INFO"
+          iconSize=" w-4 h-4 mt-1 "
+          [iconColor]="'#FFFFFF'"
+        ></app-button>
+      </div>
+    </div>
+  </app-card>
+
+  <app-card title="Follow-Up History">
+    <!-- HEADER -->
+    <div class="flex gap-2" card-actions>
+      <app-inputbox
+        placeholder="Search logs..."
+        [rightIcon]="img.SEARCH_ICON"
+        [size]="'sm'"
+      ></app-inputbox>
+
+      <app-button
+        [label]="'Filter'"
+        [icon]="img.FILTER_GRAY"
+        [variant]="'outline'"
+        className="!border-none !bg-gray-100"
+      ></app-button>
+
+      <app-button
+        [label]="'Export'"
+        [icon]="img.DOWNLOAD_GRAY"
+        [variant]="'outline'"
+        className="!border-none !bg-gray-100"
+      ></app-button>
+    </div>
+
+    <div class="border border-[#E5E7EB] rounded-xl overflow-hidden">
+      @if (followUpHistory$ | async; as rows) {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="rows"
+          [config]="followUpTableConfig"
+          [colTemplates]="{
+            dateTpl: dateTpl,
+            typeTpl: typeTpl,
+            remarksTpl: remarksTpl,
+            outcomeTpl: outcomeTpl,
+            amountTpl: amountTpl,
+            createdByTpl: createdByTpl,
+            actionsTpl: actionsTpl,
+          }"
+        >
+        </app-ci-table>
+      }
+    </div>
+
+    <!-- DATE & TIME -->
+    <ng-template #dateTpl let-row="row">
+      <div class="flex flex-col">
+        <span class="text-[15px] font-semibold text-[#111827]">
+          {{ row.date }}
+        </span>
+
+        <span class="text-sm text-[#6B7280]">
+          {{ row.time }}
+        </span>
+
+        @if (row.lateEntry) {
+          <span
+            class="mt-2 inline-flex w-fit rounded-md bg-[#FFF1E8] px-2 py-1 text-xs font-medium text-[#F97316]"
+          >
+            Late Entry
+          </span>
+        }
+      </div>
+    </ng-template>
+
+    <!-- TYPE -->
+    <ng-template #typeTpl let-value>
+      <span
+        class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium"
+        [ngClass]="{
+          'bg-[#DBEAFE] text-[#1D4ED8]': value === 'Call',
+          'bg-[#F3E8FF] text-[#9333EA]': value === 'Visit',
+          'bg-[#FEF3C7] text-[#B45309]': value === 'Email',
+        }"
+      >
+        @if (value === 'Call') {
+          <app-icon
+            [src]="img.LANDLINE_FILL_WHITE"
+            [color]="'#1E40AF'"
+            [className]="' w-5 h-5 mt-1 '"
+          ></app-icon>
+        }
+
+        @if (value === 'Visit') {
+          <app-icon
+            [src]="img.LOCATION_FILL"
+            [color]="'#9333EA'"
+            [className]="' w-4 h-4 mt-1 '"
+          ></app-icon>
+        }
+
+        @if (value === 'Email') {
+          <app-icon
+            [src]="img.ENVELOPE"
+            [color]="'#92400E'"
+            [className]="' w-4 h-4 mt-1 '"
+          ></app-icon>
+        }
+
+        {{ value }}
+      </span>
+    </ng-template>
+
+    <!-- REMARKS -->
+    <ng-template #remarksTpl let-value>
+      <div class="max-w-[520px] truncate text-[15px] text-[#374151]" [title]="value">
+        {{ value }}
+      </div>
+    </ng-template>
+
+    <!-- OUTCOME -->
+    <ng-template #outcomeTpl let-value>
+      <span
+        class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium"
+        [ngClass]="{
+          'bg-[#DCFCE7] text-[#15803D]': value === 'Promise to Pay',
+          'bg-[#FEF3C7] text-[#B45309]': value === 'No Response',
+          'bg-[#DCFCE7] text-[#15803C]': value === 'Partially Paid',
+          'bg-[#DBEAFE] text-[#1D4ED8]': value === 'Contacted',
+        }"
+      >
+        {{ value }}
+      </span>
+    </ng-template>
+
+    <!-- AMOUNT -->
+    <ng-template #amountTpl let-value>
+      <span
+        class="text-[15px] font-semibold"
+        [ngClass]="{
+          'text-[#16A34A]': value > 0,
+          'text-[#111827]': value === 0,
+        }"
+      >
+        {{ value | currency: 'INR' : 'symbol' : '1.0-0' }}
+      </span>
+    </ng-template>
+
+    <!-- CREATED BY -->
+    <ng-template #createdByTpl let-row="row">
+      <div class="flex items-center justify-between min-w-[220px]">
+        <div class="flex items-center gap-3">
+          <img [src]="row.avatar" alt="" class="h-10 w-10 rounded-full object-cover" />
+
+          <div>
+            <div class="text-[15px] font-medium text-[#111827]">
+              {{ row.createdBy }}
+            </div>
+
+            <div class="text-sm text-[#6B7280]">
+              {{ row.designation }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Dropdown Arrow Like Screenshot -->
+        <button
+          class="flex h-8 w-8 items-center justify-center rounded-md transition hover:bg-gray-100"
+        >
+          <svg class="h-5 w-5 text-[#15803D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.5"
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </button>
+      </div>
+    </ng-template>
+
+    <ng-template #actionsTpl let-row="row">
+      <div class="flex items-center gap-3">
+        <!-- 3 Dot Menu -->
+        <button
+          class="flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-100 transition-colors"
+        >
+          <svg class="w-5 h-5 text-[#9CA3AF]" fill="currentColor" viewBox="0 0 20 20">
+            <circle cx="10" cy="4" r="1.5"></circle>
+            <circle cx="10" cy="10" r="1.5"></circle>
+            <circle cx="10" cy="16" r="1.5"></circle>
+          </svg>
+        </button>
+      </div>
+    </ng-template>
+
+    <div
+      class="flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#E5E7EB] bg-white px-6 py-4"
+    >
+      <!-- Left -->
+      <div class="text-[15px] text-[#4B5563]">Showing 1 to 5 of 22 logs</div>
+
+      <!-- Right -->
+      <div class="flex items-center gap-2">
+        <!-- Previous -->
+        <button
+          class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-gray-50"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+        </button>
+
+        <!-- Active Page -->
+        <button class="h-9 min-w-9 rounded-xl bg-[#15803D] px-3 text-sm font-medium text-white">
+          1
+        </button>
+
+        <!-- Pages -->
+        <button class="h-9 min-w-9 rounded-xl border border-[#D1D5DB] px-3 text-sm text-[#4B5563]">
+          2
+        </button>
+
+        <button class="h-9 min-w-9 rounded-xl border border-[#D1D5DB] px-3 text-sm text-[#4B5563]">
+          3
+        </button>
+
+        <!-- Next -->
+        <button
+          class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-gray-50"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5l7 7-7 7"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </app-card>
+
+  <app-card
+    title="Active Notifications & Alerts"
+    headerClassName=" !border-none !pb-0 "
+    [icon]="'assets/SVG/BellOrange.svg'"
+    [iconColor]="'#1F7D4F'"
+    [iconClassName]="'h-5 w-5 mt-1'"
+  >
+    <!-- Resilience Error State Block -->
+    @if (error()) {
+      <div
+        class="p-4 mb-4 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm"
+        role="alert"
+      >
+        {{ error() }}
+      </div>
+    }
+
+    <!-- Stacked Alert Containers -->
+    <div class="space-y-4">
+      @for (alert of alerts(); track alert.id) {
+        <div
+          class="relative w-full flex items-start p-4 border rounded-xl transition-all duration-150"
+          [ngClass]="{
+            'bg-[#FFFBEB] border-[#FDE68A] text-amber-900': alert.type === 'warning',
+            'bg-[#FEF2F2] border-[#FEE2E2] text-rose-900': alert.type === 'error',
+            'bg-[#EFF6FF] border-[#BFDBFE] text-blue-900': alert.type === 'info',
+          }"
+          role="status"
+        >
+          <!-- Status Specific Vector Icon Graphics -->
+          <div class="shrink-0 mr-3.5 mt-0.5">
+            @if (alert.type === 'warning') {
+              <div
+                class="flex w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-sm"
+              >
+                <app-icon
+                  [src]="img.FILL_CLOCK"
+                  [color]="'#FFFFFF'"
+                  [className]="' w-4 h-4 mt-1.5 '"
+                ></app-icon>
+              </div>
+            } @else if (alert.type === 'error') {
+              <div
+                class="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm"
+              >
+                <app-icon
+                  [src]="img.EXCLAMATION"
+                  [color]="'#FFFFFF'"
+                  [className]="' w-4 h-4 mt-1 '"
+                ></app-icon>
+              </div>
+            } @else {
+              <!-- <div class="w-9 h-9 rounded-full bg-blue-500 text-white flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+            </div> -->
+              <app-icon
+                [src]="img.INFO_BLUE"
+                [color]="'#3B82F6'"
+                [className]="' w-9 h-9 mt-1 '"
+              ></app-icon>
+            }
+          </div>
+
+          <!-- Notification Message Content Block -->
+          <div class="flex-1 pr-8 sm:flex sm:items-center sm:justify-between gap-4">
+            <div class="space-y-0.5">
+              <h3 class="text-sm md:text-base font-medium text-gray-800 tracking-tight">
+                {{ alert.title }}
+              </h3>
+              <p class="text-xs md:text-sm font-normal text-gray-500 leading-relaxed">
+                {{ alert.description }}
+              </p>
+            </div>
+
+            <!-- Contextual CTA Processing Action Button -->
+            @if (alert.hasAction) {
+              <div class="mt-3 sm:mt-0 shrink-0">
+                <button
+                  (click)="handleAction(alert.id)"
+                  class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-md shadow-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  {{ alert.actionText }}
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- Clear / Close Action Interface Icon Button -->
+          <button
+            (click)="dismissAlert(alert.id)"
+            class="absolute top-4 right-4 p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100/50 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-gray-400"
+            aria-label="Dismiss notification"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      }
+    </div>
+  </app-card>
+</div>

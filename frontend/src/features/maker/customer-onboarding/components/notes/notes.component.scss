@@ -1,0 +1,9 @@
+@use '../../../../../styles/variables.scss' as *;
+
+:host {
+  display: block;
+}
+
+.section-indicator {
+  background-color: $maker-yellow-primary;
+}

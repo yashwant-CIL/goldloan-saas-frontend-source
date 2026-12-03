@@ -1,0 +1,46 @@
+<section id="supporting-documents" class="w-full">
+  <h2
+    class="w-full flex items-center font-semibold text-heading justify-between mb-2 text-base md:text-xl leading-5 md:leading-8"
+  >
+    <img [src]="img.FOLDER_SMALL" alt=" Supporting Documents" class="block pr-2 md:hidden" />
+    Supporting Documents
+    <span class="text-xs text-secondary font-medium bg-slate-50 px-2 py-1 rounded md:hidden"
+      >Optional</span
+    >
+  </h2>
+
+  <p class="text-xs md:text-sm text-body mb-4 md:mb-6">
+    Add any additional documents that may support your verification (optional)
+  </p>
+
+  <!-- Unified Responsive View -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 p-0 gap-6 m-4 md:mb-6">
+    <!-- Document Type Selection -->
+    <div class="flex flex-col gap-2">
+      <app-dropdown
+        [options]="documentOptions"
+        placeholder="Select document type"
+        label="Document Type"
+      >
+      </app-dropdown>
+    </div>
+
+    <!-- File Upload -->
+    <div class="flex flex-col gap-1.5">
+      <!-- Label matched to dropdown label style -->
+      <label for="supporting-doc-upload" class="text-sm font-medium text-gray-700"
+        >Upload Document</label
+      >
+      <app-uploadinput
+        id="supporting-doc-upload"
+        variant="input-group"
+        [helperText]="'Supports PDF, JPG, PNG'"
+        [accept]="'.pdf,image/*'"
+        [maxSize]="5 * 1024 * 1024"
+        placeholder="No document selected"
+        (filesChange)="onFileSelected($event)"
+      >
+      </app-uploadinput>
+    </div>
+  </div>
+</section>

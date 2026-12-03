@@ -1,0 +1,264 @@
+:host {
+  display: block;
+}
+/* styles.css */
+// @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600&display=swap');
+
+/* STANDARD SCROLLBAR */
+.scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent; /* Firefox */
+}
+
+/* Chrome, Edge, Safari */
+.scrollbar::-webkit-scrollbar {
+  width: 3px;
+}
+
+.scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15); /* 🔥 very light */
+  border-radius: 9999px;
+  transition: background-color 0.25s ease;
+}
+
+.scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.35); /* slightly darker on hover */
+}
+
+//  without scrollbar visible
+
+// .scrollbar {
+//   scrollbar-width: none; /* Firefox: hide default */
+// }
+
+// /* Chrome, Edge, Safari */
+// .scrollbar::-webkit-scrollbar {
+//   width: 2px;
+// }
+
+// .scrollbar::-webkit-scrollbar-track {
+//   background: transparent;
+// }
+
+// .scrollbar::-webkit-scrollbar-thumb {
+//   background-color: transparent; /* hidden by default */
+//   border-radius: 9999px;
+//   transition: all 0.25s ease;
+// }
+
+// /* Show ONLY on hover */
+// .scrollbar:hover::-webkit-scrollbar-thumb {
+//   background-color: rgba(0, 0, 0, 0.35);
+// }
+
+// /* Slight expand on hover */
+// .scrollbar:hover::-webkit-scrollbar {
+//   width: 3px;
+// }
+.ultra-premium-v4 {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #020617;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.3) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(180, 83, 9, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(30, 58, 138, 0.2) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(51, 65, 85, 0.2) 0px, transparent 50%);
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 2.5rem 3.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+
+  // Subtle grid texture
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+    z-index: 1;
+  }
+
+  // Floating ambient light
+  .ambient-glow {
+    position: absolute;
+    top: 20%;
+    right: 10%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(180, 83, 9, 0.1) 0%, transparent 70%);
+    filter: blur(40px);
+    z-index: 2;
+    animation: portal-pulse 10s infinite alternate;
+  }
+
+  .glass-card {
+    position: relative;
+    z-index: 10;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    max-width: 650px;
+
+    // Left gold accent
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 4px;
+      background: linear-gradient(to bottom, #b45309, #fbbf24, #b45309);
+      border-radius: 0 4px 4px 0;
+      box-shadow: 0 0 15px rgba(180, 83, 9, 0.5);
+    }
+  }
+
+  .v4-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #f8fafc;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.75rem;
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 50%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+  }
+
+  .v4-subtitle {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    font-weight: 400;
+  }
+
+  .v4-badge-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .v4-badge {
+    background: rgba(180, 83, 9, 0.15);
+    border: 1px solid rgba(180, 83, 9, 0.3);
+    padding: 10px 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      background: rgba(180, 83, 9, 0.25);
+      transform: translateY(-4px) scale(1.02);
+      border-color: rgba(180, 83, 9, 0.5);
+    }
+
+    .v4-dot {
+      width: 10px;
+      height: 10px;
+      background: #fbbf24;
+      border-radius: 50%;
+      box-shadow: 0 0 15px #fbbf24;
+      animation: v4-heartbeat 2s infinite;
+    }
+
+    .v4-label {
+      color: #fbbf24;
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  .v4-deco-icon {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.1;
+    z-index: 5;
+    filter: grayscale(100%) brightness(200%) drop-shadow(0 0 30px rgba(180, 83, 9, 0.4));
+    animation: v4-float 8s ease-in-out infinite;
+
+    img {
+      width: 280px;
+      height: auto;
+    }
+  }
+}
+
+@keyframes portal-pulse {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(-30px, 20px) scale(1.2);
+    opacity: 0.6;
+  }
+}
+
+@keyframes v4-heartbeat {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
+  }
+  70% {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 10px rgba(251, 191, 36, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+  }
+}
+
+@keyframes v4-float {
+  0%,
+  100% {
+    transform: translateY(-50%) translateX(0);
+  }
+  50% {
+    transform: translateY(-56%) translateX(-15px) rotate(2deg);
+  }
+}
+
+/* --- PREVIOUS VERSIONS (HISTORY) --- */
+/* v3 Styles (Dark Obsidian) */
+.premium-header-bg-v3 {
+  background: radial-gradient(circle at 0% 0%, #1e293b 0%, #0f172a 100%);
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 2rem 3rem;
+}
+
+/* v2 Styles (Rich Gold) */
+.premium-header-bg-v2 {
+  background: linear-gradient(135deg, #fceabb 0%, #f8b500 50%, #fceabb 100%);
+}
+
+/* v1 Styles (Original Gold texture) */
+.premium-header-bg-v1 {
+  background: #f5e6c8;
+}

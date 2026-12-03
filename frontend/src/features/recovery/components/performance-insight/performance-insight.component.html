@@ -1,0 +1,64 @@
+<div
+  class="flex flex-col p-3 md:p-4 bg-white border border-gray-300 rounded-lg shadow-lg space-y-2 md:space-y-4 transition-transform duration-200 hover:scale-[1.01] h-full"
+>
+  <div class="flex items-center justify-between">
+    <h3 class="text-sm md:text-base font-semibold text-gray-700">{{ config().title }}</h3>
+    <!-- <div [class]="'p-2 rounded-lg bg-opacity-10 ' + "> -->
+    <!-- Inline SVGs prevent extra network requests (LCP Improvement) -->
+    @switch (config().iconType) {
+      @case ('chart') {
+        <app-icon
+          [src]="img.POLL_FILL"
+          [color]="config().colorClass"
+          className="w-10 h-10 "
+        ></app-icon>
+      }
+      @case ('clock') {
+        <app-icon
+          [src]="img.AI_OUTLINE_DASHBOARD_CLOCL"
+          [color]="config().colorClass"
+          className="w-8 h-8 "
+        ></app-icon>
+      }
+      @case ('trophy') {
+        <app-icon [src]="img.TROPHY" [color]="config().colorClass" className="w-7 h-7 "></app-icon>
+      }
+    }
+    <!-- </div> -->
+  </div>
+
+  <div class="flex gap-4 md:gap-8">
+    <div class="flex flex-col">
+      <span
+        class="text-xs md:text-sm uppercase font-medium text-gray-400 mb-1 leading-none tracking-tight"
+        >{{ config().primaryLabel }}</span
+      >
+      <span class="text-3xl font-bold text-slate-800 tabular-nums">{{ formattedPrimary() }}</span>
+    </div>
+    <div class="flex flex-col">
+      <span
+        class="text-xs md:text-sm uppercase font-medium text-gray-400 mb-1 leading-none tracking-tight"
+        >{{ config().secondaryLabel }}</span
+      >
+      <span class="text-3xl font-bold text-slate-400 tabular-nums">{{ formattedSecondary() }}</span>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2 mt-auto min-h-[24px]">
+    @if (data()?.trend; as trend) {
+      <span
+        class="text-xs md:text-sm font-normal"
+        [class]="trend > 0 ? 'text-green-600' : 'text-red-500'"
+      >
+        {{ trend > 0 ? '↑' : '↓' }} {{ getAbsoluteValue(trend) }}{{ trendSuffix() }}
+      </span>
+    }
+    @if (data()?.badge; as badge) {
+      <span
+        class="px-2 py-0.5 text-xs md:text-sm font-semibold bg-blue-50 text-blue-600 rounded uppercase"
+      >
+        {{ badge }}
+      </span>
+    }
+  </div>
+</div>

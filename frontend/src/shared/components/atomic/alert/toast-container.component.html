@@ -1,0 +1,30 @@
+@if (hasToasts()) {
+  <div
+    [class]="positionClasses()"
+    [attr.data-toast-container]="key"
+    [class.is-expanded]="isExpanded()"
+    role="region"
+    aria-label="Notifications"
+    tabindex="-1"
+    (mouseenter)="onMouseEnter()"
+    (mouseleave)="onMouseLeave()"
+  >
+    <!-- Toast stack -->
+    <div class="toast-stack">
+      @for (toast of visibleToasts(); track trackById($index, toast); let i = $index) {
+        <app-toast
+          [toast]="toast"
+          [index]="i"
+          [isExpanded]="isExpanded()"
+          [totalVisible]="visibleToasts().length"
+          (dismissed)="onToastDismissed($event)"
+        />
+      }
+    </div>
+
+    <!-- Queue indicator -->
+    @if (queuedCount() > 0 && !isExpanded()) {
+      <div class="queue-indicator">+{{ queuedCount() }} more</div>
+    }
+  </div>
+}

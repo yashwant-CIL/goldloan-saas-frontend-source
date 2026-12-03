@@ -1,0 +1,158 @@
+<main class="min-h-screen bg-white p-8 space-y-6 font-sans selection:bg-indigo-100">
+  <div class="w-full space-y-4">
+    <!-- Breadcrumb -->
+    <app-breadcrumb [items]="breadcrumbPath()"></app-breadcrumb>
+
+    <!-- Header Section -->
+    <header>
+      <h1 class="text-2xl sm:text-3xl font-bold text-[#051846] tracking-tight">
+        Qualifications Configuration
+      </h1>
+      <p class="mt-1 text-sm sm:text-base text-slate-500 font-normal">
+        Manage educational qualification categories for loan processing.
+      </p>
+    </header>
+  </div>
+  <!-- Workspace Container Card -->
+
+  <!-- Inner Presentational View -->
+  <!-- @if(qualificationList$ | async; as list){ -->
+
+  <!-- @if (addNewCategory) {
+  <app-add-qualification-config></app-add-qualification-config>
+  } @else { -->
+  <app-card
+    [bodyClassName]="'!p-0  flex items-center justify-center !w-full bg-slate-50  !p-0'"
+    [customCard]="true"
+  >
+    <!-- <div class="flex items-center justify-center min-full w-full bg-slate-50">
+      Main Container Box -->
+    <div
+      class="w-full bg-white rounded-xl p-12 flex flex-col items-center justify-center relative overflow-hidden"
+    >
+      <!-- Subtle Background Gradients to match the image corners -->
+      <div
+        class="absolute -top-24 -right-24 w-64 h-64 bg-amber-100/50 rounded-full blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute -bottom-24 -left-24 w-64 h-64 bg-slate-200 rounded-full blur-3xl pointer-events-none"
+      ></div>
+
+      <!-- Decorative Illustration Area -->
+      <div class="relative w-48 h-48 mb-8 flex items-center justify-center">
+        <!-- Outer circular ring wrapper -->
+        <div class="w-40 h-40 rounded-full bg-indigo-50/50 flex items-center justify-center">
+          <!-- Center blue circle -->
+          <div
+            class="w-32 h-32 rounded-full bg-indigo-100 flex items-center justify-center shadow-inner"
+          >
+            <!-- Center Cap Icon -->
+            <!-- <svg
+                class="w-14 h-14 text-slate-500"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a48.47 48.47 0 0 1 15.482 0m-15.482 0L12 14.06l7.74-3.913M12 14.06v6.843"
+                />
+              </svg> -->
+            <app-icon
+              [src]="img.QUALIFICATION_FILL"
+              className="w-14 h-14 text-slate-500 opacity-50"
+            ></app-icon>
+          </div>
+        </div>
+
+        <!-- Top Right Star Badge -->
+        <div class="absolute top-2 right-4 text-amber-400 drop-shadow-sm animate-pulse">
+          <svg
+            class="w-6 h-6 fill-none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M11.48 3.499c.151-.316.604-.316.756 0l2.22 4.502 4.968.721c.354.051.496.496.24.752l-3.596 3.506.849 4.95a.45.45 0 0 1-.653.475L12 17.257l-4.43 2.331a.45.45 0 0 1-.653-.475l.849-4.95-3.596-3.506a.45.45 0 0 1 .24-.752l4.968-.721 2.22-4.502Z"
+            />
+          </svg>
+        </div>
+
+        <!-- Bottom Left Document Badge -->
+        <div
+          class="absolute bottom-4 -left-4 bg-white border-2 border-slate-200 text-slate-600 rounded-lg p-2 shadow-md transform -rotate-12"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Heading Text -->
+      <h2 class="text-xl md:text-2xl font-semibold text-[#051846] mb-3 tracking-tight font-sans">
+        No Qualification Categories Found
+      </h2>
+
+      <!-- Description Text paragraph -->
+      <p
+        class="text-[#45464F] text-center max-w-lg mb-10 text-sm md:text-base leading-relaxed font-sans"
+      >
+        Your qualification category master list is currently empty. Start by adding your first
+        Qualification category to the system to begin defining rules and limits.
+      </p>
+
+      <!-- Dynamic Action Buttons Row -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 w-full justify-center mb-12">
+        <!-- Primary Call to Action -->
+        <button
+          type="button"
+          (click)="onAddNewQualificationRecords()"
+          class="flex items-center justify-center gap-2 bg-[#0a1931] hover:bg-[#152c52] text-white font-medium px-6 py-3 rounded-lg shadow-sm border border-[#0a1931] transition-all w-full sm:w-auto cursor-pointer text-sm"
+        >
+          <app-icon
+            [src]="img.HOLLOW_ROUNDED_PLUS"
+            className="w-4 h-4 mt-1"
+            color="#FFFFFF"
+          ></app-icon>
+          Add New Category
+        </button>
+
+        <!-- Secondary Call to Action -->
+        <button
+          type="button"
+          class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-800 font-medium px-6 py-3 rounded-lg border border-slate-300 transition-all w-full sm:w-auto cursor-pointer text-sm shadow-sm"
+        >
+          <app-icon [src]="img.STARS_SHINE" className="w-4 h-4"></app-icon>
+          Import Category Data
+        </button>
+      </div>
+
+      <!-- Footer Documentation Info Link -->
+      <div class="text-xs text-slate-500 font-sans tracking-wide">
+        Need help setting up loan categories?
+        <a href="#" class="text-slate-900 font-bold hover:underline ml-1"> View Documentation </a>
+      </div>
+
+      <!-- </div> -->
+    </div>
+  </app-card>
+  <!-- } -->
+  <!-- } -->
+</main>
+
+<!-- <app-confirmation-modal></app-confirmation-modal> -->

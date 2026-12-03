@@ -1,0 +1,822 @@
+<main class="space-y-6 p-6">
+  <section>
+    <!-- <div>
+      <button
+        (click)="goBack()"
+        class="inline-flex items-center text-orange-700 hover:text-orange-800 font-medium text-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 rounded"
+        aria-label="Go back to cases list"
+      >
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.5"
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          />
+        </svg>
+        Back to Cases
+      </button>
+    </div> -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div class="flex gap-4">
+        <div class="h-15 w-15 flex bg-red-100 justify-center items-center rounded-lg">
+          <app-icon
+            [src]="img.FILL_TRIANGLE_INFO"
+            [color]="'#BA1A1A'"
+            className=" w-8 h-8 "
+          ></app-icon>
+        </div>
+        <div class="flex flex-col">
+          <h1 class="text-xl md:text-3xl font-bold text-gray-900">Escalation Review</h1>
+          <p class="text-gray-500 mt-1">
+            Review officer failure cases and take appropriate action.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <app-button
+          [icon]="img.DOWNLOAD_GRAY"
+          [iconColor]=""
+          [label]="'Export Report'"
+          [variant]="'outline'"
+        >
+        </app-button>
+      </div>
+    </div>
+  </section>
+
+  @if (!loading() && !error() && caseData(); as data) {
+    <!-- Main Render State Container -->
+    <ng-container>
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full p-4 rounded-xl border border-[#FECACA] bg-[linear-gradient(90deg,_#EFF6FF_0%,_#F0F9F4_100%)] shadow-sm ring-1 ring-[#00000005]"
+        role="alert"
+        aria-live="assertive"
+      >
+        <!-- Left Section: Critical Warning Indicators and Dynamic Metadata Text -->
+        <div class="flex items-start gap-3">
+          <!-- Information Visual Anchor Badge Icon -->
+          <div class="">
+            <app-icon
+              [src]="img.INFO_BLUE"
+              [color]="'#DC2626'"
+              className=" w-6 h-6 mt-1"
+            ></app-icon>
+          </div>
+
+          <!-- Core Informational Typography Layer -->
+          <div class="flex flex-col gap-0.5">
+            <h2 class="text-sm md:text-base font-semibold text-gray-900">Case {{ data.caseId }}</h2>
+            <p class="text-xs sm:text-sm font-normal text-gray-500 leading-relaxed">
+              This case has been escalated after {{ data.failedAttempts }} failed recovery attempts
+              by the assigned officer over {{ data.timelineDays }} days.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Section: Action Priority Badge Allocation -->
+        <div class="flex-shrink-0 self-start sm:self-center">
+          <span
+            class="inline-flex items-center justify-center px-3 py-1 text-xs font-semibold rounded-full bg-[#D92D20] text-white shadow-sm transition-all duration-200 hover:bg-[#B91C1C]"
+            [class.bg-[#D92D20]]="data.priority === 'High'"
+          >
+            {{ data.priority }} Priority
+          </span>
+        </div>
+      </div>
+    </ng-container>
+  } @else if (loading()) {
+    <!-- Fallback Pipeline: Handles Loading Phase -->
+    <ng-container>
+      <div
+        class="w-full p-4 rounded-xl border border-gray-200 bg-gray-50 text-gray-500 text-sm animate-pulse"
+      >
+        Fetching real-time escalation telemetry matrix from core backend...
+      </div>
+    </ng-container>
+  } @else if (error()) {
+    <!-- Fallback Pipeline: Handles Core Failure State -->
+    <div
+      class="w-full p-4 rounded-xl border border-dashed border-red-300 bg-red-50 text-red-700 text-sm flex items-center gap-2"
+    >
+      <span class="font-bold">Error Exception:</span> {{ error() }}
+    </div>
+  }
+
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="md:col-span-2">
+      <!-- Primary Canvas Screen Wrapper Layer -->
+
+      <!-- Outer Dashboard Component Board Layout with Shadow Ring Bounds Configuration -->
+      <section>
+        <!-- Central Error Stream Reporting Alert Banner -->
+        @if (error()) {
+          <div
+            class="p-4 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-sm flex items-center justify-between"
+            role="alert"
+          >
+            <span class="font-medium">{{ error() }}</span>
+            <button
+              (click)="clearError()"
+              class="text-rose-900 font-bold hover:opacity-70 focus:outline-none transition-opacity"
+            >
+              ✕
+            </button>
+          </div>
+        }
+
+        <!-- High-Performance Lighthouse Shimmer Optimization Matrix Loader Block -->
+        @if (loading()) {
+          <div class="animate-pulse space-y-6" aria-hidden="true">
+            <div class="flex justify-between items-center pb-5 border-b border-slate-100">
+              <div class="h-7 bg-slate-200 rounded w-1/3"></div>
+              <div class="h-4 bg-slate-200 rounded w-1/6"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="space-y-2">
+                <div class="h-3 bg-slate-200 rounded w-1/4"></div>
+                <div class="h-[66px] bg-slate-100 rounded-xl"></div>
+              </div>
+              <div class="space-y-2">
+                <div class="h-3 bg-slate-200 rounded w-1/4"></div>
+                <div class="h-[66px] bg-slate-100 rounded-xl"></div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Core Report Layout Data Surface -->
+        @if (!loading() && reportData(); as data) {
+          <app-card title="Officer Failure Report" [icon]="img.POFILE_CROSS" iconClassName=" mt-1 ">
+            <div class="flex" card-actions>
+              <p class="text-sm font-normal text-gray-500 sm:text-right">
+                Submitted:
+                <time [attr.datetime]="data.submittedDate">{{ data.submittedDate }}</time>
+              </p>
+            </div>
+            <div class="space-y-6">
+              <!-- Section Node: Active Officer Profile Frame -->
+              <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col h-full">
+                  <p class="block text-sm font-medium uppercase tracking-wider text-gray-500 mb-2">
+                    Assigned Officer
+                  </p>
+                  <div
+                    class="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-xl p-4 ring-1 ring-slate-100"
+                  >
+                    <div
+                      class="w-12 h-12 rounded-full overflow-hidden border border-gray-300 shrink-0"
+                    >
+                      <img
+                        [src]="'https://randomuser.me/api/portraits/men/32.jpg'"
+                        [alt]="data.officer.name"
+                        class="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div>
+                      <h3 class="text-base md:text-lg font-bold text-gray-800 leading-snug">
+                        {{ data.officer.name }}
+                      </h3>
+                      <p class="text-xs md:text-sm font-medium text-gray-500">
+                        ID: {{ data.officer.id }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section Node: Tracker Loop Block Engine -->
+                <div class="flex flex-col h-full">
+                  <p class="block text-sm font-medium uppercase tracking-wider text-gray-500 mb-2">
+                    Recovery Attempts
+                  </p>
+                  <div
+                    class="flex items-center justify-between bg-rose-50/40 border border-rose-100 rounded-xl p-4 ring-1 ring-slate-100/50"
+                  >
+                    <div class="flex items-baseline gap-2">
+                      <span class="flex text-5xl font-bold text-rose-700">{{
+                        data.failedAttemptsCount
+                      }}</span>
+                      <span class="text-sm font-normal text-rose-700">Failed Attempts</span>
+                    </div>
+
+                    <app-icon
+                      [src]="img.CLOCK_GRAY_ROUNDED_HALF"
+                      [color]="'#BA1A1A'"
+                      className=" w-5 h-5 mt-1.5 opacity-20 "
+                    ></app-icon>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Field Row Layout Element Block: Core Root Failure Trigger Event Logic -->
+              <div>
+                <app-inputbox
+                  [readOnly]="true"
+                  [disabled]="true"
+                  [label]="'Failure Reason'"
+                  [ngModel]="reportData()?.failureReason"
+                ></app-inputbox>
+              </div>
+
+              <!-- Field Row Layout Element Block: Temporal Milestone Parameter View -->
+              <div>
+                <app-dateinput
+                  label="Last Communication Date"
+                  [ngModel]="reportData()?.lastCommunicationDate"
+                  [disabled]="true"
+                ></app-dateinput>
+              </div>
+
+              <!-- Component Column Cluster: Action Roadmap Configuration Split Matrix Frame -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="md:col-span-2">
+                  <app-inputbox
+                    [readOnly]="true"
+                    [disabled]="true"
+                    [label]="'Recommended Next Step'"
+                    [ngModel]="reportData()?.recommendedNextStep"
+                  ></app-inputbox>
+                </div>
+
+                <div>
+                  <app-inputbox
+                    [leftIcon]="img.DOT"
+                    ,
+                    [leftIconColor]="
+                      reportData()?.escalationPriority === 'high' ? '#EF4444' : '#3B82F6'
+                    "
+                    [readOnly]="true"
+                    [disabled]="true"
+                    [label]="'Escalation Priority Level'"
+                    [ngModel]="reportData()?.escalationPriority"
+                  ></app-inputbox>
+                </div>
+              </div>
+
+              <!-- Document Narrative Layout Segment Container: Executive Summary Summary Block -->
+              <div class="mt-5">
+                <p class="text-sm font-medium text-gray-500 mb-2">Notes / Field Visit Summary</p>
+                <div
+                  class="w-full bg-white border border-slate-200 border-l-[#4D5D73] border-l-4 rounded-lg p-4 text-gray-700 text-sm md:text-base font-normal leading-relaxed tracking-normal shadow-2xs ring-1 ring-slate-100/50"
+                >
+                  {{ data.notes }}
+                </div>
+              </div>
+
+              <!-- Verification Attachment Interface System Block Layer Array -->
+              <div class="">
+                <p class="block text-sm font-medium text-gray-500 mb-3">Supporting Documents</p>
+                <div class="space-y-3">
+                  @for (doc of data.documents; track doc.id) {
+                    <div
+                      class="flex items-center justify-between p-3 bg-gray-100/60 border border-gray-300 rounded-lg hover:bg-slate-50/40 transition-colors shadow-3xs"
+                    >
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="w-10 h-10 rounded-lg flex items-center justify-center text-base font-bold shadow-4xs border"
+                          [ngClass]="{
+                            'bg-blue-50/80 border-blue-100 text-blue-600': doc.type === 'image',
+                            'bg-rose-50/80 border-rose-100 text-rose-600': doc.type === 'pdf',
+                            'bg-slate-100/80 border-slate-200 text-slate-600':
+                              doc.type === 'generic',
+                          }"
+                        >
+                          @if (doc.type === 'image') {
+                            <ng-container>
+                              <app-icon
+                                [src]="img.GALLERY"
+                                [color]="'#2563EB'"
+                                className=" w-4 h-4 "
+                              ></app-icon>
+                            </ng-container>
+                          }
+                          @if (doc.type === 'pdf') {
+                            <ng-container>
+                              <app-icon
+                                [src]="img.PDF_GRAY"
+                                [color]="'#DC2626'"
+                                className=" w-4 h-4 "
+                              ></app-icon>
+                            </ng-container>
+                          }
+                          @if (doc.type === 'generic') {
+                            📎
+                          }
+                        </div>
+
+                        <div>
+                          <h4 class="text-sm font-medium text-gray-900 leading-tight">
+                            {{ doc.name }}
+                          </h4>
+                          <p class="text-xs font-normal text-gray-500 mt-0.5">{{ doc.size }}</p>
+                        </div>
+                      </div>
+
+                      <!-- File Action Event Trigger Block Node Link -->
+                      <button
+                        (click)="onViewDocument(doc.id)"
+                        class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-gray-800 hover:bg-slate-200/60 transition-all focus:outline-none focus:ring-2 focus:ring-slate-300"
+                      >
+                        <svg
+                          xmlns="http://w3.org"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke-width="2.2"
+                          stroke="currentColor"
+                          class="w-4 h-4"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+                          />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- </section> -->
+            </div>
+          </app-card>
+        }
+      </section>
+    </div>
+    <div class="md:col-span-1">
+      <div class="w-full flex flex-col gap-4">
+        <!-- 1. LOADING INDICATOR OVERLAY -->
+        @if (loading()) {
+          <div
+            class="flex items-center justify-center p-8 bg-white rounded-2xl shadow-sm border border-gray-100"
+          >
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#E05314]"></div>
+          </div>
+        }
+
+        <!-- 2. ERROR BOUNDARY LOGGING INTERFACE -->
+        @if (error()) {
+          <div
+            class="p-4 bg-red-50 text-red-700 rounded-xl border border-red-200 text-sm flex flex-col gap-2"
+          >
+            <span class="font-semibold">Failed to stream metrics endpoint data.</span>
+            <p class="text-xs text-red-500">{{ error() }}</p>
+            <button
+              (click)="retryStream()"
+              class="w-max px-3 py-1 bg-red-600 text-white font-medium text-xs rounded hover:bg-red-700 transition"
+            >
+              Retry Connection
+            </button>
+          </div>
+        }
+
+        <!-- RENDER MODULE: TRIGGERED WHEN DATA SIGNALS EMIT -->
+        @if (dashboardData(); as data) {
+          <app-card
+            title="Case Summary"
+            headerClassName=" !border-none !pb-0"
+            [icon]="img.FILE_DOLLER"
+            [iconClassName]="' mt-1 w-5 h-5'"
+          >
+            <dl class="space-y-2 text-sm md:text-base">
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Debtor Name:</dt>
+                <dd class="font-semibold text-gray-900">{{ data.caseSummary.debtorName }}</dd>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Loan ID:</dt>
+                <dd class="font-medium text-gray-900">{{ data.caseSummary.loanId }}</dd>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Case ID:</dt>
+                <dd class="font-medium text-gray-900">{{ data.caseSummary.caseId }}</dd>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Loan Type:</dt>
+                <dd class="font-medium text-gray-900">{{ data.caseSummary.loanType }}</dd>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Principal:</dt>
+                <dd
+                  class="font-bold text-gray-900"
+                  [ngClass]="{ 'text-red-600': data.caseSummary.riskType === 'HIGH' }"
+                >
+                  ₹{{ data.caseSummary.principal | number: '1.2-2' }}
+                </dd>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Outstanding:</dt>
+                <dd
+                  class="font-bold text-gray-900"
+                  [ngClass]="{ 'text-red-600': data.caseSummary.riskType === 'HIGH' }"
+                >
+                  ₹{{ data.caseSummary.outstanding | number: '1.2-2' }}
+                </dd>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Days Overdue:</dt>
+                <dd class="font-semibold text-[#0F172A]">
+                  {{ data.caseSummary.daysOverdue }} days
+                </dd>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Assigned Date:</dt>
+                <dd class="font-medium text-gray-900">{{ data.caseSummary.assignedDate }}</dd>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <dt class="text-gray-500">Escalation Date:</dt>
+                <dd class="font-medium text-gray-900">{{ data.caseSummary.escalationDate }}</dd>
+              </div>
+              <div class="flex justify-between items-baseline pt-0.5">
+                <dt class="text-gray-500">Risk Type:</dt>
+                <dd
+                  class="font-bold text-sm tracking-wider text-gray-900"
+                  [ngClass]="{ 'text-red-600': data.caseSummary.riskType === 'HIGH' }"
+                >
+                  {{ data.caseSummary.riskType }}
+                </dd>
+              </div>
+            </dl>
+          </app-card>
+
+          <!-- ==============B============= -->
+
+          <section
+            class="relative overflow-hidden bg-[linear-gradient(135deg,_#EA580C_0%,_#C2410C_100%)] rounded-xl p-6 text-white shadow-sm transition-transform duration-300 hover:shadow-md"
+          >
+            <!-- BACKGROUND LAYER DESIGN: VECTOR RINGS OVERLAY -->
+            <div class="absolute right-[-20px] bottom-[-20px] opacity-15 pointer-events-none">
+              <svg width="160" height="160" viewBox="0 0 100 100" fill="none" xmlns="http://w3.org">
+                <circle cx="54" cy="54" r="45" stroke="white" stroke-width="2" />
+                <!-- <circle cx="50" cy="50" r="32" stroke="white" stroke-width="1" stroke-dasharray="2 2" /> -->
+                <circle cx="57" cy="56" r="52" stroke="white" stroke-width="2" />
+              </svg>
+            </div>
+
+            <header class="flex items-center gap-2 mb-2 opacity-95">
+              <ng-container>
+                <app-icon
+                  [src]="img.FILL_CLOCK"
+                  [color]="'#FFFFFF'"
+                  className=" w-4 h-4 mt-1.5 "
+                ></app-icon
+              ></ng-container>
+              <h2 class="text-sm md:text-base font-medium tracking-wide">Time in System</h2>
+            </header>
+
+            <div class="my-3">
+              <div class="text-6xl font-semibold leading-none tracking-tighter">
+                {{ data.systemStats.daysSinceFirstContact }}
+              </div>
+              <div class="text-xs font-normal uppercase tracking-widest opacity-80 mt-1">
+                Days Since First Contact
+              </div>
+            </div>
+
+            <hr class="border-white/20 my-4" />
+
+            <div class="flex justify-between items-center text-sm font-medium">
+              <span class="opacity-90 font-normal">Recovery Rate:</span>
+              <span class="text-xl font-semibold">{{ data.systemStats.recoveryRate }}%</span>
+            </div>
+          </section>
+
+          <!-- ==============C============= -->
+
+          <app-card
+            title="Quick Stats"
+            [icon]="img.CHECK_LIST"
+            [iconClassName]="' mt-1 '"
+            headerClassName=" !pb-0 !border-none "
+          >
+            <div class="space-y-2 text-sm md:text-base font-normal text-gray-500">
+              <div class="flex justify-between items-center">
+                <span class=" ">Phone Calls:</span>
+                <span
+                  class="px-2.5 py-1 text-xs font-semibold text-blue-600 bg-blue-50 rounded-md border border-blue-100/50"
+                >
+                  {{ data.engagementStats.phoneAttempts }} attempts
+                </span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <span class="">Field Visits:</span>
+                <span
+                  class="px-2.5 py-1 text-xs font-semibold text-purple-600 bg-purple-50 rounded-md border border-purple-100/50"
+                >
+                  {{ data.engagementStats.fieldVisits }} visits
+                </span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <span class="">Emails Sent:</span>
+                <span
+                  class="px-2.5 py-1 text-xs font-semibold text-teal-600 bg-teal-50 rounded-md border border-teal-100/50"
+                >
+                  {{ data.engagementStats.emailsSent }} emails
+                </span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <span class="">SMS Sent:</span>
+                <span
+                  class="px-2.5 py-1 text-xs font-semibold text-amber-600 bg-amber-50 rounded-md border border-amber-100/50"
+                >
+                  {{ data.engagementStats.smsSent }} messages
+                </span>
+              </div>
+            </div>
+          </app-card>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <app-card
+      title=" Automation / Notice History "
+      subtitle="All automated communications sent by the system before escalation"
+      [icon]="img.ROBOT_HEAD_FILL"
+      iconClassName="mt-1 h-8 w-8"
+    >
+      <!-- Automation Header Banner Row -->
+
+      <!-- Operational Pipelines Error Alert Panel -->
+      @if (state().error) {
+        <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50" role="alert">
+          <span class="font-medium">Error:</span> {{ state().error }}
+        </div>
+      }
+
+      <!-- Layout Skeleton Loading Mode State -->
+      @if (state().loading) {
+        <div class="space-y-4 animate-pulse">
+          <div class="h-28 bg-slate-100 rounded-xl border border-slate-200"></div>
+          <div class="h-28 bg-slate-100 rounded-xl border border-slate-200"></div>
+          <div class="h-28 bg-slate-100 rounded-xl border border-slate-200"></div>
+        </div>
+      } @else {
+        <!-- Communication Timeline Blocks -->
+        <div class="space-y-4">
+          @for (notice of displayedNotices(); track notice.id) {
+            <div
+              class="relative flex flex-col md:flex-row md:items-start justify-between p-5 rounded-xl border transition-all duration-200 hover:shadow-sm bg-[#EFF6FF]"
+              [ngClass]="{
+                ' border-[#BFDBFE] ring-1 ring-[#e3edf9]': notice.type === 'EMAIL',
+                ' border-[#BBF7D0] ring-1 ring-[#e2f4e9]': notice.type === 'SMS',
+              }"
+            >
+              <div class="flex items-start space-x-4">
+                <!-- Left Circular Badges with Dynamic Visual Rings -->
+                <div
+                  class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-white ring-4 transition-transform"
+                  [ngClass]="{
+                    'bg-[#1a73e8] ring-[#e3edf9]': notice.type === 'EMAIL',
+                    'bg-[#0f9d58] ring-[#e2f4e9]': notice.type === 'SMS',
+                  }"
+                >
+                  @if (notice.type === 'EMAIL') {
+                    <ng-container>
+                      <app-icon
+                        [src]="img.ENVELOPE"
+                        [color]="'#FFFFFF'"
+                        className=" w-4 h-4 mt-1.5 "
+                      ></app-icon
+                    ></ng-container>
+                  } @else {
+                    <ng-container>
+                      <app-icon
+                        [src]="img.SMS_FILL_WITH_NAME"
+                        [color]="'#FFFFFF'"
+                        className=" w-4 h-4 mt-1.5 "
+                      ></app-icon>
+                    </ng-container>
+                  }
+                </div>
+
+                <!-- Content Area Text Descriptions Layout -->
+                <div class="space-y-1">
+                  <h3 class="font-medium text-gray-900 text-sm md:text-base tracking-tight">
+                    {{ notice.title }}
+                  </h3>
+                  <p class="text-sm text-gray-700 font-normal leading-relaxed">
+                    <span class="font-normal">{{ notice.contentLabel }}</span>
+                    {{ notice.contentValue }}
+                  </p>
+
+                  <!-- Core Metadata Tracking Footnotes Row -->
+                  <div
+                    class="flex flex-wrap items-center gap-y-1 gap-x-4 pt-1 text-xs md:text-sm text-gray-500"
+                  >
+                    <span class="flex items-center font-normal gap-1">
+                      <!-- <span class="w-4 h-4 rounded-full bg-[#0f9d58] text-white flex items-center justify-center mr-1 text-[10px] font-bold">✓</span> -->
+                      <app-icon
+                        [src]="img.Right_Round_Tick"
+                        [color]="'#16A34A'"
+                        className=" w-3.5 h-3.5 mt-1 "
+                      ></app-icon>
+                      {{ notice.status }}
+                    </span>
+
+                    @if (notice.openStatus !== null) {
+                      <ng-container>
+                        <span class="flex items-center font-normal">
+                          @if (notice.openStatus === 'Opened') {
+                            <ng-container>
+                              <span class="text-gray-500 gap-1 flex items-center">
+                                <app-icon
+                                  [src]="img.OPEN_ENVELOP"
+                                  [color]="'#2563EB'"
+                                  className=" w-4 h-4 mt-1 "
+                                ></app-icon>
+                                {{ notice.openStatus }}</span
+                              ></ng-container
+                            >
+                          } @else {
+                            <ng-container>
+                              <span class="text-gray-500 flex items-center gap-1">
+                                <app-icon
+                                  [src]="'assets/SVG/cross-reject-round.svg'"
+                                  [color]="'#DC2626'"
+                                  className=" w-3.5 h-3.5 mt-1 "
+                                ></app-icon>
+                                {{ notice.openStatus }}</span
+                              >
+                            </ng-container>
+                          }
+                        </span>
+                      </ng-container>
+                    }
+
+                    <span class="text-gray-500">
+                      To: <span class="text-slate-500 font-normal">{{ notice.recipient }}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optimized Native Angular Date Pipe Rendering Engine -->
+              <div
+                class="mt-2 md:mt-0 text-xs md:text-sm font-normal text-gray-500 tracking-wide text-right whitespace-nowrap"
+              >
+                {{ notice.timestamp | date: 'MMM d, yyyy - hh:mm a' }}
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Toggle Action Bottom Control Button Segment -->
+        <div class="mt4 flex justify-center p-6">
+          <button
+            (click)="toggleViewMode()"
+            class="flex items-center space-x-1 text-sm font-semibold text-[#4e3cc9] hover:text-[#3b2db0] transition-colors focus:outline-none focus:underline"
+          >
+            <span>{{ state().showAll ? 'Show Less' : 'Show All 23 Communications' }}</span>
+            <svg
+              class="w-4 h-4 transform transition-transform duration-200"
+              [ngClass]="{ 'rotate-180': state().showAll }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+        </div>
+      }
+    </app-card>
+  </section>
+
+  <section>
+    <app-card
+      title="Manager Remarks"
+      subtitle="Add your review notes and decide next action"
+      [icon]="img.MANAGER_FILL"
+      [iconClassName]="' w-10 h-10 mt-1 flex items-center  '"
+      [iconColor]="'#9333EA'"
+    >
+      <div class="space-y-6">
+        <div class="flex w-full flex-col">
+          <label for="remark" class="block text-sm font-medium text-gray-700 mb-1"
+            >Internal Notes <span class="text-red-500">*</span></label
+          >
+          <textarea
+            id="remark"
+            type="text"
+            [(ngModel)]="internalDecisionNotes"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:ring-1 focus:ring-blue-100 focus:border-blue-500 transition-colors duration-150"
+            rows="4"
+            maxlength="250"
+            placeholder="Add your review comments, assessment, and recommendations..."
+          ></textarea>
+          <span class="text-xs text-gray-500 flex px-1"
+            >These notes are for internal use only and will not be shared with the debtor</span
+          >
+        </div>
+
+        <div class="flex flex-col">
+          <app-radiobutton
+            [formControl]="decisionControl"
+            label="Decision"
+            [required]="true"
+            [layout]="'card'"
+            [options]="decisionOptions"
+          ></app-radiobutton>
+        </div>
+
+        @if (decisionControl.value === 'REASSIGN_OFFICER') {
+          <ng-container>
+            <div class="flex flex-col">
+              <app-dropdown
+                label="Reassign officer "
+                [options]="reAssignOfficerList"
+                placeholder="Select Officer"
+                [required]="true"
+                [isSearchable]="true"
+                (selectionChange)="selectedReassignOfficer = $any($event)?.label || ''"
+              ></app-dropdown>
+            </div>
+          </ng-container>
+        }
+      </div>
+    </app-card>
+  </section>
+
+  <div
+    class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 rounded-xl bg-gradient-to-r from-[#1F2937] to-[#111827] p-5 shadow-lg"
+  >
+    <!-- Left Content -->
+    <div>
+      <h3 class="text-xl font-semibold text-white">Ready to Submit?</h3>
+
+      <p class="mt-1 text-sm text-slate-300">Review all information before taking action</p>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- Add Remark -->
+      <!-- <app-button
+        [iconColor]="'#111827'"
+        [label]="'Add Remark Only'"
+        [icon]="img.CHAT_OVEL_FIll_DOT"
+        [iconSize]="'w-4 h-4 mt-1'"
+        [variant]="'outline'"
+        className=" !bg-white "
+      ></app-button> -->
+
+      <!-- Reassign Officer -->
+      @if (decisionControl.value === 'REASSIGN_OFFICER') {
+        <ng-container>
+          <app-button
+            [iconColor]="'#FFFFFF'"
+            [label]="'Reassign to Officer'"
+            [icon]="img.REFRESH"
+            [iconSize]="'w-4 h-4 mt-1'"
+            className=" !border-none"
+            (action)="submitEscalationDecision('REASSIGN_OFFICER')"
+          ></app-button>
+        </ng-container>
+      }
+      <!-- Forward to Legal -->
+      @if (decisionControl.value === 'FORWARD_TO_LEGAL') {
+        <ng-container>
+          <app-button
+            [iconColor]="'#FFFFFF'"
+            [label]="'Forward to Legal'"
+            [icon]="img.HAMMER_GRAY"
+            [iconSize]="'w-4 h-4 mt-1'"
+            [variant]="'danger'"
+            className=" !border-none"
+            (action)="submitEscalationDecision('FORWARD_TO_LEGAL')"
+          ></app-button>
+        </ng-container>
+      }
+
+      @if (decisionControl.value === 'NPA_CASE') {
+        <ng-container>
+          <app-button
+            [iconColor]="'#FFFFFF'"
+            [label]="'Mark as NPA'"
+            [icon]="img.HAMMER_GRAY"
+            [iconSize]="'w-4 h-4 mt-1'"
+            [variant]="'danger'"
+            className=" !border-none"
+            (action)="submitEscalationDecision('NPA_CASE')"
+          ></app-button>
+        </ng-container>
+      }
+    </div>
+  </div>
+</main>

@@ -1,0 +1,20 @@
+@if (color) {
+  <span
+    class="inline-block flex-shrink-0"
+    [class]="className"
+    [style.background-color]="color"
+    [style.mask-image]="'url(' + src + ')'"
+    [style.webkitMaskImage]="'url(' + src + ')'"
+    style="
+      mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+    "
+  >
+  </span>
+} @else {
+  <img [src]="src" [class]="className + ' object-contain flex-shrink-0'" alt="icon" />
+}

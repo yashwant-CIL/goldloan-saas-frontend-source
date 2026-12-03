@@ -1,0 +1,27 @@
+<header class="flex items-center gap-6 overflow-x-auto border-b border-gray-200 pt-3">
+  @for (tab of tabs; track trackByTab($index, tab)) {
+    <button
+      type="button"
+      class="flex items-center gap-2 border-b-2 px-4 pb-3 text-sm md:text-base font-medium whitespace-nowrap transition-all"
+      [ngClass]="
+        activeTabId === tab.id
+          ? 'border-emerald-500 text-emerald-700'
+          : 'border-transparent text-gray-500'
+      "
+      (click)="onTabClick(tab.id)"
+    >
+      <span>
+        {{ tab.label }}
+      </span>
+
+      <span
+        class="rounded-full px-2 py-0.5 text-xs font-semibold"
+        [ngClass]="
+          activeTabId === tab.id ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'
+        "
+      >
+        {{ tab.count ?? tab.count }}
+      </span>
+    </button>
+  }
+</header>

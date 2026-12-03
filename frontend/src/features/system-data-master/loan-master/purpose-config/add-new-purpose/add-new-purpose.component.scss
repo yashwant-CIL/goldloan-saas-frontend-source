@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+/* =====================================================
+   Scrollbar
+===================================================== */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* =====================================================
+   Toggle Switch
+===================================================== */
+
+.toggle-wrap {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 26px;
+}
+
+.toggle-wrap input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+
+  inset: 0;
+
+  cursor: pointer;
+
+  background: #cbd5e1;
+
+  border-radius: 9999px;
+
+  transition: all 0.3s ease;
+}
+
+.slider::before {
+  content: '';
+
+  position: absolute;
+
+  width: 20px;
+
+  height: 20px;
+
+  left: 3px;
+
+  bottom: 3px;
+
+  border-radius: 50%;
+
+  background: #ffffff;
+
+  transition: all 0.3s ease;
+
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.toggle-wrap input:checked + .slider {
+  background: #22c55e;
+}
+
+.toggle-wrap input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+/* =====================================================
+   Table
+===================================================== */
+
+table {
+  border-collapse: collapse;
+
+  width: 100%;
+}
+
+thead {
+  position: sticky;
+
+  top: 0;
+
+  z-index: 1;
+}
+
+tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+/* =====================================================
+   Buttons
+===================================================== */
+
+button {
+  transition: all 0.2s ease;
+}
+
+/* =====================================================
+   Action Buttons
+===================================================== */
+
+.action-icons {
+  opacity: 1 !important;
+}
+
+/* =====================================================
+   Input Focus
+===================================================== */
+
+input:focus,
+select:focus {
+  outline: none;
+}
+
+/* =====================================================
+   Badge Animation
+===================================================== */
+
+.status-badge {
+  transition: all 0.2s ease;
+}
+
+/* =====================================================
+   Empty State
+===================================================== */
+
+.empty-state i {
+  opacity: 0.45;
+}

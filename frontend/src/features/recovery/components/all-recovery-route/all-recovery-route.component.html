@@ -1,0 +1,24 @@
+<div class="flex flex-col h-full w-full bg-white">
+  <nav class="flex items-center bg-white overflow-x-auto whitespace-nowrap">
+    @for (tab of tabs; track tab.route) {
+      <a
+        [routerLink]="tab.route"
+        routerLinkActive="active"
+        class="group flex items-center gap-2.5 px-8 py-4 text-[#888] font-semibold cursor-pointer border-b-[3px] border-transparent transition-all duration-200 opacity-80 hover:text-[#333] hover:opacity-100 [&.active]:text-[#448aff] [&.active]:border-blue-600 [&.active]:opacity-100 [&.active]:font-bold [&.active]:bg-blue-50/40 text-base no-underline shrink-0"
+      >
+        @if (tab?.icon) {
+          <img
+            [src]="tab.icon"
+            [alt]="tab.label"
+            class="w-6 h-6 object-contain opacity-80 transition-all duration-200 group-[.active]:opacity-100 group-[.active]:[filter:invert(47%)_sepia(96%)_saturate(3574%)_hue-rotate(204deg)_brightness(100%)_contrast(101%)]"
+          />
+        }
+        <span>{{ tab.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="flex-1 overflow-y-auto">
+    <router-outlet></router-outlet>
+  </div>
+</div>

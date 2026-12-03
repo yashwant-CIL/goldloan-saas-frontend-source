@@ -1,0 +1,354 @@
+<form
+  [formGroup]="preclosureForm"
+  class="flex flex-col gap-6 w-full h-full p-6 md:p-8 overflow-y-auto"
+>
+  <main class="w-full overflow-x-hidden">
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-3 md:mb-6">
+      <div class="flex">
+        <div class="p-2 md:p-4 h-[50%] flex rounded-lg bg-purple-700">
+          <img [src]="img.PROFILE_WHITE" alt="" class="text-white m-auto" />
+        </div>
+
+        <div class="px-3">
+          <h1 class="text-lg md:text-xl flex w-full font-bold text-gray-900">
+            Preclosure Configuration
+          </h1>
+          <p class="text-sm flex w-full text-gray-500">
+            Configure preclosure charges and penalties for gold loan products.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex gap-3 w-full md:w-auto overflow-x-auto pb-1 ml-6 md:pb-0">
+        <span class="text-xs bg-blue-100 text-blue-800 px-2 font-semibold py-1 rounded-full"
+          >Required</span
+        >
+
+        <div class="flex justify-center items-center"><img [src]="img.TOOLTIP_GRAY" alt="" /></div>
+      </div>
+    </div>
+    <!-- ============ section1 Basic Pre-closure Policy============ -->
+    <app-card
+      [title]="'Basic Pre-closure Policy'"
+      [subtitle]="'Configure if preclosure is allowed and basic rules'"
+      [expandable]="true"
+      [icon]="img.RIGHT_HOLOW_ROUND_TICK"
+      [iconClassName]="' p-2.5 w-10 h-10 bg-green-100 rounded-lg'"
+      class="mb-3 md:mb-6"
+    >
+      <div card-actions>
+        <span class="text-xs bg-green-100 text-green-800 px-2 font-semibold py-1 rounded-full"
+          >Complete</span
+        >
+      </div>
+
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-2 md:gap-6 mb-3 md:mb-6"
+        formGroupName="basicPolicy"
+      >
+        <div class="flex flex-col md:col-span-2 lg:col-span-2 gap-2">
+          <p class="text-sm font-medium flex text-gray-700 mb-1">Enable Preclosure</p>
+          <app-toggleswitch
+            [label]="'Yes, enable preclosure calculation'"
+            [labelPosition]="'right'"
+            formControlName="enablePreclosure"
+          ></app-toggleswitch>
+        </div>
+
+        <!-- Apply Lock-in Based on -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Apply Lock-in Based on"
+            [options]="APPLY_LOCKIN_BASED_ON_OPTIONS || []"
+            placeholder="Disbursement Date"
+            [helperText]="'Defines from which date lock-in period is calculated'"
+            formControlName="lockInBasedOn"
+          ></app-dropdown>
+        </div>
+
+        <!-- Lock-in Period Type -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Lock-in Period Type"
+            [options]="LOCKIN_PERIOD_TYPE_OPTIONS || []"
+            placeholder="Month"
+            formControlName="lockInType"
+          ></app-dropdown>
+        </div>
+
+        <!-- Lock-in Period Value -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Lock-in Period Value"
+            placeholder="3"
+            formControlName="lockInValue"
+          ></app-inputbox>
+        </div>
+
+        <!-- Minimum Notice Period (Days) -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Minimum Notice Period (Days)"
+            placeholder="15"
+            formControlName="minimumNotice"
+          ></app-inputbox>
+        </div>
+
+        <div class="flex flex-col md:col-span-2 lg:col-span-2 gap-2">
+          <p class="text-sm font-medium text-gray-700 mb-1">Allowed on Overdue Loans</p>
+          <app-toggleswitch formControlName="allowedOnOverdue"></app-toggleswitch>
+        </div>
+
+        <div class="flex flex-col md:col-span-2 lg:col-span-2 gap-2">
+          <label for="remarks" class="text-sm flex text-gray-700 font-medium mb-1">Remarks</label>
+          <input
+            formControlName="remarks"
+            class="w-full rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 bg-white transition-all duration-200 outline-none py-3 disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed text-gray-700 text-sm h-[60px] flex px-2"
+          />
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <app-button
+          [label]="'Save Changes'"
+          [icon]="img.SAVE_ROUND_TICK"
+          (click)="onSave()"
+        ></app-button>
+      </div>
+    </app-card>
+
+    <!-- ============ section2 Pre-Closure Charge Configuration============ -->
+    <app-card
+      [title]="'Pre-Closure Charge Configuration'"
+      [subtitle]="'Define charges for pre-closure transactions'"
+      [expandable]="true"
+      [icon]="img.PERCENTAGE"
+      [iconClassName]="' p-2.5 w-10 h-10 bg-blue-100 rounded-lg'"
+      class="mb-3 md:mb-6"
+    >
+      <div card-actions>
+        <span class="text-xs bg-green-100 text-green-800 px-2 font-semibold py-1 rounded-full"
+          >Complete</span
+        >
+      </div>
+
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-2 md:gap-6 mb-3 md:mb-6"
+        formGroupName="chargeConfig"
+      >
+        <!-- Charge Type -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Charge Type"
+            [options]="CHARGE_TYPE_OPTIONS"
+            placeholder="Percentage"
+            formControlName="chargeType"
+          ></app-dropdown>
+        </div>
+
+        <!-- Charge Based On -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Charge Based On"
+            [options]="CHARGE_BASED_ON_OPTIONS"
+            placeholder="Principal Outstanding"
+            formControlName="chargeBasedOn"
+          ></app-dropdown>
+        </div>
+
+        <!-- Charge Value -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Charge Value"
+            placeholder="2"
+            formControlName="chargeValue"
+          ></app-inputbox>
+        </div>
+
+        <!-- Minimum Charge -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Minimum Charge"
+            placeholder="500"
+            formControlName="minCharge"
+          ></app-inputbox>
+        </div>
+
+        <!-- Maximum Charge -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Maximum Charge"
+            placeholder="5000"
+            formControlName="maxCharge"
+          ></app-inputbox>
+        </div>
+
+        <!-- Apply GST -->
+        <div class="flex flex-col gap-2">
+          <p class="text-sm font-medium text-gray-700 mb-1">Apply GST</p>
+          <app-toggleswitch formControlName="applyGst"></app-toggleswitch>
+        </div>
+
+        <!-- GST Percentage-->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="GST Percentage"
+            placeholder="18"
+            formControlName="gstPercentage"
+          ></app-inputbox>
+        </div>
+
+        <div class="flex flex-col md:col-span-2 lg:col-span-2 gap-2">
+          <app-inputbox
+            [size]="'lg'"
+            type="text"
+            [readOnly]="true"
+            [disabled]="true"
+            label="Charge Calculation Example"
+            placeholder="2% of ₹100,000 = ₹2,000 + 18% GST = ₹2,360"
+          ></app-inputbox>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <app-button
+          [label]="'Save Changes'"
+          [icon]="img.SAVE_ROUND_TICK"
+          (click)="onSave()"
+        ></app-button>
+      </div>
+    </app-card>
+
+    <!-- ============ section3 Waiver & Approval Settings============ -->
+    <app-card
+      [title]="'Waiver & Approval Settings'"
+      [subtitle]="'Configure waiver permissions and approval workflow'"
+      [expandable]="true"
+      [icon]="img.PERCENTAGE"
+      [iconClassName]="' p-2.5 w-10 h-10 bg-blue-100 rounded-lg'"
+      class="mb-3 md:mb-6"
+    >
+      <div card-actions>
+        <span class="text-xs bg-green-100 text-green-800 px-2 font-semibold py-1 rounded-full"
+          >Enabled</span
+        >
+      </div>
+
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-2 md:gap-6 mb-3 md:mb-6"
+        formGroupName="waiverSettings"
+      >
+        <!-- Allow Waiver -->
+        <div class="flex flex-col md:col-span-2 lg:col-span-2 gap-2">
+          <p class="text-sm font-medium text-gray-700 mb-1">Allow Waiver</p>
+          <app-toggleswitch formControlName="allowWaiver"></app-toggleswitch>
+        </div>
+
+        <!-- Maximum Waiver Limit (%) -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Maximum Waiver Limit (%)"
+            placeholder="50"
+            formControlName="maxWaiverLimit"
+          ></app-inputbox>
+        </div>
+
+        <!-- Waiver Approval Role -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Waiver Approval Role"
+            [options]="APPROVAL_ROLE_OPTIONS"
+            placeholder="Branch Manager"
+            formControlName="approvalRole"
+          ></app-dropdown>
+        </div>
+
+        <!-- Waiver Remarks Mandatory -->
+        <div class="flex flex-col md:col-span-2 lg:col-span-2 gap-2">
+          <p class="text-sm font-medium text-gray-700 mb-1">Waiver Remarks Mandatory</p>
+          <app-toggleswitch formControlName="remarksMandatory"></app-toggleswitch>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <app-button
+          [label]="'Save Changes'"
+          [icon]="img.SAVE_ROUND_TICK"
+          (click)="onSave()"
+        ></app-button>
+      </div>
+    </app-card>
+
+    <!-- ============ section4 Partial Preclosure Settings ============ -->
+    <app-card
+      [title]="'Partial Preclosure Settings'"
+      [subtitle]="'Configure partial payment rules and limits'"
+      [expandable]="true"
+      [icon]="img.DOLLER_PURPULE"
+      [iconClassName]="' p-2.5 w-10 h-10 bg-purple-100 rounded-lg'"
+      class="mb-3 md:mb-6"
+    >
+      <div card-actions>
+        <span class="text-xs bg-green-100 text-green-800 px-2 font-semibold py-1 rounded-full"
+          >Enabled</span
+        >
+      </div>
+
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-2 md:gap-6 mb-3 md:mb-6"
+        formGroupName="partialPreclosure"
+      >
+        <!-- Allow Waiver -->
+        <div class="flex flex-col md:col-span-2 lg:col-span-2 gap-2">
+          <p class="text-sm font-medium text-gray-700 mb-1">Allow Partial Preclosure</p>
+          <app-toggleswitch formControlName="allowPartial"></app-toggleswitch>
+        </div>
+
+        <!-- Minimum Partial Preclosure (%) -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Minimum Partial Preclosure (%)"
+            placeholder="10"
+            formControlName="minPartialPercentage"
+          ></app-inputbox>
+        </div>
+
+        <!-- Adjustment Rule -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Adjustment Rule"
+            [options]="ADJUSTMENT_RULE_OPTIONS"
+            placeholder="Reduce Tenure"
+            formControlName="adjustmentRule"
+          ></app-dropdown>
+        </div>
+
+        <!-- Partial Preclosure Limit (No. of times) -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Partial Preclosure Limit (No. of times) "
+            placeholder="2"
+            formControlName="partialLimit"
+          ></app-inputbox>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <app-button
+          [label]="'Save Changes'"
+          [icon]="img.SAVE_ROUND_TICK"
+          (click)="onSave()"
+        ></app-button>
+      </div>
+    </app-card>
+  </main>
+</form>

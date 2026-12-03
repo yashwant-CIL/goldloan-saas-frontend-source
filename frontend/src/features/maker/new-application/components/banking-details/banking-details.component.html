@@ -1,0 +1,133 @@
+@if (bankDetails) {
+  <div class="space-y-6" [formGroup]="bankDetails">
+    <!-- Header with Purple Line -->
+    <div class="flex items-center gap-3">
+      <div class="w-1 h-8 section-indicator rounded-full"></div>
+      <h2 class="text-xl font-bold text-gray-900">Banking Information</h2>
+    </div>
+
+    @if (primaryBank) {
+      <!-- Primary Bank Form -->
+      <!-- <div class="flex justify-between font-semibold text-gray-700 test-sm p-2">
+      <div class="">Bank {{ 1 }}</div>
+
+      <app-button type="button" [size]="'sm'" [icon]="img.PLUS_WHITE" (click)="addBank()"
+        >Add Bank</app-button >
+    </div> -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" [formGroup]="primaryBank">
+        <app-inputbox
+          label="Bank Account Number"
+          formControlName="bank_account_number"
+          placeholder="Enter account number"
+          type="text"
+        ></app-inputbox>
+        <app-inputbox
+          label="IFSC Code"
+          formControlName="ifsc_code"
+          placeholder="Enter IFSC code"
+          type="text"
+        ></app-inputbox>
+        <app-inputbox
+          label="Bank Name"
+          formControlName="bank_name"
+          placeholder="Auto-filled from IFSC"
+          type="text"
+          [readOnly]="true"
+          [disabled]="true"
+        ></app-inputbox>
+        <app-inputbox
+          label="Branch Name"
+          formControlName="branch_name"
+          placeholder="Auto-filled from IFSC"
+          type="text"
+          [readOnly]="true"
+          [disabled]="true"
+        ></app-inputbox>
+        <app-inputbox
+          label="Account Holder Name"
+          formControlName="account_holder_name"
+          placeholder="Auto-filled from IFSC"
+          type="text"
+          [readOnly]="true"
+          [disabled]="true"
+        ></app-inputbox>
+        <app-inputbox
+          label="Account Type"
+          formControlName="account_type"
+          placeholder="Auto-filled from IFSC"
+          type="text"
+          [readOnly]="true"
+          [disabled]="true"
+        ></app-inputbox>
+      </div>
+
+      <!-- Additional Banks -->
+      <!-- @if (additionalBanks.controls.length > 0) {
+      <div formArrayName="additionalBanks">
+        @for (bank of additionalBanks.controls; track $index; let i = $index) {
+          <div class="flex justify-between font-semibold text-gray-700 test-sm p-2">
+            <div class="">Bank {{ i + 2 }}</div>
+            <div class="flex gap-2">
+              <app-button
+                [variant]="'outline'"
+                [icon]="img.DELETE_DUSTBIN"
+                [className]="'border-none focus:outline-none'"
+                (action)="removeBank(i)"
+              ></app-button>
+              <app-button type="button" [size]="'sm'" [icon]="img.PLUS_WHITE" (click)="addBank()">
+                Add Bank</app-button
+              >
+            </div>
+          </div>
+          <div [formGroupName]="i" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4 p-2 rounded">
+            <app-inputbox
+              label="Bank Account Number"
+              formControlName="bank_account_number"
+              placeholder="Enter account number"
+              type="text"
+            ></app-inputbox>
+            <app-inputbox
+              label="IFSC Code"
+              formControlName="ifsc_code"
+              placeholder="Enter IFSC code"
+              type="text"
+            ></app-inputbox>
+            <app-inputbox
+              label="Bank Name"
+              formControlName="bank_name"
+              placeholder="Auto-filled from IFSC"
+              type="text"
+              [readOnly]="true"
+              [disabled]="true"
+            ></app-inputbox>
+            <app-inputbox
+              label="Branch Name"
+              formControlName="branch_name"
+              placeholder="Auto-filled from IFSC"
+              type="text"
+              [readOnly]="true"
+              [disabled]="true"
+            ></app-inputbox>
+            <app-inputbox
+              label="Account Holder Name"
+              formControlName="account_holder_name"
+              placeholder="Auto-filled from IFSC"
+              type="text"
+              [readOnly]="true"
+              [disabled]="true"
+            ></app-inputbox>
+            <app-inputbox
+              label="Account Type"
+              formControlName="account_type"
+              placeholder="Auto-filled from IFSC"
+              type="text"
+              [readOnly]="true"
+              [disabled]="true"
+            ></app-inputbox>
+          </div>
+        }
+      </div>
+    } -->
+    }
+  </div>
+}

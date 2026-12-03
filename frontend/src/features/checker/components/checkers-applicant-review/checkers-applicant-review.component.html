@@ -1,0 +1,799 @@
+<div class="bg-gray-50 min-h-screen">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- LEFT COLUMN -->
+    <div class="space-y-6 p-6 h-full bg-white">
+      <!-- Profile Card -->
+      <div class="bg-white rounded-xl shadow-sm p-6 text-center">
+        <img
+          [src]="data.profile.avatarUrl"
+          alt="profile-photo"
+          class="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
+        />
+
+        <h2 class="text-lg font-semibold text-gray-800">
+          {{ data.profile.fullName }}
+        </h2>
+
+        <p class="text-sm text-gray-500">
+          {{ data.profile.role }}
+        </p>
+
+        <p class="text-sm text-gray-400 mt-2">
+          {{ data.profile.location }}
+        </p>
+      </div>
+
+      <!------------------------- Application Score----------------------- -->
+
+      <app-card title="Application Score">
+        <!-- Overall -->
+        <div class="mb-4">
+          <div class="flex justify-between text-sm mb-1">
+            <span>Overall Score</span>
+            <span class="text-green-600 font-medium"> {{ data.score.overall }}% </span>
+          </div>
+          <div class="w-full bg-gray-200 h-2 rounded">
+            <div class="bg-gray-800 h-2 rounded" [style.width.%]="data.score.overall"></div>
+          </div>
+        </div>
+
+        <!-- Document Completeness -->
+        <div class="mb-4">
+          <div class="flex justify-between text-sm mb-1">
+            <span>Document Completeness</span>
+            <span class="text-blue-600 font-medium"> {{ data.score.documentCompleteness }}% </span>
+          </div>
+          <div class="w-full bg-gray-200 h-2 rounded">
+            <div
+              class="bg-gray-800 h-2 rounded"
+              [style.width.%]="data.score.documentCompleteness"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Verification -->
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span>Verification Status</span>
+            <span class="text-yellow-600 font-medium"> {{ data.score.verificationStatus }}% </span>
+          </div>
+          <div class="w-full bg-gray-200 h-2 rounded">
+            <div
+              class="bg-gray-800 h-2 rounded"
+              [style.width.%]="data.score.verificationStatus"
+            ></div>
+          </div>
+        </div>
+      </app-card>
+      <!-- --------------------------Quick Actions ---------------------------->
+      <app-card title="Quick Actions">
+        <!-- Overall -->
+        <div class="w-full flex flex-col space-y-4">
+          <app-button [isFullWidth]="true" [variant]="'outline'" (action)="triggerQuickAction('Call Applicant')">
+            <img [src]="img.LANDLINE_GREEN" alt="call-applicant" class="px-2" />
+            Call Applicant
+          </app-button>
+
+          <!-- Send Email -->
+
+          <app-button [isFullWidth]="true" [variant]="'outline'" (action)="triggerQuickAction('Send Email')">
+            <img [src]="img.EMAILHOLLOW" alt="email-applicant" class="px-2" />
+            Send Email
+          </app-button>
+
+          <!-- Add Comment -->
+
+          <app-button [isFullWidth]="true" [variant]="'outline'" (action)="triggerQuickAction('Add Comment')">
+            <img [src]="img.COMMENT_BOX" alt="comment" class="px-2" />
+            Add Comment
+          </app-button>
+
+          <!-- Schedule Meeting -->
+
+          <app-button [isFullWidth]="true" [variant]="'outline'" (action)="triggerQuickAction('Schedule Meeting')">
+            <img [src]="img.CALENDER_HOLLOW_GRAY" alt="shedule-applicant-meeting" class="px-2" />
+            Schedule Meeting
+          </app-button>
+        </div>
+      </app-card>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="lg:col-span-2 space-y-6 p-3 md:px-4 py-6 overflow-y-scroll">
+      <!-- <div class="bg-white rounded-xl shadow-sm p-6"> -->
+      <app-card
+        [icon]="img.PROFILE_HOLLOW_BLUE"
+        [expanded]="activatedCard === 'personal-info'"
+        (expandedChange)="expandedChange($event, 'personal-info')"
+        [expandable]="true"
+        [title]="'Personal Information'"
+        headerClassName=" border !border-blue-500 border-0 border-l-4 border-b-0    "
+      >
+        <!-- <h3 class="text-md font-semibold text-gray-800 mb-6">
+         
+        </h3> -->
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <div>
+            <p class="text-gray-500">First Name</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.firstName }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Last Name</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.lastName }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Father's/Husband's Name</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.fatherName }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Mother's Name</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.motherName }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Gender</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.gender }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Date of Birth</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.dob }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Age (Auto-calculated)</p>
+            <p class="font-medium text-gray-800">{{ calculateAge(data.personalInfo.dob) }} years</p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Marital Status</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.maritalStatus }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Occupation</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.occupation }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Education Qualification</p>
+            <p class="font-medium text-gray-800">
+              {{ data.personalInfo.education }}
+            </p>
+          </div>
+        </div>
+      </app-card>
+      <!-- </div> -->
+
+      <!-- ===============Contact Info =============-->
+      <app-card
+        [icon]="img.LANDLINE_GREEN"
+        [title]="'Contact Information'"
+        [expandable]="true"
+        (expandedChange)="expandedChange($event, 'contact-info')"
+        [expanded]="activatedCard === 'contact-info'"
+        headerClassName=" border !border-green-500 border-0 border-l-4 border-b-0  "
+      >
+        <!-- Content -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <!-- Mobile -->
+          <div>
+            <p class="text-sm text-gray-500 mb-1">Mobile Number</p>
+            <p class="text-gray-800 font-medium">
+              {{ data.personalInfo.mobile }}
+            </p>
+
+            <span
+              class="inline-block mt-2 px-3 py-1 text-xs font-medium border border-gray-200 rounded-full"
+              [ngClass]="{ 'text-green-600  ': data.personalInfo.mobileVerified }"
+            >
+              OTP Verified
+            </span>
+          </div>
+
+          <!-- Alternate Mobile -->
+          <div>
+            <p class="text-sm text-gray-500 mb-1">Alternate Mobile Number</p>
+            <p class="text-gray-800 font-medium">
+              {{ data.personalInfo.alternateMobile }}
+            </p>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <p class="text-sm text-gray-500 mb-1">Email ID</p>
+            <p class="text-gray-800 font-medium">
+              {{ data.personalInfo.email }}
+            </p>
+
+            <span
+              class="inline-block mt-2 px-3 py-1 text-xs font-medium border border-gray-200 rounded-full"
+              [ngClass]="{ 'text-green-600 ': data.personalInfo.emailVerified }"
+            >
+              Verified
+            </span>
+          </div>
+        </div>
+      </app-card>
+
+      <!-- ============Address Info============== -->
+      <app-card
+        [icon]="img.LOCATION_HOLLOW_ORANGE"
+        [title]="'Address Information'"
+        [expandable]="true"
+        (expandedChange)="expandedChange($event, 'address-info')"
+        [expanded]="activatedCard === 'address-info'"
+        headerClassName="  border !border-orange-500 border-0 border-l-4 border-b-0 "
+      >
+        <!-- <h3 class="text-md font-semibold text-gray-800 mb-6">
+         
+        </h3> -->
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <h4 class="col-span-2 text-base text-gray-700 font-semibold">Currunt Address</h4>
+          <div>
+            <p class="text-gray-500">Address Line 1</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.addressLine1 }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Address Line 2</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.addressLine2 }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">City</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.city }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">District</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.district }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">State</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.state }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Pin Code</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.pinCode }}
+            </p>
+          </div>
+
+          <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm"> -->
+          <h4 class="col-span-2 text-base text-gray-700 font-semibold">Permanent Address</h4>
+          <div>
+            <p class="text-gray-500">Address Line 1</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.addressLine1 }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Address Line 2</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.addressLine2 }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">City</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.city }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">District</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.district }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">State</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.state }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Pin Code</p>
+            <p class="font-medium text-gray-800">
+              {{ data.currentAddress.pinCode }}
+            </p>
+          </div>
+          <!-- </div> -->
+        </div>
+      </app-card>
+
+      <!-- ====================Emplyee Information================ -->
+      <app-card
+        [icon]="img.DETAILS_VOILATE"
+        [title]="'Employment Information'"
+        [expandable]="true"
+        (expandedChange)="expandedChange($event, 'employee-info')"
+        [expanded]="activatedCard === 'employee-info'"
+        headerClassName=" border !border-purple-500 border-0 border-l-4 border-b-0 "
+      >
+        <!-- <h3 class="text-md font-semibold text-gray-800 mb-6">
+         
+        </h3> -->
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <div>
+            <p class="text-gray-500">Occupation Type</p>
+            <p class="font-medium text-gray-800">
+              {{ data.employmentInformation.occupationType }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Company Name</p>
+            <p class="font-medium text-gray-800">
+              {{ data.employmentInformation.companyName }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Designation</p>
+            <p class="font-medium text-gray-800">
+              {{ data.employmentInformation.designation }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-600">Total Experience</p>
+            <p class="font-medium text-gray-800">
+              {{ data.employmentInformation.totalExperience }}
+            </p>
+          </div>
+          <!-- employment_category -->
+
+          <div>
+            <p class="text-gray-600">Employment Category</p>
+            <p class="font-medium text-gray-800">
+              {{ data.employmentInformation.employement_category }}
+            </p>
+          </div>
+        </div>
+      </app-card>
+
+      <!-- ====================Banking Information================ -->
+      <app-card
+        [icon]="img.BANK_CARD"
+        [title]="'Banking Information'"
+        [expandable]="true"
+        (expandedChange)="expandedChange($event, 'bank-info')"
+        [expanded]="activatedCard === 'bank-info'"
+        headerClassName=" border !border-blue-600 border-0 border-l-4 border-b-0  "
+      >
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <div>
+            <p class="text-gray-500">Account Number</p>
+            <p class="font-medium text-gray-800">
+              {{ data.bankingInformation.accountNumber }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">IFSC Code</p>
+            <p class="font-medium text-gray-800">
+              {{ data.bankingInformation.ifscCode }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Bank Name</p>
+            <p class="font-medium text-gray-800">
+              {{ data.bankingInformation.bankName }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Branch Name</p>
+            <p class="font-medium text-gray-800">
+              {{ data.bankingInformation.branchName }}
+            </p>
+          </div>
+          <div>
+            <p class="text-gray-500">Account Holder Name</p>
+            <p class="font-medium text-gray-800">
+              {{ data.bankingInformation.accountHolderName }}
+            </p>
+          </div>
+          <div>
+            <p class="text-gray-500">Account Type</p>
+            <p class="font-medium text-gray-800">
+              {{ data.bankingInformation.accountType }}
+            </p>
+          </div>
+        </div>
+      </app-card>
+
+      <!-- ====================Finance Information================ -->
+      <app-card
+        [icon]="img.DOLLER_RED"
+        [title]="'Financial Information'"
+        [expandable]="true"
+        (expandedChange)="expandedChange($event, 'finance-info')"
+        [expanded]="activatedCard === 'finance-info'"
+        headerClassName="border !border-red-500 border-0 border-l-4 border-b-0  "
+      >
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+          <div>
+            <p class="text-gray-500">Gross Monthly Income</p>
+            <p class="font-bold text-gray-800">
+              {{ data.financialInformation.grossMonthlyIncome }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Other Monthly Income</p>
+            <p class="font-medium text-gray-800">
+              {{ data.financialInformation.otherMonthlyIncome }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Total Monthly Income</p>
+            <p
+              class="font-bold text-gray-800"
+              [ngClass]="{ 'text-green-600': data.financialInformation.totalMonthlyIncome > 20000 }"
+            >
+              {{ data.financialInformation.totalMonthlyIncome }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500">Monthly Expenses</p>
+            <p class="font-medium text-gray-800">
+              {{ data.financialInformation.monthlyExpenses }}
+            </p>
+          </div>
+          <div>
+            <p class="text-gray-500">Existing Loan</p>
+            <p class="font-medium text-gray-800">
+              {{ data.financialInformation.existingLoan }}
+            </p>
+          </div>
+          <!-- Existing Loan Duration -->
+          <div>
+            <p class="text-gray-500">Existing Loan Duration</p>
+            <p class="font-medium text-gray-800">
+              {{ data.financialInformation.existingLoanDuration }}
+            </p>
+          </div>
+          <div>
+            <p class="text-gray-500">Loan EMI</p>
+            <p class="font-medium text-gray-800">
+              {{ data.financialInformation.loanEmi }}
+            </p>
+          </div>
+        </div>
+      </app-card>
+
+      <!-- ====================Nominee Details================ -->
+      <app-card
+        [icon]="img.PEOPELES_PINK"
+        [title]="'Nominee Details'"
+        [expandable]="true"
+        (expandedChange)="expandedChange($event, 'nominee-details')"
+        [expanded]="activatedCard === 'nominee-details'"
+        headerClassName="border !border-pink-500 border-0 border-l-4 border-b-0"
+      >
+        @for (nominee of data.nomineeDetails; track $index) {
+          <div class="mt-4 border-gray-300 border-b pb-4 last:border-none">
+            <div class="text-sm font-semibold text-pink-600 mb-3">Nominee {{ $index + 1 }}</div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+              <div>
+                <p class="text-gray-500">Nominee Name</p>
+                <p class="font-medium text-gray-800">
+                  {{ nominee.nomineeName }}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-gray-500">Relationship</p>
+                <p class="font-medium text-gray-800">
+                  {{ nominee.relationship }}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-gray-500">Mobile Number</p>
+                <p class="font-medium text-gray-800">
+                  {{ nominee.mobileNumber }}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-gray-500">Email ID</p>
+                <p class="font-medium text-gray-800">
+                  {{ nominee.email }}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-gray-500">Aadhaar Number</p>
+                <p class="font-medium text-gray-800">
+                  {{ nominee.aadhaarNumber }}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-gray-500">PAN Number</p>
+                <p class="font-medium text-gray-800">
+                  {{ nominee.panNumber }}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-gray-500">Nominee Share (%)</p>
+                <p class="font-medium text-gray-800">{{ nominee.nomineeSharePer }}%</p>
+              </div>
+            </div>
+          </div>
+        }
+      </app-card>
+
+      <!-- ================Nominee Documnets ============ -->
+      <!-- <app-card
+        [icon]="img.PLANE_FILE_GREEN"
+        title="Nominee Documents"
+        [expandable]="true"
+        [expanded]="activatedCard === 'nominee-doc-details'"
+        (expandedChange)="expandedChange($event, 'nominee-doc-details')"
+        headerClassName=" border !border-teal-500 border-0 border-l-4 border-b-0 "
+      >
+        <div class="space-y-4">
+          @for (document of documents; track $index) {
+            <div
+              class="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between shadow-sm"
+            >
+           \
+              <div class="flex items-center gap-4">
+             
+                <div class="w-12 h-12 bg-blue-50 flex items-center justify-center rounded-lg">
+              
+                  <img [src]="img.FILE_TEXT_PLANE_FOLD" alt="nominee-doc-details" />
+                </div>
+
+                <div>
+                  <p class="font-medium text-gray-800">
+                    {{ document.name }}
+                  </p>
+
+                  <p class="text-sm text-gray-500">
+                    {{ document.type }} • {{ document.size }} • Uploaded:
+                    {{ document.uploadedDate }}
+                  </p>
+                </div>
+              </div>
+
+             
+              <div class="flex items-center gap-3">
+               
+                <span
+                  class="px-3 py-1.5 flex text-xs font-medium rounded-full"
+                  [ngClass]="{
+                    'bg-green-100 text-green-700': document.status === 'VERIFIED',
+                    'bg-yellow-100 text-yellow-700': document.status === 'PENDING',
+                  }"
+                >
+                  @if (document.status === 'VERIFIED') {
+                    <img
+                      [src]="img.VERIFIVATION_GREEN_ROUNDED_HOOLW"
+                      class="text-gray-700 pr-1"
+                      alt="vr"
+                    />
+                  }
+                  @if (document.status === 'PENDING') {
+                    <img src="assets/SVG/clock-pending.svg" class="text-gray-700 pr-1" alt="pd" />
+                  }
+                  {{ document.status === 'VERIFIED' ? 'Verified' : 'Pending' }}
+                </span>
+
+                <app-button
+                  [variant]="'outline'"
+                  [size]="'sm'"
+                  (action)="openPreview(document.fileId)"
+                >
+                  <img src="assets/SVG/EyeOpen.svg" alt="preview" class="px-2 h-4" />
+                  Preview
+                </app-button>
+
+             
+                <app-button [variant]="'outline'" [size]="'sm'">
+                  <img [src]="img.DOWNLOAD_GRAY" alt="download" class="px-2" />
+                  Download
+                </app-button>
+              </div>
+            </div>
+          }
+        </div>
+      </app-card> -->
+
+      <app-card
+        [icon]="img.PLANE_FILE_GREEN"
+        title="Nominee Documents"
+        [expandable]="true"
+        [expanded]="activatedCard === 'nominee-doc-details'"
+        (expandedChange)="expandedChange($event, 'nominee-doc-details')"
+        headerClassName="border !border-teal-500 border-0 border-l-4 border-b-0"
+      >
+        <div class="space-y-4">
+          @for (nominee of data.nomineeDetails; track $index) {
+            <!-- Nominee Header -->
+
+            <div class="text-sm font-bold text-teal-600 border-b pb-2">
+              Nominee {{ $index + 1 }} : {{ nominee.nomineeName }}
+            </div>
+            <!-- Nominee Section Container -->
+            <div class="bg-gray-50/50 rounded-2xl p-5 border border-gray-100">
+              <!-- Nominee Header with Badge -->
+              <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 bg-teal-100 text-teal-700 flex items-center justify-center rounded-full text-xs font-bold"
+                  >
+                    {{ $index + 1 }}
+                  </div>
+                  <h3 class="text-sm font-bold text-gray-800">
+                    Nominee: <span class="text-teal-600">{{ nominee.nomineeName }}</span>
+                  </h3>
+                </div>
+                <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                  {{ nominee.documents.length }} Documents
+                </span>
+              </div>
+
+              <!-- Documents Grid -->
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                @for (document of nominee.documents; track $index) {
+                  <div
+                    class="bg-white border border-gray-100 rounded-xl p-3.5 flex items-center justify-between shadow-sm hover:shadow-md transition-shadow duration-200"
+                  >
+                    <!-- Left: Icon & Info -->
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div
+                        class="w-10 h-10 bg-blue-50 flex items-center justify-center rounded-lg flex-shrink-0"
+                      >
+                        <img [src]="img.FILE_TEXT_PLANE_FOLD" class="w-5 h-5" alt="file-icon" />
+                      </div>
+
+                      <div class="min-w-0">
+                        <p
+                          class="font-semibold text-gray-800 text-sm truncate"
+                          [title]="document.name"
+                        >
+                          {{ document.name }}
+                        </p>
+                        <p class="text-[11px] text-gray-500 truncate">
+                          {{ document.type }} • {{ document.size }}
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Right: Status & Action -->
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                      <div
+                        class="p-1.5 rounded-full"
+                        [ngClass]="{
+                          'bg-green-50 text-green-600': document.status === 'VERIFIED',
+                          'bg-yellow-50 text-yellow-600': document.status === 'PENDING',
+                        }"
+                        [title]="document.status"
+                      >
+                        @if (document.status === 'VERIFIED') {
+                          <img
+                            [src]="img.VERIFIVATION_GREEN_ROUNDED_HOOLW"
+                            class="w-4 h-4"
+                            alt="vr"
+                          />
+                        }
+
+                        @if (document.status === 'PENDING') {
+                          <img src="assets/SVG/clock-pending.svg" class="w-4 h-4" alt="pd" />
+                        }
+                      </div>
+
+                      <app-button
+                        [variant]="'outline'"
+                        [size]="'sm'"
+                        class="h-8 !px-3"
+                        (action)="openPreview(document.fileId)"
+                      >
+                        <img src="assets/SVG/EyeOpen.svg" alt="preview" class="w-3.5 h-3.5" />
+                        <span class="ml-1.5 text-xs">Preview</span>
+                      </app-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </app-card>
+      <!-- ======================== -->
+      <app-card>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <app-button
+            [isFullWidth]="true"
+            [variant]="'danger'"
+            [size]="'sm'"
+            className=" !bg-white !text-red-500 !border border-red-500 "
+            (action)="handleAssessment('INCORRECT')"
+          >
+            <img [src]="img.CROSS_ROUND_HOLLOW" alt="mark as Incorrect" class="pr-1" />
+            Mark as Incorrect
+          </app-button>
+          <app-button [isFullWidth]="true" [variant]="'outline'" [size]="'sm'" (action)="handleAssessment('CLARIFICATION')">
+            <img [src]="img.COMMENT_BOX" alt=" Request Clarification" class="pr-1" />
+            Request Clarification
+          </app-button>
+          <app-button [isFullWidth]="true" [variant]="'outline'" [size]="'sm'" (action)="handleAssessment('SUGGEST')">
+            <img [src]="img.EDIT_DASH" alt="Suggest Changes" class="pr-1" />
+            Suggest Changes
+          </app-button>
+          <app-button [isFullWidth]="true" [variant]="'success'" [size]="'sm'" (action)="handleAssessment('APPROVED')">
+            <img [src]="img.SAVE_ROUND_TICK" alt=" Approve Assessment" class="pr-1" />
+            Approve Assessment
+          </app-button>
+        </div>
+      </app-card>
+    </div>
+
+    @if (viewerOpen()) {
+      <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white w-[90%] h-[90%] rounded-xl shadow-xl flex flex-col">
+          <div class="flex justify-between items-center border-b p-4">
+            <h3 class="font-semibold text-gray-800">Document Preview</h3>
+
+            <button (click)="closeViewer()" class="text-gray-500 hover:text-gray-700 text-lg">
+              ✕
+            </button>
+          </div>
+
+          <div class="flex-1 overflow-auto p-4">
+            <app-document-viewer [fileId]="selectedFileId()!"> </app-document-viewer>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

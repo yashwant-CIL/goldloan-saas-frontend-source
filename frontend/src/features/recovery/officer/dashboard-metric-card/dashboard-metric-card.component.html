@@ -1,0 +1,114 @@
+<div class="grid gap-4" [ngClass]="gridClass()">
+  @for (card of cardsConfig().metricCardConfigItem; track card.id) {
+    <div
+      class="rounded-lg border space-y-4 border-gray-200 bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md"
+    >
+      <!-- Header -->
+      <div class="flex items-start justify-between">
+        <!-- Icon -->
+        <div class="flex gap-2">
+          <div
+            class="flex h-10 w-10 items-center justify-center rounded-sm"
+            [class]="toneConfig(card.tone).bg"
+          >
+            <app-icon
+              [src]="card.icon || ''"
+              alt="trend-icon"
+              [className]="' h-5 w-5 transition-transform mt-1 ' + card.iconClass"
+              [color]="card.iconColor || '#3D4947'"
+            ></app-icon>
+          </div>
+          <!-- Trend -->
+          @if (card.trend) {
+            <div class="flex items-center gap-2">
+              <app-icon
+                [src]="trendConfig(card.trend.direction).icon ?? ''"
+                alt="trend-icon"
+                [color]="trendConfig(card.trend.direction).color || '#3D4947'"
+                [className]="' h-5 w-5 mt-1' + trendConfig(card.trend.direction).className"
+              ></app-icon>
+
+              <span
+                class="text-sm md:text-base font-semibold"
+                [style.color]="trendConfig(card.trend.direction).color || '#3D4947'"
+              >
+                {{ card.trend.value }}
+              </span>
+            </div>
+          }
+        </div>
+
+        <!-- Badge -->
+        @if (card.badge) {
+          <div
+            class="rounded-sm px-4 py-1 text-xs md:text-sm font-bold tracking-wide"
+            [ngClass]="toneConfig(card.tone).bg || ' bg-gray-100 text-gray-500'"
+          >
+            {{ card.badge }}
+          </div>
+        }
+      </div>
+
+      <!-- Title -->
+      <div class="flex flex-col gap-1">
+        <div class="text-xs md:text-sm font-medium uppercase tracking-wide text-[#3D4947]">
+          {{ card.title }}
+        </div>
+
+        <!-- Value -->
+        <div
+          class="text-xl md:text-3xl font-bold leading-none tracking-tight text-[#0f172a] font-manrope"
+        >
+          {{ card.value }}
+        </div>
+      </div>
+      <!-- Progress -->
+      @if (card.progress) {
+        <div class="mb-3">
+          <div class="h-1.5 overflow-hidden rounded-full bg-gray-100">
+            <div
+              class="h-full rounded-full transition-all duration-300"
+              [class]="toneConfig(card.tone).progress"
+              [style.width.%]="progressWidth(card)"
+            ></div>
+          </div>
+        </div>
+      }
+
+      <!-- Meta -->
+      @if (card.meta?.length) {
+        <div class="flex flex-wrap items-center gap-1 text-sm text-gray-500">
+          @for (item of card.meta; track item.label) {
+            <span>
+              {{ item.label }}
+              <span class="text-gray-700">
+                {{ item.value }}
+              </span>
+            </span>
+
+            @if (!$last) {
+              <span>|</span>
+            }
+          }
+        </div>
+      }
+
+      <!-- Footer -->
+      @if (card.footer) {
+        <div class="flex items-center gap-1 text-sm w-full flex-wrap text-[#23364d]">
+          @if (card.footer.icon) {
+            <app-icon
+              [src]="card.footer.icon || ''"
+              alt="footer-icon"
+              class="h-6 w-6 object-contain"
+              [color]="card.footer.iconColor || '#3D4947'"
+            ></app-icon>
+          }
+          <span>
+            {{ card.footer.text }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+</div>

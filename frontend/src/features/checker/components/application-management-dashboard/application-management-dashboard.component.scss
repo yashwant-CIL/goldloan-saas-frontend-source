@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.iconbg {
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+}
+.cardbg {
+  background: linear-gradient(90deg, #f0f9f4 0%, #fefce8 100%);
+}
+
+.review-btn {
+  background: var(--color-orange-44, #d97706);
+}

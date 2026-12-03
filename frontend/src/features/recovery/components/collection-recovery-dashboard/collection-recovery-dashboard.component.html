@@ -1,0 +1,914 @@
+<div class="space-y-6">
+  <!-- Header -->
+
+  <!-- =================Section 1================== -->
+  <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+    @for (card of cards; track card.label) {
+      <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition">
+        <!-- Title -->
+        <p class="text-sm text-gray-600 font-medium">
+          {{ card.label }}
+        </p>
+
+        <!-- Value -->
+        <h2
+          class="text-xl md:text-2xl font-bold text-gray-900 mt-1"
+          [ngClass]="getColorClass(card.key)"
+        >
+          {{ card.value }}
+        </h2>
+
+        <!-- Change -->
+        <div
+          class="flex items-center mt-2 text-xs font-normal"
+          [ngClass]="getColorClass(card.changeType)"
+        >
+          <!-- Arrow -->
+          <span class="mr-1">
+            {{ getArrow(card.changeType) }}
+          </span>
+
+          <!-- Change -->
+          <span>{{ card.change }}</span>
+
+          <!-- Label -->
+          <span class="ml-1 text-gray-400" [ngClass]="getColorClass(card.changeType)">
+            from last month
+          </span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- =================section 2=========-->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="col-span-5 md:col-span-2">
+      <app-card [title]="'Recovery Trend'">
+        <!-- Header -->
+        <div class="flex justify-between" card-actions>
+          <span class="text-gray-400"><app-icon [src]="img.INFO_GRAY"></app-icon></span>
+        </div>
+
+        <div class="relative h-80 w-full">
+          <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" [type]="'line'">
+          </canvas>
+        </div>
+      </app-card>
+    </div>
+    <div class="col-span-5 md:col-span-1">
+      <app-card title="Quick Actions" className=" !h-full" class="h-full">
+        <!-- Overall -->
+        <div class="flex justify-between" card-actions>
+          <span class="text-gray-400"
+            ><app-icon [src]="img.HELP_CIRCLE" [color]="'#3B82F6'"></app-icon
+          ></span>
+        </div>
+        <div class="w-full flex flex-col space-y-4">
+          <app-button
+            [isFullWidth]="true"
+            [variant]="'outline'"
+            [className]="'!justify-between !border-blue-500 '"
+            (action)="onCreateNewCase()"
+          >
+            <div class="flex text-blue-600">
+              <app-icon [src]="img.ROUNDED_PLUS" alt="call-applicant" class="px-2 pt-1"></app-icon>
+              Create New Case
+            </div>
+            <app-icon
+              [src]="img.RIGHT_NEXT_ARROW"
+              alt="call-applicant"
+              [color]="'#3B82F6'"
+              className="h-4 w-4 "
+            ></app-icon>
+          </app-button>
+
+          <!-- Send Email -->
+
+          <app-button
+            [isFullWidth]="true"
+            [variant]="'outline'"
+            [className]="'!justify-between '"
+            (action)="onBulkCaseUpload()"
+          >
+            <div class="flex">
+              <app-icon [src]="img.FILE_WITH_ARROW" alt="call-applicant" class="px-2"></app-icon>
+              Bulk Case Upload
+            </div>
+            <app-icon
+              [src]="img.RIGHT_NEXT_ARROW"
+              alt="call-applicant"
+              [color]="'#374151'"
+              className="h-4 w-4 "
+            ></app-icon>
+          </app-button>
+
+          <!-- Add Comment -->
+
+          <app-button
+            [isFullWidth]="true"
+            [variant]="'outline'"
+            [className]="'!justify-between '"
+            (action)="onGenerateReport()"
+          >
+            <div class="flex">
+              <app-icon [src]="img.FILE_WITH_ARROW" alt="call-applicant" class="px-2"></app-icon>
+              Generate Report
+            </div>
+            <app-icon
+              [src]="img.RIGHT_NEXT_ARROW"
+              alt="call-applicant"
+              [color]="'#374151'"
+              className="h-4 w-4 "
+            ></app-icon>
+          </app-button>
+
+          <!-- Schedule Meeting -->
+
+          <app-button
+            [isFullWidth]="true"
+            [variant]="'outline'"
+            [className]="'!justify-between '"
+            (action)="navigateTo('/staff-management/employee-registration')"
+          >
+            <div class="flex">
+              <app-icon [src]="img.PROFILE_PLUSE" alt="call-applicant" class="px-2"></app-icon>
+              Add New Officer
+            </div>
+            <app-icon
+              [src]="img.RIGHT_NEXT_ARROW"
+              alt="call-applicant"
+              [color]="'#374151'"
+              className="h-4 w-4 "
+            ></app-icon>
+          </app-button>
+
+          <app-button
+            [isFullWidth]="true"
+            [variant]="'outline'"
+            [className]="'!justify-between !border-red-400  !text-red-600 '"
+            (action)="onEmergencyClosure()"
+          >
+            <div class="flex">
+              <app-icon
+                [src]="img.BAN"
+                alt="call-applicant"
+                class="px-2"
+                [color]="'#EF4444'"
+              ></app-icon>
+              Emergency Case Closure
+            </div>
+            <app-icon
+              [src]="img.RIGHT_NEXT_ARROW"
+              alt="call-applicant"
+              [color]="'#EF4444'"
+              className="h-4 w-4 "
+            ></app-icon>
+          </app-button>
+        </div>
+      </app-card>
+    </div>
+  </div>
+
+  <!-- =========== section 3==================== -->
+  <!-- Charts -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="col-span-1">
+      <app-card [title]="'Case Distribution'">
+        <div class="flex" card-actions>
+          <span class="text-gray-400 text-sm cursor-pointer"
+            ><app-icon [src]="img.INFO_GRAY"></app-icon
+          ></span>
+        </div>
+
+        <app-pie-chart
+          [data]="reviewStatusData()"
+          [type]="'donut'"
+          [size]="'214px'"
+          [showLegend]="true"
+          [legendPosition]="'bottom'"
+          [legendAlign]="'center'"
+          [animated]="true"
+          [thickness]="10"
+        >
+        </app-pie-chart>
+      </app-card>
+    </div>
+    <div class="col-span-2">
+      <app-card [title]="'Overdue Analysis'" className=" !h-full" class="h-full">
+        <div class="flex" card-actions>
+          <span class="text-gray-400 text-sm cursor-pointer"
+            ><app-icon [src]="img.INFO_GRAY"></app-icon
+          ></span>
+        </div>
+
+        <app-vertical-bar-chart
+          [yAxisLabel]="'Amount (₹L)'"
+          [categories]="categories()"
+          [series]="series()"
+          [forceMaxY]="60"
+          [yAxisTicksCount]="4"
+          [showLegend]="true"
+          [showGridLines]="true"
+          [legendAlign]="'center'"
+        >
+        </app-vertical-bar-chart>
+      </app-card>
+    </div>
+  </div>
+
+  <!-- ==========================section 4============= -->
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="col-span-3 md:col-span-2 h-full">
+      <app-card
+        [title]="section().header.title"
+        className=" !h-full"
+        class="h-full"
+        [icon]="img.FILL_TRIANGLE_INFO"
+        [iconClassName]="'w-6 h-6 pt-1 '"
+        [iconColor]="'#F59E0B'"
+      >
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-4" card-actions>
+          @if (section().header.showTotal) {
+            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+              {{ response().totalCount }}
+            </span>
+          }
+        </div>
+
+        <!-- Cards -->
+        <div class="space-y-3">
+          @for (item of response().items; track item.code) {
+            @if (getCardConfig(item.code); as card) {
+              <div
+                class="flex justify-between items-center p-3 rounded-lg border-l-4"
+                [ngClass]="[getStyle(item.priority).border, getStyle(item.priority).bg]"
+              >
+                <div class="flex gap-3">
+                  <span [ngClass]="getStyle(item.priority).icon">
+                    <app-icon [src]="card.icon" [color]="card.iconColor"></app-icon>
+                  </span>
+
+                  <div>
+                    <p class="text-sm md:text-base font-medium text-gray-800">
+                      {{ format(card.title.template, item.count) }}
+                    </p>
+
+                    <p class="text-xs md:text-sm text-gray-500">
+                      {{ card.subtitle }}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="onImmediateAction(item.code)"
+                  class="text-white text-xs md:text-sm px-3 py-1.5 font-medium rounded-md"
+                  [ngClass]="getStyle(item.priority).button"
+                >
+                  {{ card.action.label }}
+                </button>
+              </div>
+            }
+          }
+        </div>
+      </app-card>
+    </div>
+    <!-- ==================================chart ===========-->
+
+    <div class="col-span-3 md:col-span-1">
+      <app-card title="Top Performers">
+        <!-- Header -->
+        <div class="flex justify-between items-center" card-actions>
+          <span class="text-gray-400 text-sm cursor-pointer"
+            ><app-icon [src]="img.INFO_GRAY"></app-icon
+          ></span>
+        </div>
+
+        <div class="relative h-64 w-full">
+          <canvas baseChart [data]="barChartData" [options]="barChartOptions" [type]="'bar'">
+          </canvas>
+        </div>
+      </app-card>
+    </div>
+  </div>
+  <!-- ==================== section 5============-->
+  <app-card title="Pending Cases Management">
+    <!-- Header -->
+    <div class="" card-actions>
+      <div class="flex flex-wrap gap-2">
+        <app-button
+          [variant]="'outline'"
+          [icon]="img.FILTER_GRAY"
+          label="Filter"
+          (action)="onFilterTable()"
+        ></app-button>
+        <app-button
+          [variant]="'outline'"
+          [icon]="img.CLOSE_WINDOW"
+          label="Columns"
+          (action)="onToggleColumns()"
+        ></app-button>
+        <app-button
+          [variant]="'primary'"
+          label="Export"
+          [icon]="img.DOWNLOAD_GRAY"
+          [iconColor]="'#FFFFFF'"
+          (action)="exportPendingCasesCsv()"
+        >
+        </app-button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-3">
+      <app-inputbox
+        placeholder="Search cases by borrower name, case ID, or branch..."
+        [leftIcon]="img.SEARCH_ICON"
+        containerClassName=" !w-full"
+        class="w-full"
+        size="sm"
+        (valueChange)="onTableSearch($event)"
+      ></app-inputbox>
+
+      <div class="text-sm text-gray-600 whitespace-nowrap">
+        <app-dropdown
+          [options]="pageSizeOptions || []"
+          placeholder=" Show:"
+          (valueChange)="onPageSizeChange($event)"
+        ></app-dropdown>
+      </div>
+    </div>
+
+    <!-- Scroll Wrapper -->
+    <div class="overflow-x-auto md:overflow-auto rounded-lg">
+      <table class="w-full text-sm">
+        <!-- Header -->
+        <thead class="sticky top-0 bg-white z-10 shadow-sm">
+          <tr class="text-gray-500 text-xs text-left">
+            @for (col of columns(); track col.field) {
+              <th class="px-3 py-2 font-medium whitespace-nowrap">
+                {{ col.header }}
+              </th>
+            }
+          </tr>
+        </thead>
+
+        <!-- Body -->
+        <tbody>
+          @for (row of tableData(); track row.caseId; let i = $index) {
+            <tr class="rounded-lg">
+              @for (col of columns(); track col.field) {
+                <td
+                  class="px-3 py-4 whitespace-nowrap"
+                  [class.bg-[#E6E6E6]]="i % 2 === 0"
+                  [class.bg-white]="i % 2 !== 0"
+                >
+                  @if (col.field === 'amount') {
+                    {{ formatCurrency(row.amount) }}
+                  } @else if (col.field === 'status') {
+                    <span
+                      class="px-2 py-1 text-xs rounded-full"
+                      [class]="getStatusClass(row.status)"
+                    >
+                      {{ row.status }}
+                    </span>
+                  } @else if (col.field === 'assignedTo') {
+                    @if (row.assignedTo) {
+                      {{ row.assignedTo }}
+                    } @else {
+                      <span class="text-gray-400">Unassigned</span>
+                    }
+                  } @else if (col.field === 'actions') {
+                    <button
+                      type="button"
+                      (click)="assignCase(row)"
+                      class="text-blue-500 hover:underline text-sm font-medium"
+                    >
+                      Assign
+                    </button>
+                  } @else {
+                    {{ row[col.field] }}
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <div
+      class="flex flex-col md:flex-row justify-between items-center gap-3 mt-4 text-sm text-gray-500"
+    >
+      <span> Showing 1 to 10 of 1,482 results </span>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        <button class="px-2 py-1 border rounded">Previous</button>
+        <button class="px-2 py-1 bg-blue-500 text-white rounded">1</button>
+        <button class="px-2 py-1 border rounded">2</button>
+        <button class="px-2 py-1 border rounded">3</button>
+        <span>...</span>
+        <button class="px-2 py-1 border rounded">59</button>
+        <button class="px-2 py-1 border rounded">Next</button>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- ===================section 6============ -->
+
+  <div class="flex w-full flex-col">
+    <app-card [title]="'Branch Performance Comparison'" className=" !h-full">
+      <div card-actions>
+        <div class="flex gap-2">
+          <app-button [variant]="'outline'">This Quarter </app-button>
+          <app-button>This Month </app-button>
+        </div>
+      </div>
+      <!-- src/app/components/region-performance/region-performance.component.html -->
+      <div class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          @for (perf of performances; track perf.region) {
+            <div
+              class="flex flex-col items-center justify-center rounded-lg p-6"
+              [ngClass]="perf.color"
+            >
+              <h2
+                class="text-xl md:text-2xl font-bold text-gray-800"
+                [ngClass]="{
+                  '!text-[#10B981]': perf.status === 'Best Performer',
+                  '!text-blue-600': perf.status === 'Second Best',
+                  'text-yellow-600': perf.status === 'Needs Improvement',
+                  'text-red-600': perf.status === 'Critical',
+                }"
+              >
+                {{ perf.region }}
+              </h2>
+              <p class="text-gray-600 text-xs md:text-sm">{{ perf.status }}</p>
+              <p class="text-gray-900 text-sm md:text-base font-semibold">
+                {{ perf.recoveryRate }}% Recovery Rate
+              </p>
+            </div>
+          }
+        </div>
+
+        <app-vertical-bar-chart
+          [yAxisLabel]="'Amount (₹L)'"
+          [categories]="branchCategories()"
+          [series]="branchSeries()"
+          [forceMaxY]="100"
+          [yAxisTicksCount]="4"
+          [showLegend]="true"
+          [showGridLines]="true"
+          [legendAlign]="'center'"
+        >
+        </app-vertical-bar-chart>
+      </div>
+    </app-card>
+  </div>
+
+  <!-- =====================section 7 ========================= -->
+
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+    <div class="col-span-5 md:col-span-2">
+      <app-card title="Officer Workload Distribution" class="h-full" className=" !h-full ">
+        <!-- Header -->
+        <div class="flex justify-between items-center" card-actions>
+          <button
+            type="button"
+            (click)="navigateTo('/recovery-officer-performance-dashboard')"
+            class="text-blue-600 text-sm font-medium hover:underline"
+          >
+            View All Officers
+          </button>
+        </div>
+
+        <!-- Scrollable List -->
+        <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+          @for (officer of officers(); track officer.id) {
+            <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+              <!-- Left -->
+              <div class="flex items-center text-sm md:text-base gap-3">
+                <img
+                  [src]="officer.avatar"
+                  alt="avatar"
+                  class="w-10 h-10 rounded-full object-cover"
+                />
+
+                <div>
+                  <p class="font-medium text-sm md:text-base text-gray-800">
+                    {{ officer.name }}
+                  </p>
+                  <p class="text-xs md:text-sm text-gray-500">
+                    {{ officer.role }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right -->
+              <div class="text-right">
+                <p class="font-semibold text-gray-800">{{ officer.cases }} cases</p>
+
+                <p class="text-sm font-medium" [ngClass]="getRateClass(officer.successRate)">
+                  {{ officer.successRate }}% success rate
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+      </app-card>
+    </div>
+    <!-- timeline.component.html -->
+
+    <div class="col-span-5 md:col-span-3">
+      <app-card title=" Recent Activity Timeline">
+        <!-- Header -->
+        <div class="flex justify-between items-center" card-actions>
+          <button
+            type="button"
+            (click)="navigateTo('/audit-trail')"
+            class="text-blue-600 text-sm font-medium hover:underline"
+          >
+            View Full Timeline
+          </button>
+        </div>
+
+        <!-- Timeline -->
+        <div class="space-y-5">
+          @for (item of timeline(); track item.id) {
+            <div class="flex items-start gap-3">
+              <!-- Left Dot -->
+              <span
+                class="inline-block w-2.5 h-2.5 mt-2 rounded-full"
+                [ngClass]="getSeparatorClass(item.type)"
+              ></span>
+
+              <!-- Content -->
+              <div>
+                <p class="text-sm md:text-base font-medium text-gray-800">
+                  {{ item.title }}
+                </p>
+
+                <!-- Subtitle + Separator + Time -->
+                <p class="text-xs md:text-sm text-gray-500 flex items-center">
+                  <span>{{ item.subtitle }}</span>
+
+                  <!-- Custom separator dot (span based, colored) -->
+                  <span class="mx-2 inline-block h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+
+                  <span>{{ item.time }}</span>
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+      </app-card>
+    </div>
+  </div>
+  <!-- ============Collection Efficiency========= -->
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <app-card className=" !h-full " class="h-full" title="High-Risk Cases">
+      <!-- Header -->
+      <div class="flex" card-actions>
+        <span class="bg-red-500 text-white text-xs px-3 py-1 rounded-full font-semibold">
+          {{ totalCount() }}
+        </span>
+      </div>
+
+      <!-- Case List -->
+      <div class="space-y-3">
+        @for (caseItem of cases(); track caseItem.id) {
+          <div
+            class="flex justify-between items-center rounded-lg p-4 cursor-pointer hover:shadow-sm transition"
+            [ngClass]="getRiskStyle(caseItem.risk).container"
+            (click)="navigateTo('/recovery-case-review', caseItem.caseId)"
+          >
+            <!-- Left -->
+            <div>
+              <p class="font-semibold text-gray-800 text-sm md:text-base">
+                {{ caseItem.caseId }}
+              </p>
+
+              <p class="text-sm text-gray-500">
+                {{ caseItem.amount }}
+                <span class="mx-2 inline-block h-1 w-1 rounded-full bg-gray-400"></span>
+                {{ caseItem.overdueDays }} days overdue
+              </p>
+            </div>
+
+            <!-- Right -->
+            <div class="text-right">
+              <p class="text-sm font-semibold" [ngClass]="getRiskStyle(caseItem.risk).text">
+                {{ caseItem.risk }}
+              </p>
+
+              <p class="text-xs text-gray-500">
+                {{ caseItem.actionText }}
+              </p>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Footer -->
+      <div class="text-center mt-4">
+        <button
+          type="button"
+          (click)="navigateTo('/recovery-cases/escalated-cases')"
+          class="text-blue-600 text-sm font-medium hover:underline"
+        >
+          View All High-Risk Cases
+        </button>
+      </div>
+    </app-card>
+    <!-- ============== -->
+    <app-card [title]="'Payment Patterns'" class="h-full" className=" !h-full ">
+      <!-- Header -->
+      <div class="flex" card-actions>
+        <app-icon [src]="img.PIE_SVG" [color]="'#3B82F6'"></app-icon>
+      </div>
+
+      <!-- Timeline -->
+      <div class="space-y-2 md:space-y-4">
+        <!-- @for (item of timeline(); track item.id) { -->
+        <div class="flex items-start justify-between gap-3">
+          <!-- Content -->
+          <div class="flex gap-2">
+            <span
+              class="inline-block w-2.5 h-2.5 md:w-3 md:h-3 mt-2 rounded-full bg-green-600"
+            ></span>
+
+            <span class="text-sm md:text-base font-normal text-gray-600"> Regular Payers </span>
+          </div>
+          <p class="text-sm md:text-base font-bold text-gray-900 flex items-center">68%</p>
+        </div>
+
+        <div class="flex items-start justify-between gap-3">
+          <!-- Content -->
+          <div class="flex gap-2">
+            <span
+              class="inline-block w-2.5 h-2.5 md:w-3 md:h-3 mt-2 rounded-full bg-yellow-500"
+            ></span>
+
+            <span class="text-sm md:text-base font-normal text-gray-600"> Irregular Payers </span>
+          </div>
+          <p class="text-sm md:text-base font-bold text-gray-900 flex items-center">19%</p>
+        </div>
+
+        <div class="flex items-start justify-between gap-3">
+          <!-- Content -->
+          <div class="flex gap-2">
+            <span
+              class="inline-block w-2.5 h-2.5 md:w-3 md:h-3 mt-2 rounded-full bg-[#EF4444]"
+            ></span>
+
+            <span class="text-sm md:text-base font-normal text-gray-600"> Non-Payers </span>
+          </div>
+          <p class="text-sm md:text-base font-bold text-gray-900 flex items-center">13%</p>
+        </div>
+        <!-- } -->
+
+        <div class="flex flex-col items-start bg-green-50 p-4 rounded-lg">
+          <!-- Content -->
+
+          <p class="text-sm md:text-base font-medium text-gray-900">Prediction Model</p>
+
+          <p class="text-sm font-normal text-gray-600 flex items-center">
+            AI suggests 15 cases likely to default in next 30 days
+          </p>
+        </div>
+      </div>
+    </app-card>
+    <!-- =================== -->
+    <app-card title="Collection Efficiency" class="h-full" className=" !h-full ">
+      <!-- Header -->
+      <div class="flex" card-actions>
+        <app-icon [src]="img.HELP_CIRCLE" [color]="'#10B981'"> </app-icon>
+      </div>
+
+      <!-- Timeline -->
+      <div class="space-y-2 md:space-y-4">
+        <div class="flex flex-col items-center p-2 rounded-lg">
+          <!-- Content -->
+
+          <p class="text-xl md:text-2xl font-bold text-blue-600">76.3%</p>
+
+          <p class="text-sm font-normal text-gray-600 flex items-center">Overall Efficiency</p>
+        </div>
+        <!-- @for (item of timeline(); track item.id) { -->
+        <div class="flex items-start justify-between">
+          <p class="text-sm md:text-base font-normal text-gray-600">First Contact Resolution</p>
+          <p class="text-sm md:text-base font-bold text-[#10B981] flex items-center">68%</p>
+        </div>
+
+        <div class="flex items-start justify-between">
+          <p class="text-sm md:text-base font-normal text-gray-600">Average Collection Time</p>
+          <p class="text-sm md:text-base font-bold text-gray-900 flex items-center">18 days</p>
+        </div>
+
+        <div class="flex items-start justify-between">
+          <p class="text-sm md:text-base font-normal text-gray-600">Cost per Recovery</p>
+
+          <p class="text-sm md:text-base font-bold text-gray-900 flex items-center">₹2,450</p>
+        </div>
+        <!-- } -->
+
+        <div class="flex gap-1 items-center justify-center rounded-lg">
+          <!-- Content -->
+
+          <span class="text-sm md:text-sm font-medium text-[#10B981]"
+            ><span
+              ><app-icon
+                [src]="img.RIGHT_NEXT_ARROW"
+                [color]="'#10B981'"
+                className=" h-2 w-2 -rotate-90"
+              ></app-icon
+            ></span>
+            +5.2% improvement
+          </span>
+
+          <span class="text-sm font-normal text-gray-600 flex items-center"> vs last month </span>
+        </div>
+      </div>
+    </app-card>
+  </div>
+
+  <!-- ========Section 9 ========== -->
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <app-card title="Communication Dashboard" class="h-full" className=" !h-full ">
+      <!-- Header -->
+      <div class="flex justify-between items-center" card-actions>
+        <button
+          type="button"
+          (click)="navigateTo('/officer-follow-up-manager')"
+          class="text-blue-600 text-sm font-medium hover:underline"
+        >
+          Schedule Communications
+        </button>
+      </div>
+
+      <!-- Case List -->
+      <div class="space-y-3">
+        <!-- src/app/components/communication-cards/communication-cards.component.html -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          @for (stat of stats; track stat.label) {
+            <div class="flex flex-col items-center rounded-lg p-6" [ngClass]="stat.color">
+              <!-- <div class="flex-shrink-0" [ngClass]="stat.color + ' p-4 rounded-full'"> -->
+              @if (stat.icon === 'phone') {
+                <app-icon
+                  [src]="img.LANDLINE_FILL_WHITE"
+                  [color]="'#3B82F6'"
+                  className=" !w-8 !h-8 "
+                ></app-icon>
+              } @else if (stat.icon === 'envelope') {
+                <app-icon
+                  [src]="img.ENVELOPE"
+                  [color]="'#10B981'"
+                  className=" !w-8 !h-8 "
+                ></app-icon>
+              } @else if (stat.icon === 'chat') {
+                <app-icon
+                  [src]="img.FILL_COMMENT"
+                  [color]="'#A855F7'"
+                  className=" !w-8 !h-8 "
+                ></app-icon>
+              }
+              <!-- </div> -->
+              <div class="flex flex-col items-center">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900">{{ stat.value }}</h2>
+                <p class="text-[#4B5563] text-xs md:text-sm font-normal">{{ stat.label }}</p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- ===============list -->
+        <div class="flex justify-between items-center bg-gray-50 p-4 rounded-lg">
+          <!-- Left -->
+          <div>
+            <p class="font-semibold text-gray-800">Payment Reminder Campaign</p>
+
+            <p class="text-sm text-gray-500">
+              Scheduled for tomorrow
+              <span class="mx-1 inline-block h-1 w-1 rounded-full bg-gray-400"></span>
+              245 recipients
+            </p>
+          </div>
+
+          <!-- Right -->
+          <div class="text-right">
+            <button
+              type="button"
+              (click)="navigateTo('/mgr-escalation-review')"
+              class="text-blue-600 text-sm font-medium hover:underline"
+            >
+              Edit
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center rounded-lg bg-gray-50 p-4">
+          <!-- Left -->
+          <div>
+            <p class="font-semibold text-gray-800">Escalation Notice</p>
+
+            <p class="text-sm text-gray-500">
+              In progress
+              <span class="mx-1 inline-block h-1 w-1 rounded-full bg-gray-400"></span>
+              67 recipients
+            </p>
+          </div>
+
+          <!-- Right -->
+          <div class="text-right">
+            <button
+              type="button"
+              (click)="navigateTo('/recovery-case-review')"
+              class="text-blue-600 text-sm font-medium hover:underline"
+            >
+              View
+            </button>
+          </div>
+        </div>
+      </div>
+    </app-card>
+    <!-- ==============Doc management========== -->
+    <app-card title="Document Management">
+      <!-- Header -->
+      <div class="flex justify-between items-center" card-actions>
+        <!-- Upload Button -->
+        <div class="">
+          <label
+            class="px-4 py-2 text-blue-600 font-semibold hover:bg-blue-700 transition cursor-pointer"
+          >
+            Upload Documents
+            <input
+              type="file"
+              class="hidden"
+              (change)="uploadDocument($event.target.files?.[0]!)"
+            />
+          </label>
+        </div>
+      </div>
+      <!-- Document List -->
+      @for (doc of documents; track doc.id) {
+        <li class="flex items-center justify-between border border-gray-200 mb-2 p-4 rounded-lg">
+          <div class="flex items-center space-x-3">
+            <!-- Icon -->
+            <span
+              [ngClass]="{
+                'text-red-500': doc.type === 'pdf',
+                'text-green-500': doc.type === 'excel',
+                'text-blue-500': doc.type === 'word',
+              }"
+              class="material-icons"
+            >
+              @if (doc.type === 'pdf') {
+                <app-icon [src]="img.PDF_GRAY" [color]="'#EF4444'"></app-icon>
+              } @else if (doc.type === 'excel') {
+                <app-icon [src]="img.EXCEL_GRAY" [color]="'#16A34A'"></app-icon>
+              } @else {
+                <app-icon [src]="img.DOC_FILE_WORD"></app-icon>
+              }
+            </span>
+
+            <!-- Name + Metadata -->
+            <div>
+              <p class="font-medium text-gray-700">{{ doc.name }}</p>
+              <p class="text-sm text-gray-500">
+                Updated {{ doc.updated }}
+                <span class="mx-1 inline-block h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                {{ doc.sizeKb }} KB
+              </p>
+            </div>
+          </div>
+
+          <!-- Download Button -->
+          <button
+            class="px-3 py-1 rounded hover:bg-gray-300 transition"
+            (click)="downloadDocument(doc)"
+          >
+            <app-icon [src]="img.DOWNLOAD_GRAY" [color]="'#3B82F6'"></app-icon>
+          </button>
+        </li>
+      }
+
+      <!-- Compliance Alert -->
+      @if (complianceAlert) {
+        <div
+          class="mt-6 flex gap-2 items-center bg-yellow-50 border border-yellow-300 text-yellow-700 p-4 rounded-lg"
+        >
+          <span><app-icon [src]="img.FILL_TRIANGLE_INFO" [color]="'#F59E0B'"></app-icon></span>
+          <div>
+            <p class="font-semibold gap-2 flex">Document Compliance Alert</p>
+            <p>{{ complianceAlert }}</p>
+          </div>
+        </div>
+      }
+    </app-card>
+  </div>
+</div>

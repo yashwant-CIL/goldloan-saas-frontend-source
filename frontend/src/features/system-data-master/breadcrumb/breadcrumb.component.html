@@ -1,0 +1,68 @@
+<!-- <nav class="mb-3 select-none" aria-label="Breadcrumb navigation">
+
+  @if (!service.errorState()) {
+    <ol class="flex flex-wrap items-center text-xs font-medium text-slate-400 gap-y-1">
+
+      @for (crumb of service.breadcrumbs(); track $index; let isLast = $last) {
+        <li class="flex items-center">
+          @if (!$first) {
+            <span class="mx-2 text-slate-300 font-normal" aria-hidden="true">></span>
+          }
+
+          @if (!isLast) {
+            @if (crumb.url !== null) {
+              
+               <a [routerLink]="crumb.url"
+                class="hover:text-slate-600 focus:text-slate-700 transition-colors focus:outline-none focus:underline truncate max-w-[150px]">
+                {{ crumb.label }}
+              </a>
+            } @else {
+              <span class="text-slate-400 truncate max-w-[150px]">
+                {{ crumb.label }}
+              </span>
+            }
+          } @else {
+            <span
+              class="text-slate-500 font-semibold truncate max-w-[180px]"
+              aria-current="page">
+              {{ crumb.label }}
+            </span>
+          }
+        </li>
+      } @empty {
+        <li class="text-[11px] text-slate-300 italic">Indexing navigation position tree...</li>
+      }
+
+    </ol>
+  } @else {
+    <div class="inline-flex items-center space-x-2 text-[11px] font-mono text-amber-700 bg-amber-50/60 border border-amber-200/80 px-2.5 py-1 rounded-md">
+      <span>⚠️ Navigation tracking trace bypassed.</span>
+    </div>
+  }
+
+</nav> -->
+
+<nav aria-label="Breadcrumb" class="inline-block py-1 w-full">
+  <ol class="flex items-center text-sm text-gray-500 font-medium">
+    @for (item of items(); track $index; let isLast = $last) {
+      <li class="flex items-center">
+        <!-- Link layout: used if item has a url and is not the final element -->
+        @if (item.url && !isLast) {
+          <a [routerLink]="item.url" class="hover:underline transition-colors cursor-pointer">
+            {{ item.title }}
+          </a>
+        } @else {
+          <!-- Plain text: used for the active/final path -->
+          <span class="text-[#191C1E] font-medium">{{ item.title }}</span>
+        }
+
+        <!-- Separator chevron: hidden on the final element -->
+        @if (!isLast) {
+          <span class="mx-2 text-gray-600 scale-75 font-medium select-none" aria-hidden="true">
+            &gt;
+          </span>
+        }
+      </li>
+    }
+  </ol>
+</nav>

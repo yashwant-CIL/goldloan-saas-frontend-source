@@ -1,0 +1,255 @@
+<div class="space-y-6">
+  <!-- Header with Green Line and Button -->
+  @if (mode() !== 'view') {
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-1 h-8 section-indicator rounded-full"></div>
+        <h2 class="text-xl font-bold text-gray-900">Guarantor Details</h2>
+      </div>
+
+      <app-button variant="success" [size]="'sm'" (action)="addOrUpdateGuarantor()">
+        <!-- <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-5 w-5 mr-1.5"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
+          clip-rule="evenodd"
+        />
+      </svg> -->
+        @if (mode() === 'create' && editingIndex === null) {
+          <img [src]="img.PLUS_WHITE" class="pr-2" alt="+" />
+        }
+        {{ mode() === 'create' && editingIndex === null ? 'Add Guarantor' : 'Update Guarantor' }}
+      </app-button>
+    </div>
+
+    <!-- Form Grid -->
+    @if (guarantorForm) {
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" [formGroup]="guarantorForm">
+        <!-- Guarantor Name -->
+        <app-inputbox
+          label="Guarantor Name"
+          placeholder="Enter Guarantor Name"
+          type="text"
+          formControlName="name"
+          [error]="getErrorMessage('name')"
+        >
+        </app-inputbox>
+
+        <!-- Relationship Dropdown -->
+        <app-dropdown
+          label="Guarantor Relationship"
+          placeholder="Select Guarantor Relationship"
+          [options]="relationshipOptions"
+          formControlName="relation"
+          [error]="getErrorMessage('relation')"
+        >
+        </app-dropdown>
+
+        <!-- Mobile Number -->
+        <app-inputbox
+          label="Guarantor Mobile Number"
+          placeholder="Enter Guarantor Mobile Number"
+          type="tel"
+          formControlName="mobile"
+          [error]="getErrorMessage('mobile')"
+        >
+        </app-inputbox>
+
+        <!-- Email ID -->
+        <app-inputbox
+          label="Guarantor Email ID (Optional)"
+          placeholder="Enter Guarantor Email ID (Optional)"
+          type="email"
+          formControlName="email"
+          [error]="getErrorMessage('email')"
+        >
+        </app-inputbox>
+
+        <!-- Aadhaar Number -->
+        <app-inputbox
+          label="Guarantor Aadhaar Number"
+          placeholder="Enter Guarantor Aadhaar Number"
+          type="text"
+          formControlName="aadhaar"
+          [error]="getErrorMessage('aadhaar')"
+        >
+        </app-inputbox>
+
+        <!-- Pan Number -->
+        <app-inputbox
+          label="Guarantor Pan Number"
+          placeholder="Enter Guarantor Pan Number"
+          type="text"
+          formControlName="pan"
+          [error]="getErrorMessage('pan')"
+        >
+        </app-inputbox>
+      </div>
+
+      <!-- Photo Capture Section -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        <!-- Aadhaar Photo -->
+        <div
+          class="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center bg-gray-50/50 hover:bg-gray-50 transition-colors"
+        >
+          <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center mb-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6 text-gray-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+          </div>
+          <p class="text-gray-600 font-medium mb-4">Capture/Upload Aadhaar Photo</p>
+          <app-button
+            variant="primary"
+            [size]="'sm'"
+            (action)="takePhoto('aadhaar')"
+            className="inline-flex items-center"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4 mr-2"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Take Photo
+          </app-button>
+        </div>
+
+        <!-- Pan Card Photo -->
+        <div
+          class="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center bg-gray-50/50 hover:bg-gray-50 transition-colors"
+        >
+          <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center mb-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6 text-gray-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+          </div>
+          <p class="text-gray-600 font-medium mb-4">Capture/Upload Pan Card Photo</p>
+          <app-button
+            variant="primary"
+            [size]="'sm'"
+            (action)="takePhoto('pan')"
+            className="inline-flex items-center"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4 mr-2"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Take Photo
+          </app-button>
+        </div>
+      </div>
+    }
+  }
+  <!-- Added Guarantors List Table -->
+  <div class="mt-8 border border-gray-200 rounded-lg overflow-hidden animate-fade-in">
+    <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-semibold text-gray-800">Guarantors</h3>
+    </div>
+    <app-table [data]="tableData" [columns]="visibleColumns()" [config]="tableConfig"></app-table>
+  </div>
+
+  <ng-template #selectTpl let-row let-i="index">
+    <app-checkbox
+      [checked]="isSelected(i)"
+      (valueChange)="onSelectRow(i, $event)"
+      [disabled]="selectedGuarantorIndex !== null && !isSelected(i)"
+    ></app-checkbox>
+  </ng-template>
+
+  <ng-template #sNoTpl let-index="index">
+    <div class="font-medium text-gray-900">{{ index + 1 }}</div>
+  </ng-template>
+  <ng-template #actionsTpl let-row let-i="index">
+    @if (mode() !== 'view') {
+      <!-- Delete button -->
+      <button
+        (click)="removeGuarantor(i)"
+        class="text-red-600 hover:text-red-900 transition-colors bg-red-50 p-2 rounded-full hover:bg-red-100"
+        title="Delete Guarantor"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </button>
+
+      <!-- Edit button -->
+      <button
+        class="text-green-600 hover:text-green-800 p-1"
+        (click)="onRowClick(i)"
+        [disabled]="!isSelected(i)"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            [attr.stroke]="isSelected(i) ? 'green' : 'gray'"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+          />
+        </svg>
+      </button>
+    }
+  </ng-template>
+</div>

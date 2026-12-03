@@ -1,0 +1,20 @@
+.docx-preview {
+  width: 100%;
+}
+
+.docx-preview section {
+  width: 100% !important;
+}
+
+.docx-preview .docx {
+  width: 100% !important;
+}
+
+.docx-wrapper {
+  min-width: 800px;
+}
+
+.docx .docx-footer {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}

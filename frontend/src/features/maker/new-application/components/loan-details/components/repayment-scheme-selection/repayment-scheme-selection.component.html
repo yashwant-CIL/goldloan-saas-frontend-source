@@ -1,0 +1,50 @@
+<app-card title="Select Repayment Method" [icon]="img.ICON_2_BLUE" class="block w-full">
+  <div class="overflow-x-auto">
+    <h4 class="text-sm font-bold text-gray-700 mb-4">EMI Payment Schedule (Preview)</h4>
+
+    <table class="w-full text-sm text-left">
+      <thead>
+        <tr class="text-gray-500 border-b border-gray-100">
+          <th class="pb-3 font-semibold">EMI No.</th>
+          <th class="pb-3 font-semibold">Tenure</th>
+          <th class="pb-3 font-semibold">Interest Rate</th>
+          <th class="pb-3 font-semibold">Principal</th>
+          <th class="pb-3 font-semibold">Interest</th>
+          <th class="pb-3 font-semibold">EMI Amount</th>
+          <th class="pb-3 font-semibold text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        @for (scheme of schemes(); track scheme.id) {
+          <tr class="group hover:bg-gray-50/50 transition-colors">
+            <td class="py-4 font-medium text-gray-900">{{ scheme.label }}</td>
+            <td class="py-4 text-gray-600">{{ scheme.tenureMonths }} Months</td>
+            <td class="py-4 text-gray-600">{{ scheme.interestRate }}%</td>
+            <td class="py-4 text-gray-600">
+              {{ scheme.principal | currency: 'INR' : 'symbol' : '1.0-0' }}
+            </td>
+            <td class="py-4 text-gray-600">
+              {{ scheme.interest | currency: 'INR' : 'symbol' : '1.0-0' }}
+            </td>
+            <td class="py-4 font-bold text-gray-900">
+              {{ scheme.emi | currency: 'INR' : 'symbol' : '1.0-0' }}
+            </td>
+            <td class="py-4 text-right">
+              <button
+                (click)="select(scheme.id)"
+                class="px-4 py-1.5 rounded-md text-xs font-semibold transition-all duration-200"
+                [class]="
+                  selectedSchemeId() === scheme.id
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+                    : 'bg-white border border-blue-600 text-blue-600 hover:bg-blue-50'
+                "
+              >
+                {{ selectedSchemeId() === scheme.id ? 'Selected' : 'Select' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-card>

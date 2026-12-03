@@ -1,0 +1,463 @@
+<div class="space-y-6">
+  <!-- Section 1: Application Review Header & Customer Summary -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-6">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center text-white">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-900">Application Review</h2>
+          <p class="text-gray-500 text-sm">Final review before loan approval and disbursement</p>
+        </div>
+      </div>
+      <span
+        class="bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm font-medium border border-green-100"
+      >
+        Application ID: {{ customer?.appId }}
+      </span>
+    </div>
+
+    <div class="border-t border-gray-100 my-6"></div>
+
+    <h3 class="text-lg font-bold text-gray-800 mb-6">Customer Summary</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
+      <!-- Left Column -->
+      <div class="space-y-4">
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Customer Name</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.personalInformation?.first_name || ''
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Application ID</span>
+          <span class="text-gray-900 font-medium text-right">{{ customer?.appId }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Mobile Number</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.contactInformation?.mobileNumber
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Email ID</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.contactInformation?.email
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Date of Birth</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.personalInformation?.dob
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Age</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.personalInformation?.age
+          }}</span>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="space-y-4">
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Father's/Husband's Name</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.personalInformation?.fathers_name
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Address</span>
+          <span class="text-gray-900 font-medium text-right max-w-[60%]">{{
+            `${reviewData?.addressDetails?.currentAddress?.addressLine1}`
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Marital Status</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.personalInformation?.marital_status
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Occupation Type</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.employmentInformation?.occupation_type
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Nationality</span>
+          <span class="text-gray-900 font-medium text-right">{{ customer?.nationality }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Education Qualification</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.employmentInformation?.education_qualification
+          }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: KYC & Document Verification -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <h3 class="text-lg font-bold text-gray-800 mb-6">KYC & Document Verification</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
+      <!-- Left Column -->
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">Aadhaar Number</span>
+          <div class="flex items-center gap-2">
+            <span class="text-gray-900 font-medium">{{
+              reviewData?.identityVerification?.aadhaar?.number
+                | ciFormat: { type: 'mask', format: 'aadhaar', visibleDigits: 4 }
+            }}</span>
+            <svg class="h-5 w-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </div>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">PAN Number</span>
+          <div class="flex items-center gap-2">
+            @if (reviewData?.identityVerification?.pan?.number) {
+              <span class="text-gray-900 font-medium">{{
+                panNumber | ciFormat: { type: 'pan', visibleDigits: 4 }
+              }}</span>
+            }
+            <svg class="h-5 w-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </div>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">KYC Verified</span>
+          <span
+            class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-xs font-semibold flex items-center gap-1"
+          >
+            <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Verified
+          </span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">Alternative ID Proof</span>
+          <span class="text-gray-900 font-medium">{{ kyc?.altId }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">Photo Capture</span>
+          <span class="text-green-600 font-medium">Uploaded</span>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">Digital Signature</span>
+          <span class="text-green-600 font-medium">Signed</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">CIBIL/Experian Consent</span>
+          <span class="text-green-600 font-medium">Given</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">CIBIL Score</span>
+          <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full font-bold">{{
+            kyc?.cibilScore
+          }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500 font-medium">Bank Passbook</span>
+          <span class="text-green-600 font-medium">Uploaded</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Gold Articles & Valuation -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <h3 class="text-lg font-bold text-gray-800 mb-6">Gold Articles & Valuation</h3>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="px-4 py-3 font-medium">Ornament Type</th>
+            <th class="px-4 py-3 font-medium">Description</th>
+            <th class="px-4 py-3 font-medium">No. of Pieces</th>
+            <th class="px-4 py-3 font-medium">Gross Wt (g)</th>
+            <th class="px-4 py-3 font-medium">Stones/Impurities (g)</th>
+            <th class="px-4 py-3 font-medium">Net Wt (g)</th>
+            <th class="px-4 py-3 font-medium">Purity (k)</th>
+            <th class="px-4 py-3 font-medium">Market Rate/g</th>
+            <th class="px-4 py-3 font-medium">Market Value</th>
+            <th class="px-4 py-3 font-medium">Eligible Loan (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of goldArticles; track $index) {
+            <tr class="bg-white border-b border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-4 font-medium text-gray-900">{{ item.name }}</td>
+              <td class="px-4 py-4 text-gray-500">{{ item.design }}</td>
+              <td class="px-4 py-4 text-gray-500">{{ item.pieces || 1 }}</td>
+              <td class="px-4 py-4 text-gray-500">{{ item.grossWeight }}</td>
+              <td class="px-4 py-4 text-gray-500">{{ item.impurityWeight }}</td>
+              <td class="px-4 py-4 text-gray-900 font-medium">{{ item.netWeight }}</td>
+              <td class="px-4 py-4 text-gray-500">{{ item.purityKarat }}</td>
+              <td class="px-4 py-4 text-gray-500">{{ valuation?.goldRate || '₹6,250' }}</td>
+              <td class="px-4 py-4 text-gray-900 font-medium">{{ item.value }}</td>
+              <td class="px-4 py-4 text-green-600 font-bold">
+                {{ calculateEligibleLoan(item.value) | ciFormat: { type: 'currency' } }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 4: Valuation Summary -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <h3 class="text-lg font-bold text-gray-800 mb-6">Valuation Summary</h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+      <!-- Block 1 -->
+      <div class="bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+        <h4 class="text-2xl font-bold text-gray-900 mb-1">{{ valuation?.totalArticles }}</h4>
+        <p class="text-sm text-gray-500">Total Articles</p>
+      </div>
+
+      <!-- Block 2 -->
+      <div class="bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+        <h4 class="text-2xl font-bold text-gray-900 mb-1">{{ valuation?.totalNetWt }}</h4>
+        <p class="text-sm text-gray-500">Total Net Weight</p>
+      </div>
+
+      <!-- Block 3 -->
+      <div class="bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+        <h4 class="text-2xl font-bold text-gray-900 mb-1">{{ valuation?.marketValue }}</h4>
+        <p class="text-sm text-gray-500">Market Value</p>
+      </div>
+
+      <!-- Block 4 -->
+      <div class="bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+        <h4 class="text-2xl font-bold text-gray-900 mb-1">{{ valuation?.maxLoan }}</h4>
+        <p class="text-sm text-gray-500">Max Loan (75% LTV)</p>
+      </div>
+
+      <!-- Block 5 -->
+      <div class="bg-yellow-50 rounded-xl p-6 text-center border border-yellow-200 border-2">
+        <h4 class="text-2xl font-bold text-blue-900 mb-1">{{ valuation?.appliedLoan }}</h4>
+        <p class="text-sm text-blue-800 font-medium">Applied Loan Amount</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Banking & Disbursement Details -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <h3 class="text-lg font-bold text-gray-800 mb-6">Banking & Disbursement Details</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
+      <!-- Left Column -->
+      <div class="space-y-4">
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Bank Account Number</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            reviewData?.bankDetails?.primaryBank?.bank_account_number
+              | ciFormat: { type: 'pan', visibleDigits: 4 }
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">IFSC Code</span>
+          <span class="text-gray-900 font-medium text-right">{{ banking?.ifsc }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Bank Name & Branch</span>
+          <span class="text-gray-900 font-medium text-right">{{
+            `${reviewData?.bankDetails?.primaryBank?.bank_name} ${reviewData?.bankDetails?.primaryBank?.branch_name}`
+          }}</span>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="space-y-4">
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Repayment Option</span>
+          <span class="text-gray-900 font-medium text-right">{{ banking?.repaymentOption }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Tenure</span>
+          <span class="text-gray-900 font-medium text-right"
+            >{{ reviewData?.loanDetails?.tenureMonths }} Months</span
+          >
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500 font-medium">Disbursement Mode</span>
+          <span class="text-gray-900 font-medium text-right">{{ banking?.disbursementMode }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Security & Storage -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <h3 class="text-lg font-bold text-gray-800 mb-6">Security & Storage</h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- Card 1 -->
+      <div
+        class="bg-blue-50 rounded-xl p-4 flex flex-col items-center justify-center text-center py-6 border border-blue-100"
+      >
+        <h4 class="text-xl font-bold text-blue-900 mb-1">{{ security?.packetNo }}</h4>
+        <p class="text-sm text-gray-500 mb-1">Packet/Locker No.</p>
+        <span class="text-xs text-blue-500 font-medium">Auto Generated</span>
+      </div>
+
+      <!-- Card 2 -->
+      <div
+        class="bg-gray-50 rounded-xl p-4 flex flex-col items-center justify-center text-center py-6 border border-gray-100"
+      >
+        <h4 class="text-lg font-bold text-gray-900 mb-1">{{ security?.storageLocation }}</h4>
+        <p class="text-sm text-gray-500">Storage Location</p>
+      </div>
+
+      <!-- Card 3 -->
+      <div
+        class="bg-gray-50 rounded-xl p-4 flex flex-col items-center justify-center text-center py-6 border border-gray-100"
+      >
+        <h4 class="text-lg font-bold text-gray-900 mb-1">{{ security?.appraiserName }}</h4>
+        <p class="text-sm text-gray-500">Appraiser Name</p>
+      </div>
+
+      <!-- Card 4 -->
+      <div
+        class="bg-gray-50 rounded-xl p-4 flex flex-col items-center justify-center text-center py-6 border border-gray-100"
+      >
+        <h4 class="text-lg font-bold text-gray-900 mb-1">{{ security?.employeeId }}</h4>
+        <p class="text-sm text-gray-500">Employee ID</p>
+      </div>
+
+      <!-- Card 5 -->
+      <div
+        class="bg-green-50 rounded-xl p-4 flex flex-col items-center justify-center text-center py-6 border border-green-100"
+      >
+        <h4 class="text-xl font-bold text-green-700 mb-1">{{ security?.photoCount }} Photos</h4>
+        <p class="text-sm text-gray-500 mb-1">Ornament Photos</p>
+        <p class="text-xs text-green-600">Front, Back, Hallmark, Details</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Actions -->
+  <div
+    class="flex justify-between items-center bg-white rounded-xl shadow-sm border border-gray-100 p-6"
+  >
+    <!-- <button
+      type="button"
+      (click)="onBack()"
+      class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors flex items-center gap-2"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-5 w-5"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      Previous
+    </button> -->
+
+    <!-- <div class="flex gap-4"> -->
+    <!-- <button
+        (click)="onReject()"
+        class="px-8 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        Reject
+      </button> -->
+
+    <!-- <button
+        (click)="onApprove()"
+        class="px-8 py-3 bg-blue-900 hover:bg-blue-800 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        Approve & Disbursement
+      </button> -->
+
+    <app-button
+      [label]="'Previous'"
+      [variant]="'outline'"
+      [icon]="img.LEFT_BACK_ARROW"
+      (action)="onBack()"
+    >
+    </app-button>
+    <app-button
+      [label]="'Submit'"
+      [variant]="'success'"
+      [icon]="img.SAVE_ROUND_TICK"
+      (action)="onApprove()"
+    >
+    </app-button>
+    <!-- </div> -->
+  </div>
+
+  <!-- ======================================================= -->
+
+  <!-- ========================================================= -->
+</div>

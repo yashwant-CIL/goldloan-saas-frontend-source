@@ -1,0 +1,374 @@
+<app-card className=" !rounded-none !bg-yellow-100 " [compact]="true">
+  <div class="flex items-center text-xs flex-wrap gap-4">
+    <span class="font-medium text-sm leading-5 tracking-normal align-middle"
+      >🔒 Today's Locked Rate (24K): <b>₹6,250/gram</b></span
+    >
+    <span
+      class="text-green-600 bg-green-100 p-1 rounded-full font-medium font-bold text-xs leading-4 tracking-normal align-middle"
+      >+2.5%</span
+    >
+    <span><img [src]="img.ORANGE_TRADE_ARROW" [alt]="'rate'" /></span>
+    <span class="font-medium text-sm leading-5 tracking-normal align-middle">
+      Reference Rate (22K): <b>₹5,729/gram</b></span
+    >
+  </div>
+</app-card>
+
+<div class="bg-gray-100 min-h-screen p-6 pb-24">
+  @if (form) {
+    <form [formGroup]="form">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!--  LEFT -->
+        <div class="lg:col-span-2 space-y-5">
+          <app-card
+            title="Customer Profile"
+            [icon]="img.PAN"
+            [iconClassName]="'!grayscale opacity-70'"
+            [compact]="true"
+            className="!shadow-[0px_10px_30px_0px_#00000014]"
+          >
+            <span
+              card-actions
+              class="text-xs px-3 py-1 border border-[#DBEAFE] rounded-full flex bg-blue-50 text-blue-700 font-semibold gap-1"
+            >
+              <!-- <div
+          class=" flex items-center justify-center" >
+          <img [src]="img.GREEN_SECURITY_SHIELS_CHECK">
+        </div> -->
+              Application #APP-2024-8842</span
+            >
+            <div
+              class="grid grid-cols-1 md:grid-cols-4 gap-3 md:gap-4 items-center justify-items-left text-sm"
+            >
+              <div class="flex">
+                <!-- <div class="text-gray-400 text-xs">APPLICATION ID</div>
+              <div class="font-medium text-gray-800">APP-2023-8842</div> -->
+
+                <app-uploadinput
+                  [formControl]="avatarControl"
+                  variant="avatar"
+                  accept="image/*"
+                  [maxSize]="2097152"
+                  avatarSize="sm"
+                ></app-uploadinput>
+              </div>
+
+              <div>
+                <div class="text-gray-500 text-xs">FIRST NAME</div>
+                <div class="font-medium text-gray-800">Rajesh</div>
+              </div>
+
+              <div>
+                <div class="text-gray-500 text-xs">MIDDLE NAME</div>
+                <div class="font-medium text-gray-800">Kumar</div>
+              </div>
+
+              <div>
+                <div class="text-gray-500 text-xs">LAST NAME</div>
+                <div class="font-medium text-gray-800">Sharma</div>
+              </div>
+            </div>
+            <!-- </div> -->
+          </app-card>
+          <!--  HEADER -->
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center p-1 gap-3">
+            <div class="flex items-center gap-2">
+              <h2 class="font-semibold text-lg">Add Gold Article</h2>
+              <span
+                class="bg-gray-300 flex item-center justify-center text-xs px-2 py-0.5 rounded-full"
+              >
+                {{ items.length }}
+              </span>
+            </div>
+
+            <app-button
+              className="!bg-yellow-700 !hover:bg-yellow-800 !text-white"
+              [size]="'sm'"
+              (action)="addItem()"
+            >
+              <span class="mr-2 rounded-full border-2 p-0.5 border-white"
+                ><img [src]="img.PLUS_WHITE" alt="add gold arical" class=""
+              /></span>
+              Add New Article
+            </app-button>
+          </div>
+
+          <!--  FORM ARRAY -->
+          <div formArrayName="items">
+            @for (item of items.controls; track $index; let i = $index) {
+              <div
+                [formGroupName]="i"
+                class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 space-y-5 mb-4"
+              >
+                <!-- ARTICLE HEADER -->
+                <div class="flex justify-between items-center">
+                  <div class="text-xs text-gray-500 font-medium tracking-wide">
+                    ARTICLE ID: ART-2023-00{{ i + 1 }}
+                  </div>
+
+                  @if (items.length > 1) {
+                    <div>
+                      <app-button
+                        [toolTip]="'Add New Article'"
+                        [variant]="'outline'"
+                        className="border-none"
+                        [size]="'sm'"
+                        [icon]="img.PLUS"
+                        (action)="addItem()"
+                      >
+                      </app-button>
+
+                      <app-button
+                        [variant]="'outline'"
+                        [icon]="img.DELETE_DUSTBIN"
+                        [className]="'border-none focus:outline-none'"
+                        (action)="removeItem(i)"
+                      ></app-button>
+                    </div>
+                  }
+                </div>
+
+                <!--  FIELDS -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 items-center gap-4">
+                  @for (field of fields(); track field.key) {
+                    @if (field.type !== 'image') {
+                      <div>
+                        @if (field.type === 'text' || field.type === 'number') {
+                          <app-inputbox
+                            [formControlName]="field.key"
+                            [label]="field.label"
+                            [placeholder]="field.placeholder || ''"
+                            (valueChange)="triggerCalculation(item)"
+                          >
+                          </app-inputbox>
+                        }
+
+                        @if (field.type === 'select') {
+                          <app-dropdown
+                            [formControlName]="field.key"
+                            [label]="field.label"
+                            [options]="field.options || []"
+                            [placeholder]="field.placeholder || ''"
+                            (selectionChange)="triggerCalculation(getItemGroup(i))"
+                          >
+                          </app-dropdown>
+                        }
+
+                        @if (field.key === 'netWeight') {
+                          <div>
+                            <div class="text-sm font-medium text-gray-700">Net Weight (grams)</div>
+                            <div class="text-green-700 font-bold text-lg">
+                              {{ item.get(field.key)?.value || '0.00' }} g
+                            </div>
+                          </div>
+                        }
+                        @if (field.key === 'marketValue') {
+                          <div>
+                            <div class="text-sm font-medium text-gray-700">Market Value</div>
+                            <div class="text-blue-700 font-bold text-lg">
+                              ₹{{ item.get(field.key)?.value || '0.00' }}
+                            </div>
+                          </div>
+                        }
+                      </div>
+
+                      @if (field.type === 'textarea') {
+                        <div class="col-span-3">
+                          <label class="text-sm font-medium text-gray-700" for="note">
+                            {{ field.label }}
+                          </label>
+                          <textarea
+                            [formControlName]="field.key"
+                            class="w-full border border-gray-200 rounded-md px-3 py-2 mt-1 text-sm h-20 focus:ring-2 focus:ring-yellow-500 outline-none"
+                            placeholder="Describe article condition, visible marks, etc..."
+                          >
+                          </textarea>
+                        </div>
+                      }
+                    }
+                  }
+                </div>
+
+                <div>
+                  <div class="text-sm font-medium text-gray-700 uppercase tracking-wide mb-2">
+                    Assessment Photographs
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @for (field of fields(); track field.key) {
+                      @if (field.type === 'image') {
+                        <app-uploadinput
+                          [formControlName]="field.key"
+                          [multiple]="false"
+                          [maxFiles]="1"
+                          [label]="field.label"
+                          helperText="PNG, JPG or PDF (Max 5MB each)"
+                          accept="image/*,.pdf"
+                        ></app-uploadinput>
+                      }
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!--  RIGHT PANEL -->
+
+        <div class="space-y-5 lg:sticky lg:top-6 h-fit">
+          <!-- SUMMARY -->
+          <app-card
+            className="!shadow-[0px_8px_10px_-6px_#2563EB33,0px_20px_25px_-5px_#2563EB33] !bg-gradient-to-br !from-blue-700 !to-blue-800 !text-white !rounded-xl"
+          >
+            <div class="text-xs opacity-80 flex">
+              <div class="text-xs opacity-80 flex flex-col w-full">
+                <div class="flex w-full justify-between items-center">
+                  <div class="font-extrabold text-xs tracking-widest uppercase">
+                    TOTAL GOLD ARTICLE AMOUNT
+                  </div>
+
+                  <img [src]="img.BANK" alt=" bank icon" class="w-6 h-6 object-contain" />
+                </div>
+                <span class="font-semibold text-xs leading-tight tracking-normal align-middle mt-1"
+                  >Gold Rate: ₹5,729/gram</span
+                >
+              </div>
+            </div>
+
+            <div
+              class="font-semibold text-2xl md:text-6xl leading-none tracking-tighter mb-2 mt-2 md:mt-4 md:mb-4 align-middle"
+            >
+              ₹{{ totalAmount() }}
+            </div>
+
+            <div class="h-px bg-gradient-to-r from-transparent via-gray-100 to-transparent"></div>
+
+            <div class="flex grid grid-cols-3 text-sm mt-6 opacity-90">
+              <div>
+                <div
+                  class="font-semibold text-xs text-gray-300 leading-tight tracking-normal uppercase align-middle"
+                >
+                  ARTICLES
+                </div>
+                <div class="font-bold text-lg leading-7 tracking-normal align-middle">
+                  {{ totalArticles() }}
+                </div>
+              </div>
+
+              <div>
+                <div
+                  class="font-semibold text-xs text-gray-300 leading-tight tracking-normal uppercase align-middle"
+                >
+                  NET WT.
+                </div>
+                <div class="font-bold text-lg leading-7 tracking-normal align-middle">
+                  {{ totalNetWeight() }}g
+                </div>
+              </div>
+            </div>
+          </app-card>
+          <!-- VAULT -->
+
+          <app-card>
+            <!-- <div class="flex items-center "> -->
+
+            <div class="flex font-semibold text-lg gap-1 mb-3">
+              <div class="flex items-center justify-center">
+                <img [src]="img.VAULT" alt="'vault" />
+              </div>
+              Vault Assignment
+            </div>
+            <!-- </div> -->
+
+            <div formGroupName="vault" class="space-y-3">
+              <div>
+                <!-- <app-inputbox
+                                 formControlName="packet"
+                                 label="Packet/Locker Number"
+                                 placeholder="e.g. PKT-0922"
+                                 rightIcon="true"
+                                 >
+                                 
+                                </app-inputbox> -->
+                <div class="flex items-end gap-2">
+                  <app-inputbox
+                    formControlName="packet"
+                    class="flex-1"
+                    label="Loading State"
+                    label="Packet/Locker Number"
+                    placeholder="e.g. PKT-0922"
+                  ></app-inputbox>
+                  <button
+                    (click)="toggleLoading()"
+                    class="px-4 font-semibold py-2 bg-gray-700 hover:bg-gray-600 text-white rounded mb-1"
+                  >
+                    Generate
+                  </button>
+                </div>
+              </div>
+              <div class="mt-2">
+                <app-dropdown
+                  formControlName="location"
+                  label="Storage Location"
+                  [options]="loactionOptions || []"
+                >
+                </app-dropdown>
+              </div>
+            </div>
+          </app-card>
+        </div>
+      </div>
+    </form>
+  }
+</div>
+
+<!--  BOTTOM BAR -->
+<app-card [className]="'!rounded-none '">
+  <div class="grid grid-cols-1 md:grid-cols-2">
+    <!--  LEFT SECTION -->
+    <div class="flex items-center gap-5">
+      <div>
+        <div class="tracking-wide text-[#434655] text-xs uppercase font-semibold">
+          TOTAL VALUATION
+        </div>
+        <div class="font-bold text-lg text-gray-900">₹{{ totalAmount() || '0.00' }}</div>
+      </div>
+
+      <!-- DIVIDER -->
+      <div class="w-px h-8 bg-gray-200"></div>
+
+      <!-- COMPLIANCE -->
+      <div class="flex items-center gap-2 text-xs">
+        <!-- ICON -->
+
+        <!-- TEXT -->
+        <div class="leading-tight">
+          <div class="flex text-green-700 uppercase font-bold gap-1">
+            <div class="flex items-center justify-center">
+              <img [src]="img.GREEN_SECURITY_SHIELS_CHECK" alt="check security" />
+            </div>
+            Compliance Checked
+          </div>
+          <div class="text-[#434655] text-xs">Ready for supervisory review</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🔹 RIGHT SECTION -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <!-- SECONDARY -->
+      <app-button [variant]="'outline'" [isFullWidth]="true"> Save Draft </app-button>
+
+      <app-button
+        [label]="'Save & Continue to Review'"
+        (action)="submit()"
+        [icon]="img.RIGHT_NEXT_ARROW"
+        [isFullWidth]="true"
+        [iconPosition]="'right'"
+        className=" !bg-[#735C00] !hover:bg-yellow-700 !text-white "
+      >
+      </app-button>
+    </div>
+  </div>
+</app-card>

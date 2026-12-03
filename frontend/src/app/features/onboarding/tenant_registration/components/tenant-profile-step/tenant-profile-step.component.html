@@ -1,0 +1,249 @@
+<div [formGroup]="form" class="space-y-6">
+  <!-- Section 1: Tenant Identity & Branding -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+      <div
+        class="w-10 h-10 rounded-lg bg-blue-600/10 text-blue-600 flex items-center justify-center font-bold text-lg"
+      >
+        🏢
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">Tenant Identity & Branding</h2>
+        <p class="text-xs text-slate-500">
+          Define the tenant's product-facing label, short brand code, and operational category
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- 1. display_name -->
+      <div class="lg:col-span-2">
+        <app-inputbox
+          label="Display Name *"
+          formControlName="display_name"
+          placeholder="e.g. Mulyank Gold Loan Finance Ltd"
+          helperText="Product-facing name shown in platform administration and tenant selection. Legal name belongs in legal entity."
+          [required]="true"
+        ></app-inputbox>
+      </div>
+
+      <!-- 2. short_name -->
+      <div class="space-y-2">
+        <app-inputbox
+          label="Short Name (Brand Label)"
+          formControlName="short_name"
+          placeholder="e.g. MULYANK-GL"
+          helperText="Compact branding label for menus, SMS sender configuration, and narrow UI components."
+        ></app-inputbox>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            (click)="checkAvailability()"
+            [disabled]="checkingAvailability()"
+            class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {{ checkingAvailability() ? 'Checking...' : 'Check Name & Code Availability' }}
+          </button>
+          @if (availabilityResult(); as res) {
+            <span
+              class="px-2.5 py-1 rounded-full text-[11px] font-bold"
+              [ngClass]="
+                res.tenant_key_available && res.tenant_code_available
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+              "
+            >
+              @if (res.tenant_key_available && res.tenant_code_available) {
+                ✓ Available ({{ res.checkedCode }})
+              } @else {
+                ✕ Already registered ({{ res.checkedCode }})
+              }
+            </span>
+          }
+        </div>
+      </div>
+
+      <!-- 3. tenant_category -->
+      <div>
+        <app-dropdown
+          label="Tenant Category *"
+          [options]="categoryOptions"
+          formControlName="tenant_category"
+          placeholder="Select category"
+          helperText="Platform classification. Only lender categories may originate live loans."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- 4. deployment_model -->
+      <div>
+        <app-dropdown
+          label="Deployment Model *"
+          [options]="deploymentOptions"
+          formControlName="deployment_model"
+          placeholder="Select deployment model"
+          helperText="Drives infrastructure and operational controls, not application authorisation."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- 5. environment_class -->
+      <div>
+        <app-dropdown
+          label="Environment Class *"
+          [options]="environmentOptions"
+          formControlName="environment_class"
+          placeholder="Select environment class"
+          helperText="Prevents non-production tenants from being confused with regulated production data."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 2: Regional, Localization & Defaults -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+      <div
+        class="w-10 h-10 rounded-lg bg-emerald-600/10 text-emerald-600 flex items-center justify-center font-bold text-lg"
+      >
+        🌐
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">Regional & Localization Defaults</h2>
+        <p class="text-xs text-slate-500">
+          Configure base country, accounting currency, operational language, and scheduling timezone
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- 6. default_country_code -->
+      <div>
+        <app-dropdown
+          label="Default Country Code *"
+          [options]="countryOptions"
+          formControlName="default_country_code"
+          helperText="ISO 3166-1 alpha-2 default country. Version 1 business rule permits only IN."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- data_residency_country_code -->
+      <div>
+        <app-dropdown
+          label="Data Residency Country *"
+          [options]="countryOptions"
+          formControlName="data_residency_country_code"
+          helperText="Required data-residency country for tenant workloads (Default: IN)."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- 7. default_currency_code -->
+      <div>
+        <app-dropdown
+          label="Default Currency Code *"
+          [options]="currencyOptions"
+          formControlName="default_currency_code"
+          helperText="ISO 4217 currency used for tenant defaults. Monetary tables will still store currency explicitly."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- 8. default_language_tag -->
+      <div>
+        <app-dropdown
+          label="Default Language *"
+          [options]="languageOptions"
+          formControlName="default_language_tag"
+          helperText="BCP 47 language tag for default communications; borrowers may choose another language."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+
+      <!-- 9. default_timezone -->
+      <div>
+        <app-dropdown
+          label="Default Timezone *"
+          [options]="timezoneOptions"
+          formControlName="default_timezone"
+          helperText="IANA timezone used for branch schedules and local-date presentation."
+          [required]="true"
+        ></app-dropdown>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- Section 3: Commercial Plan, Lifecycle & Risk Tier -->
+  <app-card [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6'">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+      <div
+        class="w-10 h-10 rounded-lg bg-indigo-600/10 text-indigo-600 flex items-center justify-center font-bold text-lg"
+      >
+        ⚖️
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">
+          Commercial Plan, Lifecycle & Risk Governance
+        </h2>
+        <p class="text-xs text-slate-500">
+          Subscription plan reference, operational status, risk tier, and target activation
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- 10. subscription_plan_code -->
+      <div>
+        <app-dropdown
+          label="Subscription Plan Code"
+          [options]="planOptions"
+          formControlName="subscription_plan_code"
+          placeholder="Select commercial plan"
+          helperText="Reference to future commercial plan catalogue. Never interpreted as RBAC."
+        ></app-dropdown>
+      </div>
+
+      <!-- 13. risk_tier -->
+      <div>
+        <app-dropdown
+          label="Risk Tier"
+          [options]="riskTierOptions"
+          formControlName="risk_tier"
+          helperText="Platform operational risk classification. Low, Standard, High, or Restricted."
+        ></app-dropdown>
+      </div>
+
+      <!-- contract_reference -->
+      <div>
+        <app-inputbox
+          label="Contract Reference"
+          formControlName="contract_reference"
+          placeholder="e.g. CNT-2026-0001"
+          helperText="Non-sensitive contract or customer-success reference."
+        ></app-inputbox>
+      </div>
+
+      <!-- external_reference -->
+      <div>
+        <app-inputbox
+          label="External Reference"
+          formControlName="external_reference"
+          placeholder="e.g. EXT-REF-1001"
+          helperText="Identifier used by an approved ERP/CRM integration."
+        ></app-inputbox>
+      </div>
+
+      <!-- Target Go-Live Date -->
+      <div class="lg:col-span-2">
+        <app-dateinput
+          label="Target Go-Live Date"
+          formControlName="target_go_live_date"
+          placeholder="Select planned activation date"
+          helperText="Planned activation date for the tenant."
+        ></app-dateinput>
+      </div>
+    </div>
+  </app-card>
+</div>

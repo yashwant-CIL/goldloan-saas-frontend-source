@@ -1,0 +1,119 @@
+<div
+  class="bg-white rounded-xl border border-gray-200 shadow-sm transition-all duration-200 flex flex-col"
+  [ngClass]="
+    (hoverable ? 'hover:shadow-lg hover:-translate-y-1 cursor-pointer' : '') + ' ' + className
+  "
+  (click)="onCardClick($event)"
+  (keydown.enter)="onCardClick($event)"
+  tabindex="0"
+>
+  <!-- Header Section -->
+  @if (title || subtitle || icon || expandable) {
+    <div
+      class="border-b border-gray-100 flex items-start justify-between gap-4 first:rounded-t-xl"
+      [ngClass]="(compact ? 'px-4 py-3' : 'px-6 py-4') + ' ' + headerClassName"
+      (click)="expandable ? toggleExpand($event) : null"
+      (keydown.enter)="expandable ? toggleExpand($event) : null"
+      [class.cursor-pointer]="expandable"
+      [attr.tabindex]="expandable ? '0' : '-1'"
+    >
+      <div class="flex-1 min-w-0 flex items-start gap-4">
+        @if (icon) {
+          <span
+            class="flex-shrink-0 flex items-center justify-center"
+            [ngClass]="iconClassName || 'w-5 h-5 text-blue-600'"
+          >
+            <app-icon
+              [src]="icon"
+              [color]="iconColor"
+              [className]="iconClassName || 'w-full h-full'"
+            ></app-icon>
+          </span>
+        }
+        <div class="flex-1 min-w-0">
+          @if (title) {
+            <h3 class="text-lg font-semibold text-gray-900 truncate">
+              {{ title }}
+            </h3>
+          }
+          @if (subtitle) {
+            <p class="mt-0.5 text-sm text-gray-500 truncate">
+              {{ subtitle }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Actions Area (Right side of header) -->
+      <div class="flex items-center gap-2 flex-shrink-0" id="card-actions-wrapper">
+        <ng-content select="[card-actions]"></ng-content>
+
+        <!-- Standard Expand Icon -->
+        @if (expandable) {
+          <button
+            (click)="toggleExpand($event)"
+            class="p-1 hover:bg-gray-100 rounded-full transition-transform duration-200 text-gray-500"
+            [class.rotate-180]="expanded"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Loading State (Skeleton) -->
+  @if (loading) {
+    <div
+      [class]="
+        (compact ? 'p-4' : 'p-6') +
+        ' animate-pulse first:rounded-t-xl last:rounded-b-xl ' +
+        bodyClassName
+      "
+    >
+      <div class="h-4 bg-gray-200 rounded w-3/4 mb-4"></div>
+      <div class="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+      <div class="h-4 bg-gray-200 rounded w-5/6"></div>
+    </div>
+  }
+
+  <!-- Body Section -->
+  @if (!loading && expanded) {
+    <div
+      [class]="
+        (compact ? 'p-4' : 'p-6') +
+        ' ' +
+        bodyClassName +
+        ' flex-1 first:rounded-t-xl last:rounded-b-xl'
+      "
+    >
+      <ng-content></ng-content>
+    </div>
+  }
+
+  <!-- Footer Section -->
+  @if (!loading && expanded) {
+    <div class="mt-auto last:rounded-b-xl">
+      <ng-content select="[card-footer]"></ng-content>
+    </div>
+  }
+
+  <ng-content select="[custom-body]"></ng-content>
+</div>
+
+@if (customCard) {
+  <ng-content select="[custom-card]"></ng-content>
+}

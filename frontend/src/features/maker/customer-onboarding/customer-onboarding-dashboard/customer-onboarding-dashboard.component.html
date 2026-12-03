@@ -1,0 +1,393 @@
+<div class="p-6 min-h-screen bg-gray-50 font-sans">
+  <!-- HEADER -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Customer Onboarding</h1>
+      <p class="text-gray-500 mt-1">Track and manage gold loan applications efficiently</p>
+    </div>
+    <div class="flex gap-3">
+      <app-button
+        (action)="openNewAppModal()"
+        [label]="'Onboard New Customer'"
+        [icon]="img.PLUS_WHITE"
+      >
+      </app-button>
+      <button
+        class="flex items-center gap-2 px-4 py-1.5 bg-white text-sm md:text-base border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+      >
+        <img [src]="img.DOWNLOAD_GRAY" alt="Export" class="w-4 h-4" />
+        Export
+      </button>
+    </div>
+  </div>
+
+  <!-- STATS CARDS -->
+  @if (statsCards$ | async; as stats) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      @for (stat of stats; track stat.title) {
+        <app-card>
+          <!-- <div  class="border border-gray-300 p-4 rounded-xl shadow-md"> -->
+          <div class="flex justify-between items-start mb-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-medium text-gray-500">{{ stat.title }}</span>
+              <span class="text-3xl font-bold text-gray-900 mt-1">{{ stat.count }}</span>
+              <span class="text-xs text-gray-400 mt-1">{{ stat.subtext }}</span>
+            </div>
+            <!-- Icon Circle -->
+            <div
+              [class]="
+                'w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ' + stat.iconBg
+              "
+            >
+              <img [src]="stat.icon" [alt]="stat.title" class="w-5 h-5" />
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-gray-100 rounded-full h-1.5 mt-2">
+            <div
+              [class]="'h-1.5 rounded-full ' + stat.progressColor"
+              [style.width.%]="stat.progress"
+            ></div>
+          </div>
+          <!-- </div> -->
+        </app-card>
+      }
+    </div>
+  }
+
+  <!-- SEARCH & FILTER -->
+  <app-card custom-card>
+    <!-- <div  class="border border-gray-300 p-4 rounded-xl shadow-md"> -->
+
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-lg font-bold text-gray-900">Search & Filter Applications</h2>
+      <button type="button" (click)="clearFilters()" class="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 cursor-pointer">
+        <span class="text-xl leading-none">×</span> Clear All Filters
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 mb-8 gap-6">
+      <!-- Status -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          label="Application Status"
+          [options]="statusOptions || []"
+          placeholder="Select Occupation Type"
+        ></app-dropdown>
+      </div>
+
+      <!-- From Date -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox type="date" label="From Date" placeholder="dd-mm-yy"></app-inputbox>
+      </div>
+
+      <!-- To Date -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox type="date" label="To Date" placeholder="dd-mm-yy"></app-inputbox>
+      </div>
+
+      <!-- Assigned Staff -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          label="Assigned Staff"
+          [options]="staffOptions || []"
+          placeholder="Select Occupation Type"
+        ></app-dropdown>
+      </div>
+      <!-- Min Amount -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox type="number" label="Min Amount" placeholder="₹0"></app-inputbox>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Max Amount -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox type="number" label="Max Amount" placeholder="₹10,00,000"></app-inputbox>
+      </div>
+
+      <!-- Customer Type -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          label="Customer Type"
+          [options]="customerTypeOptions || []"
+          placeholder="All Types"
+        ></app-dropdown>
+      </div>
+
+      <!-- Priority Level -->
+      <div class="flex flex-col gap-2">
+        <app-dropdown
+          label="Priority Level"
+          [options]="customerTypeOptions || []"
+          placeholder="All Priorities"
+        ></app-dropdown>
+      </div>
+
+      <!-- Application ID Search (Full Width of Grid row but logically here) -->
+      <div class="flex flex-col gap-2">
+        <app-inputbox
+          type="number"
+          label="Application ID"
+          placeholder="Search by ID..."
+        ></app-inputbox>
+      </div>
+    </div>
+
+    <!-- </div>             -->
+  </app-card>
+
+  <!-- APPLICATION LIST -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-300 overflow-hidden mt-6">
+    <div class="p-6 border-b border-gray-100 flex flex-wrap justify-between items-center bg-white">
+      <h2 class="text-lg font-bold text-gray-900 sm:w-full md:flex-1">Application List</h2>
+      <div
+        class="text-sm text-gray-500 flex items-center sm:w-full sm:mt-2 md:justify-end md:flex-1 lg:justify-end lg:flex-1 gap-2"
+      >
+        Showing 1-10 of 48 applications
+        <span class="ml-2 text-gray-400">Show:</span>
+        <select class="bg-gray-100 border-none rounded p-1 text-xs">
+          <option>10</option>
+        </select>
+      </div>
+    </div>
+
+    @if (recentApplications$ | async; as rows) {
+      <app-ci-table
+        [columns]="tableColumns"
+        [rows]="rows"
+        [colTemplates]="{
+          appIdTpl: appIdTpl,
+          customerTpl: customerTpl,
+          statusTpl: statusTpl,
+          staffTpl: staffTpl,
+          amountTpl: amountTpl,
+          priorityTpl: priorityTpl,
+          actionsTpl: actionsTpl,
+          dateTpl: dateTpl,
+        }"
+        [config]="{
+          zebra: false,
+          stickyHeader: false,
+        }"
+      >
+      </app-ci-table>
+    }
+
+    <!-- Use same templates as dashboard with modifications where needed -->
+
+    <ng-template #appIdTpl let-appId>
+      <span class="text-blue-600 font-semibold text-sm cursor-pointer hover:underline">{{
+        appId
+      }}</span>
+    </ng-template>
+
+    <ng-template #customerTpl let-name let-row="row">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden shrink-0">
+          @if (row.customerImg) {
+            <img [src]="row.customerImg" alt="" class="w-full h-full object-cover" />
+          } @else {
+            <div
+              class="w-full h-full flex items-center justify-center bg-teal-500 text-white text-xs font-bold"
+            >
+              {{ name.charAt(0) }}
+            </div>
+          }
+        </div>
+
+        <div>
+          <div class="font-bold text-gray-900 text-sm">
+            {{ name }}
+          </div>
+          <div class="text-xs text-gray-500">
+            {{ row.customerPhone }}
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #dateTpl let-date>
+      <span class="text-sm text-gray-700">{{ date }}</span>
+    </ng-template>
+
+    <ng-template #statusTpl let-status>
+      <span
+        class="px-3 py-1 rounded-full text-xs font-semibold"
+        [ngClass]="{
+          'bg-yellow-100 text-yellow-800': status === 'Pending Review',
+          'bg-blue-100 text-blue-800': status === 'In Review',
+          'bg-green-100 text-green-800': status === 'Approved',
+          'bg-red-100 text-red-800': status === 'Rejected',
+        }"
+      >
+        {{ status }}
+      </span>
+    </ng-template>
+
+    <ng-template #staffTpl let-staff let-row="row">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-full bg-gray-300 overflow-hidden">
+          <!-- Staff Avatar placeholder -->
+          <img
+            src="https://i.pravatar.cc/150?u={{ staff }}"
+            alt=""
+            class="w-full h-full object-cover grayscale"
+          />
+        </div>
+        <span class="text-sm text-gray-700">{{ staff }}</span>
+      </div>
+    </ng-template>
+
+    <ng-template #amountTpl let-amount>
+      <span class="font-bold text-gray-900 text-sm">{{ amount }}</span>
+    </ng-template>
+
+    <ng-template #priorityTpl let-priority>
+      <span
+        class="px-3 py-1 rounded-md text-xs font-medium"
+        [ngClass]="{
+          'bg-red-100 text-red-700': priority === 'High',
+          'bg-yellow-100 text-yellow-700': priority === 'Medium',
+          'bg-green-100 text-green-700': priority === 'Low',
+        }"
+      >
+        {{ priority }}
+      </span>
+    </ng-template>
+
+    <ng-template #actionsTpl let-row="row">
+      <div class="flex items-center gap-2">
+        <button
+          class="p-1 text-blue-600 transition-colors"
+          title="View"
+          (click)="goToReview(row.appId)"
+        >
+          <!-- <ci-icon [name]="'eye'"></ci-icon> -->
+          <img [src]="icons.view" alt="View" class="w-4 h-4" />
+        </button>
+
+        <button type="button" (click)="editCustomer(row.appId)" class="p-1 text-green-600 transition-colors cursor-pointer" title="Edit">
+          <!-- <ci-icon [name]="'edit'"></ci-icon> -->
+          <img [src]="icons.edit" alt="Edit" class="w-4 h-4" />
+        </button>
+        <button type="button" (click)="downloadCustomer(row)" class="p-1 text-gray-600 transition-colors cursor-pointer" title="Download">
+          <!-- Fallback to View or just blank if download not found, assuming edit-pencile for now as placeholder for others if needed, but user asked for specific folder usage -->
+          <!-- Since I didn't find clear download, I'll use file.svg if available or just leave blank/dots -->
+          <div class="w-1 h-4 flex flex-col justify-between items-center px-1">
+            <div class="w-1 h-1 bg-gray-400 rounded-full"></div>
+            <div class="w-1 h-1 bg-gray-400 rounded-full"></div>
+            <div class="w-1 h-1 bg-gray-400 rounded-full"></div>
+          </div>
+        </button>
+      </div>
+    </ng-template>
+
+    <!-- Pagination - Visual only -->
+    <div class="p-4 border-t border-gray-100 flex flex-wrap justify-between items-center">
+      <div class="text-sm text-gray-500 md:flex-1 lg:flex-1 sm:w-full">
+        Showing 1 to 5 of 48 results
+      </div>
+      <div class="flex md:flex-1 lg:flex-1 lg:justify-end md:justify-end sm:w-full gap-2 sm:mt-2">
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:bg-gray-50"
+        >
+          <
+        </button>
+        <button class="w-8 h-8 flex items-center justify-center rounded bg-blue-600 text-white">
+          1
+        </button>
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+        >
+          2
+        </button>
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+        >
+          3
+        </button>
+        <span class="flex items-end px-1">...</span>
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+        >
+          10
+        </button>
+        <button
+          class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:bg-gray-50"
+        >
+          >
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS (Bottom section) - Matching design -->
+  <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-300 p-5">
+    <h2 class="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div
+        class="bg-white p-4 rounded-xl border border-gray-300 flex items-center gap-4 hover:shadow-md transition-shadow cursor-pointer"
+        (click)="openNewAppModal()"
+        tabindex="0"
+        (keydown.enter)="openNewAppModal()"
+      >
+        <div
+          class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xl"
+        >
+          +
+        </div>
+        <div>
+          <h3 class="font-bold text-gray-900">New Application</h3>
+          <p class="text-xs text-gray-500">Start fresh application</p>
+        </div>
+      </div>
+
+      <div
+        class="bg-white p-4 rounded-xl border border-gray-300 flex items-center gap-4 hover:shadow-md transition-shadow cursor-pointer"
+      >
+        <div
+          class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center text-green-600"
+        >
+          <img src="assets/SVG/GreenUploadBulkImport.svg" class="w-5 h-5" alt="Import" />
+        </div>
+        <div>
+          <h3 class="font-bold text-gray-900">Bulk Import</h3>
+          <p class="text-xs text-gray-500">Import from Excel</p>
+        </div>
+      </div>
+
+      <div
+        class="bg-white p-4 rounded-xl border border-gray-300 flex items-center gap-4 hover:shadow-md transition-shadow cursor-pointer"
+      >
+        <div
+          class="w-10 h-10 rounded-lg bg-yellow-100 flex items-center justify-center text-yellow-600"
+        >
+          <img src="assets/SVG/clock-pending.svg" class="w-5 h-5" alt="Reminders" />
+        </div>
+        <div>
+          <h3 class="font-bold text-gray-900">Send Reminders</h3>
+          <p class="text-xs text-gray-500">Notify pending items</p>
+        </div>
+      </div>
+
+      <div
+        class="bg-white p-4 rounded-xl border border-gray-300 flex items-center gap-4 hover:shadow-md transition-shadow cursor-pointer"
+      >
+        <div
+          class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600"
+        >
+          <img src="assets/SVG/GenerateReport.svg" class="w-5 h-5" alt="Report" />
+        </div>
+        <div>
+          <h3 class="font-bold text-gray-900">Generate Report</h3>
+          <p class="text-xs text-gray-500">Performance analytics</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Universal Modal that handles ID validation -->
+  <app-new-app-modal #newAppModal></app-new-app-modal>
+</div>

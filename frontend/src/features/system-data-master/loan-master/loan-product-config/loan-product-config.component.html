@@ -1,0 +1,130 @@
+<main
+  class="min-h-screen bg-white p-4 sm:p-6 lg:p-8 space-y-4 lg:space-y-6 font-sans selection:bg-indigo-100"
+>
+  <div class="w-full space-y-4">
+    <!-- Breadcrumb -->
+    <app-breadcrumb [items]="breadcrumbPath()"></app-breadcrumb>
+
+    <!-- Header -->
+    <header>
+      <h1
+        class="text-2xl sm:text-3xl font-bold text-[#051846] tracking-tight text-center sm:text-left"
+      >
+        Loan Product Category Configuration
+      </h1>
+
+      <p class="mt-1 text-sm sm:text-base text-slate-500 font-normal text-center sm:text-left">
+        Manage and define global loan products available for system-wide processing.
+      </p>
+    </header>
+  </div>
+
+  <!-- Empty State Card -->
+  <div
+    class="relative w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-5 sm:p-6 lg:p-8"
+  >
+    <!-- Background Glow -->
+    <div
+      class="absolute -top-20 -right-20 h-44 w-44 sm:h-72 sm:w-72 rounded-full bg-yellow-100 blur-2xl sm:blur-3xl opacity-40"
+    ></div>
+
+    <div
+      class="absolute -bottom-20 -left-20 h-44 w-44 sm:h-72 sm:w-72 rounded-full bg-gray-200 blur-2xl sm:blur-3xl opacity-40"
+    ></div>
+
+    <div class="relative flex flex-col items-center justify-center py-8 sm:py-10 lg:py-14">
+      <!-- Illustration -->
+      <div class="relative">
+        <!-- Circle -->
+        <div
+          class="flex h-36 w-36 sm:h-44 sm:w-44 lg:h-52 lg:w-52 items-center justify-center rounded-full bg-[linear-gradient(45deg,rgba(5,24,70,0.05)_0%,rgba(116,91,0,0.10)_100%)]"
+        >
+          <!-- Card -->
+          <div
+            class="relative h-28 w-24 sm:h-36 sm:w-32 lg:h-40 lg:w-36 rotate-2 rounded-xl border border-gray-100 bg-white shadow-[0px_8px_10px_-6px_rgba(0,0,0,0.10),0px_20px_25px_-5px_rgba(0,0,0,0.10)] flex items-center justify-center"
+          >
+            <app-icon
+              [src]="img.WALLET_HOLLOW"
+              className="w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16"
+              color="#051846"
+            ></app-icon>
+
+            <!-- Bottom Lines -->
+            <div class="absolute bottom-5 left-4 h-1 w-5 rounded-full bg-yellow-300"></div>
+
+            <div class="absolute bottom-5 left-10 h-1 w-8 sm:w-10 rounded-full bg-slate-200"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Left Icon -->
+        <div
+          class="absolute left-2 bottom-5 sm:left-3 sm:bottom-7 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg bg-[#051846] shadow-lg"
+        >
+          <app-icon
+            [src]="img.HOLLOW_MENUE_FULL_SQR"
+            className="w-3 h-3 sm:w-4 sm:h-4 mt-1"
+            color="#FFFFFF"
+          ></app-icon>
+        </div>
+
+        <!-- Top Right Icon -->
+        <div
+          class="absolute right-3 top-3 sm:right-6 sm:top-4 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#E1E2E4CC] shadow-lg"
+        >
+          <app-icon [src]="img.PLUS" className="w-3 h-3" color="#745B00"></app-icon>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <h2
+        class="mt-6 sm:mt-8 text-xl sm:text-2xl font-semibold tracking-tight text-[#051846] text-center"
+      >
+        No Loan Categories Found
+      </h2>
+
+      <!-- Description -->
+      <p
+        class="mt-3 sm:mt-4 max-w-xl px-2 sm:px-0 text-center text-sm sm:text-base leading-7 sm:leading-8 text-[#45464F]"
+      >
+        Your loan category master list is currently empty. Start by adding your first loan product
+        category to the system to begin defining rules and limits.
+      </p>
+
+      <!-- Buttons -->
+      <div class="mt-8 sm:mt-10 flex w-full flex-col sm:flex-row justify-center gap-4 sm:gap-5">
+        <!-- Primary -->
+        <button
+          type="button"
+          (click)="onAddNewLoanProduct()"
+          class="flex h-11 sm:h-12 w-full sm:w-auto sm:min-w-[250px] items-center justify-center gap-3 rounded-lg bg-[#13275c] px-6 text-base sm:text-[17px] font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#0d1d49]"
+        >
+          <app-icon
+            [src]="img.HOLLOW_ROUNDED_PLUS"
+            className="w-4 h-4 mt-1"
+            color="#FFFFFF"
+          ></app-icon>
+
+          Add New Category
+        </button>
+
+        <!-- Secondary -->
+        <button
+          class="flex h-11 sm:h-12 w-full sm:w-auto sm:min-w-[250px] items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-6 text-base sm:text-[17px] font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+        >
+          <app-icon [src]="img.STARS_SHINE" className="w-4 h-4 mt-1"></app-icon>
+
+          Import Category Data
+        </button>
+      </div>
+
+      <!-- Footer -->
+      <p class="mt-6 sm:mt-8 px-2 text-center text-sm sm:text-[15px] text-slate-500">
+        Need help setting up loan categories?
+
+        <a href="#" class="ml-1 font-semibold text-[#13275c] hover:underline">
+          View Documentation
+        </a>
+      </p>
+    </div>
+  </div>
+</main>

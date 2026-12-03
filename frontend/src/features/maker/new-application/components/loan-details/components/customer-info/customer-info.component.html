@@ -1,0 +1,51 @@
+<app-card title="Customer Information" [icon]="img.USER_PROFILE" class="block w-full">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <app-inputbox
+      label="Customer ID"
+      [ngModel]="customerData().id"
+      [readOnly]="true"
+      size="sm"
+      class="w-full"
+    >
+    </app-inputbox>
+
+    <app-inputbox
+      label="Customer Name"
+      [ngModel]="customerData().name"
+      [readOnly]="true"
+      size="sm"
+      class="w-full"
+    >
+    </app-inputbox>
+
+    <app-inputbox
+      label="Mobile Number"
+      [ngModel]="customerData().mobile"
+      [readOnly]="true"
+      size="sm"
+      class="w-full"
+    >
+    </app-inputbox>
+
+    <div class="flex flex-col gap-1.5">
+      <span class="text-sm font-medium text-gray-700">KYC Status</span>
+      <div
+        class="inline-flex items-center px-3 py-2 rounded-lg bg-green-50 border border-green-200 w-fit"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-4 h-4 text-green-600 mr-2"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span class="text-sm font-semibold text-green-700">{{ customerData().kycStatus }}</span>
+      </div>
+    </div>
+  </div>
+</app-card>

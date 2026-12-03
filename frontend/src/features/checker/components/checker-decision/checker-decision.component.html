@@ -1,0 +1,263 @@
+<div class="p-6 grid grid-cols-2 gap-6">
+  <!-- LEFT SIDE -->
+
+  <div class="space-y-6">
+    <!-- Decision Impact -->
+
+    <!-- <app-card title="Decision Impact">
+ 
+      <div class=" text-gray-600 space-y-2 text-sm">
+
+        <div class="flex justify-between">
+          <span >If Approved:</span>
+          <span class="text-green-600">
+            Account activated within 24 hours
+          </span>
+        </div>
+
+        <div class="flex justify-between">
+          <span>If Rejected:</span>
+          <span class="text-red-600">
+            30-day appeal period begins
+          </span>
+        </div>
+
+        <div class="flex justify-between">
+          <span>If More Info:</span>
+          <span class="text-orange-600">
+            7-day response window
+          </span>
+        </div>
+
+      </div>
+
+</app-card> -->
+
+    <!-- Recent Decisions -->
+
+    <!-- <app-card [title]="'Recent Decisions'">
+   
+     @for(item of recent; track item.id){
+
+  <div
+    class="p-3 mb-3 border rounded-md flex justify-between items-center"
+    [ngClass]="{
+      'bg-green-50 border-green-200 text-green-700': item.status === 'approved',
+      'bg-red-50 border-red-200 text-red-700': item.status === 'rejected',
+      'bg-yellow-50 border-yellow-200 text-yellow-700': item.status === 'more-info'
+    }"
+  >
+
+    <div>
+
+      <div class="font-medium">
+        {{item.id}}
+      </div>
+
+      <div class="text-xs capitalize">
+        {{item.status}}
+      </div>
+
+    </div>
+
+    <div class="text-xs">
+      {{item.time}}
+    </div>
+
+  </div>
+
+}
+
+   
+</app-card> -->
+
+    <!-- ===========Verification checklist========== -->
+
+    <app-card
+      [title]="'Verification Checklist'"
+      [subtitle]="'Complete verification tasks for this application'"
+    >
+      <div class="space-y-3">
+        @for (item of checklist; track $index) {
+          <div
+            class="flex items-center justify-between p-4 rounded-lg border border-gray-200"
+            [ngClass]="{
+              'bg-green-50 text-green-700 border-green-200': item.status === 'Complete',
+              'bg-yellow-50 text-yellow-700 border-yellow-200': item.status === 'Pending',
+              'bg-blue-50 text-blue-700 border-blue-200': item.status === 'Verify',
+              'bg-gray-50 text-gray-600 border-gray-200': item.status === 'Waiting',
+            }"
+          >
+            <div class="flex items-start items-center gap-4">
+              <div class="w-8 h-full flex items-center justify-center my-auto">
+                <div
+                  class="w-6 h-6 flex items-center justify-center rounded-full"
+                  [ngClass]="{
+                    'bg-green-500': item.status === 'Complete',
+                    'bg-yellow-500': item.status === 'Pending',
+                    'bg-blue-500': item.status === 'Verify',
+                    'bg-gray-400': item.status === 'Waiting',
+                  }"
+                >
+                  @if (item.status === 'Complete') {
+                    <img
+                      [src]="img.CHECK"
+                      alt="check"
+                      class="p-1 object-contain [filter:brightness(0)_invert(1)]"
+                    />
+                  }
+                  @if (item.status === 'Pending') {
+                    <img
+                      src="assets/SVG/clock-pending.svg"
+                      alt="warning"
+                      class="p-1 [filter:brightness(0)_invert(1)]"
+                    />
+                  }
+                  @if (item.status === 'Verify') {
+                    <img
+                      [src]="img.LANDLINE_FILL_WHITE"
+                      class="text-white"
+                      alt="info"
+                      class="p-1"
+                    />
+                  }
+                  @if (item.status === 'Waiting') {
+                    <img
+                      [src]="img.ENVELOPE"
+                      alt="hourglass"
+                      class="p-1 object-contain [filter:brightness(0)_invert(1)]"
+                    />
+                  }
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div
+                  class="font-medium text-gray-800"
+                  [ngClass]="{
+                    'text-green-600': item.status === 'Complete',
+                    'text-yellow-600': item.status === 'Pending',
+                    'text-blue-600': item.status === 'Verify',
+                    'text-gray-600': item.status === 'Waiting',
+                  }"
+                >
+                  {{ item.title }}
+                </div>
+
+                <div
+                  class="text-sm text-gray-500"
+                  [ngClass]="{
+                    'text-green-600': item.status === 'Complete',
+                    'text-yellow-600': item.status === 'Pending',
+                    'text-blue-600': item.status === 'Verify',
+                    'text-gray-600': item.status === 'Waiting',
+                  }"
+                >
+                  {{ item.description }}
+                </div>
+              </div>
+            </div>
+
+            <button
+              class="text-sm px-3 py-1 rounded-full font-medium"
+              [ngClass]="{
+                'bg-green-100 text-green-700': item.status === 'Complete',
+                'bg-yellow-100 text-yellow-700': item.status === 'Pending',
+                'bg-blue-100 text-blue-700': item.status === 'Verify',
+                'bg-gray-200 text-gray-600': item.status === 'Waiting',
+              }"
+            >
+              {{ item.status }}
+            </button>
+          </div>
+        }
+      </div>
+    </app-card>
+  </div>
+
+  <app-card
+    title=" Make Decision "
+    subtitle="Review summary and make final decision on application"
+  >
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+      <div class="space-y-3">
+        <label
+          for="decision"
+          class="flex items-center gap-3 border border-green-300 rounded-md p-3 cursor-pointer hover:bg-green-50"
+        >
+          <input type="radio" value="approved" id="decision" formControlName="decision" />
+
+          <div>
+            <div class="text-green-700 font-medium">Approve Application</div>
+
+            <div class="text-xs text-gray-500">All verification requirements met</div>
+          </div>
+        </label>
+
+        <label
+          for="decision"
+          class="flex items-center gap-3 border border-red-300 rounded-md p-3 cursor-pointer hover:bg-red-50"
+        >
+          <input type="radio" value="rejected" id="decision" formControlName="decision" />
+
+          <div>
+            <div class="text-red-600 font-medium">Reject Application</div>
+
+            <div class="text-xs text-gray-500">Application does not meet requirements</div>
+          </div>
+        </label>
+
+        <label
+          for="decision"
+          class="flex items-center gap-3 border border-yellow-300 rounded-md p-3 cursor-pointer hover:bg-yellow-50"
+        >
+          <input type="radio" value="more-info" id="decision" formControlName="decision" />
+
+          <div>
+            <div class="text-yellow-600 font-medium">Request More Information</div>
+
+            <div class="text-xs text-gray-500">Additional documentation needed</div>
+          </div>
+        </label>
+      </div>
+
+      <div>
+        <label for="comment" class="text-sm text-gray-600"> Decision Reason/Comments </label>
+
+        <textarea
+          formControlName="comment"
+          rows="4"
+          id="comment"
+          class="w-full border rounded-md mt-1 p-2 text-sm focus:ring focus:ring-blue-200"
+          placeholder="Provide detailed reasoning for your decision..."
+        ></textarea>
+      </div>
+
+      <div class="space-y-2 text-gray-600 text-sm">
+        <label for="notify" class="flex items-center gap-2">
+          <input type="checkbox" id="notify" formControlName="notify" />
+          Send email notification to applicant
+        </label>
+
+        <label for="supervisor" class="flex items-center gap-2">
+          <input type="checkbox" id="supervisor" formControlName="supervisor" />
+          Add to review queue for supervisor approval
+        </label>
+
+        <label for="audit" class="flex items-center gap-2">
+          <input type="checkbox" id="audit" formControlName="audit" />
+          Create audit trail entry
+        </label>
+      </div>
+
+      <div class="flex gap-3 pt-3">
+        <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 cursor-pointer">
+          Submit Decision
+        </button>
+
+        <button type="button" (click)="saveDraft()" class="border px-5 py-2 rounded-md text-gray-600 hover:bg-gray-50 cursor-pointer">
+          Save Draft
+        </button>
+      </div>
+    </form>
+  </app-card>
+</div>

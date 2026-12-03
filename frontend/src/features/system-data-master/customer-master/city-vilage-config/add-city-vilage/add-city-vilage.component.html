@@ -1,0 +1,936 @@
+<div class="flex-1 overflow-y-auto p-4 md:p-8 lg:p-8">
+  <div class="mx-auto space-y-4 md:space-y-6">
+    <!-- ========================= -->
+    <!-- Add Religion Card -->
+    <!-- ========================= -->
+
+    <!-- Card 1: Add New City -->
+    <section
+      id="add-City-card"
+      class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden"
+    >
+      <div
+        class="relative px-4 md:px-6 py-2 md:py-4 border-b border-slate-200 border-l-4 border-l-blue-500"
+      >
+        <div class="absolute bottom-0 left-0 w-56 h-[1px] bg-blue-300"></div>
+
+        <div class="flex flex-col md:flex-row md:justify-between">
+          <h2 class="flex items-center gap-2 text-base font-semibold text-slate-800">
+            <app-icon
+              [src]="img.ROUNDED_PLUS"
+              className="h-4 w-4 mt-1"
+              [color]="'#3B82F6'"
+            ></app-icon>
+
+            {{ isEditMode ? 'Update City / Village' : 'Add New City / Village' }}
+          </h2>
+
+          <!-- <app-button
+            [size]="'sm'"
+            [icon]="img.DOWNLOAD_GRAY"
+            iconSize=" w-4 h-4 mt-1"
+            label="Import CSV/Excel"
+            [variant]="'outline'"
+            (action)="resetCityForm()"
+          >
+          </app-button> -->
+        </div>
+      </div>
+
+      <div class="p-3 md:p-6">
+        <form [formGroup]="cityForm" (ngSubmit)="saveCity()">
+          <!-- Multi-step cascading form -->
+          <!-- <div class="w-full flex items-center mb-2 gap-2">
+            <app-icon [src]="img.STACK" className="w-4 h-4" color="#60A5FA"> </app-icon>
+
+            <span class="text-sm font-semibold uppercase tracking-wide text-[#94A3B8]">
+              CASCADING LOCATION SELECTORS
+            </span>
+          </div> -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Step 1: Country -->
+            <div class="space-y-1">
+              <div class="flex gap-1">
+                <span
+                  class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-bold"
+                  >1</span
+                >
+                <label class="text-sm font-semibold text-slate-700" for="country"
+                  >Select Country <span class="text-red-500">*</span></label
+                >
+              </div>
+
+              <app-dropdown
+                formControlName="country"
+                [options]="countryOptions || []"
+                [error]="getError('country')"
+                (selectionChange)="dropdownValueChange('country', $event)"
+                placeholder="Select Country"
+              ></app-dropdown>
+            </div>
+
+            <!-- Arrow connector desktop -->
+            <!-- <div class="hidden md:flex items-center justify-center m-auto pt-5 shrink-0 w-6">
+              <div class="flex items-center gap-1 text-slate-300">
+                <app-icon
+                  [src]="img.RIGHT_NEXT_ARROW"
+                  className="w-4 h-4 mt-1 rotate-90 md:rotate-0"
+                  [color]="'#93C5FD'"
+                ></app-icon>
+              </div>
+            </div> -->
+
+            <!-- Step 2: State -->
+            <div class="space-y-1">
+              <div class="flex gap-1">
+                <span
+                  class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-bold"
+                  >2</span
+                >
+                <label class="text-sm gap-1 font-semibold text-slate-700" for="state"
+                  >Select State <span class="text-red-500 mr-2">*</span>
+                </label>
+              </div>
+
+              <app-dropdown
+                formControlName="state"
+                [options]="filteredState || []"
+                [error]="getError('state')"
+                (selectionChange)="dropdownValueChange('state', $event)"
+                placeholder="Select State"
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex gap-1">
+                <span
+                  class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#6366F1] text-white text-xs font-bold"
+                  >3</span
+                >
+                <label class="text-sm gap-1 font-semibold text-slate-700" for="district"
+                  >Select District <span class="text-red-500 mr-2">*</span>
+                </label>
+              </div>
+
+              <app-dropdown
+                formControlName="district"
+                [options]="filteredDistrict || []"
+                [error]="getError('district')"
+                (selectionChange)="dropdownValueChange('district', $event)"
+                placeholder="Select District"
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex gap-1">
+                <span
+                  class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#8B5CF6] text-white text-xs font-bold"
+                  >4</span
+                >
+                <label class="text-sm gap-1 font-semibold text-slate-700" for="district"
+                  >Select Taluka <span class="text-red-500 mr-2">*</span>
+                </label>
+              </div>
+
+              <app-dropdown
+                formControlName="tehsil"
+                [options]="filterdTehsil || []"
+                [error]="getError('tehsil')"
+                (selectionChange)="dropdownValueChange('tehsil', $event)"
+                placeholder="Select Taluka"
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            @if (
+              selectedOptions['country'] &&
+              selectedOptions['state'] &&
+              selectedOptions['district'] &&
+              selectedOptions['tehsil']
+            ) {
+              <div class="col-span-2 items-center flex">
+                <p class="text-xs text-emerald-600 flex items-center gap-1">
+                  <app-icon
+                    [src]="img.Right_Round_Tick"
+                    className="w-3 h-3 mt-1"
+                    [color]="'#10B981'"
+                  >
+                  </app-icon>
+                  Full path selected:
+                  <span class="font-medium"
+                    >{{ selectedOptions['country']?.label }}
+                    <app-icon
+                      [src]="img.RIGHT_NEXT_ARROW"
+                      className="w-2 h-2 mt-1 "
+                      [color]="'#059669'"
+                    ></app-icon>
+                    {{ selectedOptions['state']?.label }}
+                    <app-icon
+                      [src]="img.RIGHT_NEXT_ARROW"
+                      className="w-2 h-2 mt-1 rotate-90 md:rotate-0"
+                      [color]="'#059669'"
+                    ></app-icon>
+                    {{ selectedOptions['district']?.label }}
+                    <app-icon
+                      [src]="img.RIGHT_NEXT_ARROW"
+                      className="w-2 h-2 mt-1 rotate-90 md:rotate-0"
+                      [color]="'#059669'"
+                    ></app-icon>
+                    {{ selectedOptions['tehsil']?.label }}
+                  </span>
+                </p>
+              </div>
+            }
+          </div>
+
+          <!-- Step 3: District -->
+
+          <!-- Divider -->
+          <div class="border-t border-dashed border-slate-200 mb-5 mt-5"></div>
+
+          <div class="col-span-2">
+            <!-- Section Title -->
+            <div class="flex items-center gap-2 mb-2">
+              <app-icon [src]="img.INFO_BLUE" className="w-4 h-4"> </app-icon>
+
+              <span class="text-sm font-semibold uppercase tracking-wide text-[#94A3B8]">
+                Entity Details
+              </span>
+            </div>
+
+            <!-- Label -->
+            <label class="block text-sm font-medium text-[#334155] mb-2" for="location_type">
+              Location Type
+              <span class="text-red-500">*</span>
+            </label>
+
+            <!-- Toggle -->
+            <div class="inline-flex p-1 rounded-lg bg-[#F1F5F9]">
+              <!-- City -->
+              <button
+                type="button"
+                (click)="f['location_type'].setValue('CITY')"
+                class="flex items-center gap-2 px-5 h-8 rounded-lg transition-all duration-200"
+                [ngClass]="
+                  f['location_type'].value === 'CITY'
+                    ? 'bg-white shadow-sm text-[#2563EB]'
+                    : 'text-[#64748B]'
+                "
+              >
+                <app-icon
+                  [src]="img.BUILDING_FILL"
+                  className="w-4 h-4"
+                  [color]="f['location_type'].value === 'CITY' ? '#2563EB' : '#64748B'"
+                >
+                </app-icon>
+
+                <span class="text-sm font-medium">City</span>
+              </button>
+
+              <!-- Village -->
+              <button
+                type="button"
+                (click)="f['location_type'].setValue('VILLAGE')"
+                class="flex items-center gap-2 px-5 h-8 rounded-lg transition-all duration-200"
+                [ngClass]="
+                  f['location_type'].value === 'VILLAGE'
+                    ? 'bg-white shadow-sm text-[#2563EB]'
+                    : 'text-[#64748B]'
+                "
+              >
+                <app-icon
+                  [src]="img.TREE_FILL"
+                  className="w-4 h-4"
+                  [color]="f['location_type'].value === 'VILLAGE' ? '#2563EB' : '#64748B'"
+                >
+                </app-icon>
+
+                <span class="text-sm font-medium">Village</span>
+              </button>
+            </div>
+
+            @if (getError('location_type'); as error) {
+              <p class="mt-1 text-sm text-red-600">
+                {{ error }}
+              </p>
+            }
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2 md:gap-6">
+            <div>
+              <app-inputbox
+                [size]="'sm'"
+                formControlName="city_name"
+                appTextTransform="title"
+                label="Name"
+                [required]="true"
+                placeholder="e.g., Kothrud"
+                [error]="getError('city_name')"
+              >
+              </app-inputbox>
+            </div>
+
+            <div>
+              <app-inputbox
+                [size]="'sm'"
+                [required]="true"
+                type="number"
+                formControlName="pin_code"
+                label="Pincode / Zip Code"
+                placeholder="e.g., 411055"
+                [error]="getError('pin_code')"
+              >
+              </app-inputbox>
+            </div>
+
+            <div
+              class="flex items-center h-[80px] justify-between bg-slate-50 border md:w-[60%] border-slate-200 rounded-lg px-4 py-2.5"
+            >
+              <div class="flex gap-0.5 items center justify-center flex-col">
+                <span class="text-sm font-medium text-slate-700">Status</span>
+                <span class="text-gray-500 text-xs">Active/Inactive</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="toggle-wrap">
+                  <input type="checkbox" formControlName="status" />
+                  <span class="slider"></span>
+                </label>
+
+                <span
+                  class="text-xs font-semibold"
+                  [ngClass]="{
+                    'text-green-600': f['status'].value,
+                    'text-gray-500': !f['status'].value,
+                  }"
+                >
+                  {{ f['status'].value ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </form>
+        <div class="border-t border-dashed border-slate-200 mb-2 mt-2 md:mb-5 md:mt-5"></div>
+
+        <div class="flex flex-col md:flex-row md:justify-end gap-3 mt-3 md:mt-6">
+          <app-button label="Cancel" [variant]="'outline'" (action)="resetCityForm()"> </app-button>
+
+          <app-button
+            [icon]="img.SAVE_DRAFT"
+            [iconColor]="'#FFFFFF'"
+            [iconSize]="'h-4 w-4 mt-1 '"
+            [disabled]="formInvalid()"
+            [label]="isEditMode ? 'Update City / Village' : 'Save City / Village'"
+            [title]="'Please Fill Mantetory Feilds'"
+            (action)="saveCity()"
+            className=" !bg-gradient-to-r from-[#2563EB] to-[#3B82F6] "
+          >
+          </app-button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================== -->
+    <!-- All Religions -->
+    <!-- ======================================== -->
+
+    <section class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+      <!-- Header -->
+
+      <div
+        class="px-3 md:px-6 py-2 md:py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <!-- Left -->
+
+        <div class="flex md:w-[23%] items-center gap-1">
+          <h2 class="text-base text-base md:text-lg font-bold text-slate-800">
+            All Cities / Villages
+          </h2>
+
+          <span
+            class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700"
+          >
+            {{ totalRecords() }}
+
+            Records
+          </span>
+        </div>
+
+        <!-- Right -->
+
+        <div class="flex flex-col md:flex-row items-center gap-2">
+          <div class="flex w-full">
+            <app-inputbox
+              placeholder="Search City..."
+              [ngModel]="model().search"
+              (ngModelChange)="onFilterChange('search', 'Search', $event)"
+              [leftIcon]="img.SEARCH_ICON"
+              [className]="'w-full'"
+              [size]="'sm'"
+            ></app-inputbox>
+          </div>
+
+          <div class="relative w-full md:w-auto">
+            <span
+              class="absolute left-3 -top-2 bg-white px-1 text-xs text-gray-500 font-medium z-10"
+            >
+              Country
+            </span>
+            <app-dropdown
+              [ngModel]="model().country"
+              (ngModelChange)="onFilterChange('country', 'Country', $event)"
+              [options]="countryOptions"
+              placeholder="Select Country"
+            ></app-dropdown>
+          </div>
+
+          <span class="hidden md:flex">
+            <app-icon
+              [src]="img.RIGHT_NEXT_ARROW"
+              className="w-3 h-3 mt-1"
+              [color]="'#CBD5E1'"
+            ></app-icon>
+          </span>
+
+          <div class="relative w-full md:w-auto">
+            <span
+              class="absolute left-3 -top-2 bg-white font-medium px-1 text-xs text-gray-500 z-10"
+            >
+              State
+            </span>
+            <app-dropdown
+              [ngModel]="model().state"
+              (ngModelChange)="onFilterChange('state', 'State', $event)"
+              [options]="filteredStateOptions()"
+              [disabled]="isStateDisabled()"
+              placeholder="Select State"
+            ></app-dropdown>
+          </div>
+
+          <span class="hidden md:flex">
+            <app-icon
+              [src]="img.RIGHT_NEXT_ARROW"
+              className="w-3 h-3 mt-1"
+              [color]="'#CBD5E1'"
+            ></app-icon>
+          </span>
+
+          <div class="relative w-full md:w-auto">
+            <span
+              class="absolute left-3 -top-2 bg-white font-medium px-1 text-xs text-gray-500 z-10"
+            >
+              District
+            </span>
+            <app-dropdown
+              [ngModel]="model().district"
+              (ngModelChange)="onFilterChange('district', 'District', $event)"
+              [options]="filteredDistrictOptions()"
+              [disabled]="isDistrictDisabled()"
+              placeholder="Select District"
+            ></app-dropdown>
+          </div>
+
+          <span class="hidden md:flex">
+            <app-icon
+              [src]="img.RIGHT_NEXT_ARROW"
+              className="w-3 h-3 mt-1"
+              [color]="'#CBD5E1'"
+            ></app-icon>
+          </span>
+
+          <div class="relative w-full md:w-auto">
+            <span
+              class="absolute left-3 -top-2 bg-white font-medium px-1 text-xs text-gray-500 z-10"
+            >
+              Taluka
+            </span>
+            <app-dropdown
+              [ngModel]="model().tehsil"
+              (ngModelChange)="onFilterChange('tehsil', 'Taluka', $event)"
+              [options]="filteredTehsilOptions()"
+              [disabled]="isTehsilDisabled()"
+              placeholder="Select Taluka"
+            ></app-dropdown>
+          </div>
+
+          <div class="w-full md:w-auto">
+            <app-dropdown
+              [ngModel]="model().status || 'ALL'"
+              (ngModelChange)="onFilterChange('status', 'Status', $event)"
+              [options]="statusOptions || []"
+              placeholder="All Status"
+            ></app-dropdown>
+          </div>
+        </div>
+      </div>
+
+      @if (activeFilters().length > 0) {
+        <div class="flex items-center justify-between gap-2 mb-4 px-6 py-2 bg-[#DBEAFE]">
+          <div class="gap-2 flex">
+            <span class="text-sm text-[#1D4ED8]"
+              ><app-icon
+                [src]="img.FILTER_GRAY"
+                className="w-3 h-3 mt-1"
+                [color]="'#60A5FA'"
+              ></app-icon>
+              Filtering by:
+            </span>
+
+            @for (filter of activeFilters(); track filter.key) {
+              <span
+                class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 font-medium text-[#1E40AF] text-xs"
+              >
+                {{ filter.label }}:
+                @if (
+                  filter.key !== 'country' &&
+                  filter.key !== 'state' &&
+                  filter.key !== 'district' &&
+                  filter.key !== 'tehsil'
+                ) {
+                  {{ filter.value }}
+                } @else {
+                  @if (filter.key === 'country') {
+                    {{ getOptionLabel(countryOptions, filter.value) }}
+                  } @else if (filter.key === 'state') {
+                    {{ getOptionLabel(stateOptions, filter.value) }}
+                  } @else if (filter.key === 'district') {
+                    {{ getOptionLabel(districtOptions, filter.value) }}
+                  } @else if (filter.key === 'tehsil') {
+                    {{ getOptionLabel(tehsilOption, filter.value) }}
+                  }
+                }
+
+                <button
+                  type="button"
+                  (click)="removeFilter(filter.key)"
+                  class="ml-1 text-xs text-blue-600 hover:underline"
+                >
+                  <app-icon
+                    [src]="img.CROSS"
+                    className="w-2 h-2 mt-1"
+                    [color]="'#2563EB'"
+                  ></app-icon>
+                </button>
+              </span>
+              <app-icon
+                [src]="img.RIGHT_ARROW"
+                className="w-3 h-3 mt-1"
+                [color]="'#2563EB'"
+              ></app-icon>
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="clearFilters()"
+            class="ml-2 text-sm underline text-blue-600 hover:underline justify-right"
+          >
+            Clear all filters
+          </button>
+        </div>
+      }
+
+      <!-- ======================================== -->
+      <!-- Table Starts Here -->
+      <!-- ======================================== -->
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr
+              class="bg-slate-50/50 border-b border-slate-100 text-sm font-semibold text-slate-600"
+            >
+              @for (column of tableColumn; track column.key) {
+                <th
+                  class="px-6 py-3 text-left gap-1"
+                  [style.width]="column.width"
+                  [ngClass]="{
+                    ' justify-end text-right': column.header === 'Actions',
+                  }"
+                  (click)="column.sortable && setSort(column.key)"
+                >
+                  {{ column.header }}
+
+                  @if (column.sortable) {
+                    <app-icon
+                      [src]="img.COLUMN_SORT"
+                      className="w-3 h-3 mt-2"
+                      [color]="sortState()?.column === column.key ? '#60A5FA' : '#CBD5E1'"
+                    ></app-icon>
+                  }
+                </th>
+              }
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+            @if (pagedReligions().length > 0) {
+              @for (row of pagedReligions(); track row.id; let i = $index) {
+                <tr
+                  class="hover:bg-blue-50/40 transition-colors text-left"
+                  [class.bg-slate-50/30]="i % 2 !== 0"
+                >
+                  <!-- Sr No -->
+                  <td class="px-6 py-3.5 text-slate-400 text-left font-medium">
+                    {{ (page() - 1) * pageSize() + i + 1 }}
+                  </td>
+
+                  <td class="px-6 py-3.5 font-medium text-left text-slate-700">
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm border border-[#E0E7FF] capitalize bg-[#EEF2FF] text-xs md:text-sm leading-4 md:leading-6 text-[#4338CA] font-medium border"
+                    >
+                      <!-- <span class="text-[#EA580C]">{{
+                        getOptionLabel(stateOptions, row.state).slice(0, 2).toLocaleUpperCase()
+                      }}</span> -->
+                      {{ getOptionLabel(districtOptions, row.district) }}
+                    </span>
+                  </td>
+
+                  <td class="px-6 py-3.5 font-medium text-left text-slate-700 capitalize">
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm border border-[#E0E7FF] bg-[#EEF2FF] text-xs md:text-sm leading-4 md:leading-6 text-[#4338CA] font-medium border"
+                    >
+                      <!-- <span class="text-[#EA580C]">{{
+                        getOptionLabel(stateOptions, row.state).slice(0, 2).toLocaleUpperCase()
+                      }}</span> -->
+                      {{ getOptionLabel(tehsilOption, row.tehsil) }}
+                    </span>
+                  </td>
+
+                  <!-- Code -->
+                  <td
+                    class="px-6 py-3.5 text-slate-700 font-medium text-xs md:text-sm leading-4 md:leading-6"
+                  >
+                    {{ row.city_name }}
+                  </td>
+                  <td class="px-6 py-3.5 text-left items-center text-slate-600">
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium '"
+                      [ngClass]="{
+                        ' bg-[#DBEAFE] text-[#1D4ED8] ': row.location_type === 'CITY',
+                        ' bg-green-100 text-green-600 ': row.location_type !== 'CITY',
+                      }"
+                    >
+                      <app-icon
+                        [src]="row.location_type === 'CITY' ? img.BUILDING_FILL : img.TREE_FILL"
+                        className="w-3 h-3 mt-1"
+                        [color]="row.location_type === 'CITY' ? '#1D4ED8' : '#15803D'"
+                      >
+                      </app-icon>
+
+                      {{ row.location_type === 'CITY' ? 'City' : 'Vilage' }}
+                    </span>
+                  </td>
+
+                  <td class="px-6 py-3.5 text-gray-500 leading-4 text-xs md:text-sm">
+                    {{ row.pin_code ? row.pin_code : '-' }}
+                  </td>
+                  <!-- Status -->
+                  <td class="px-6 py-3.5">
+                    <span
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border"
+                      [ngClass]="
+                        row.status
+                          ? 'bg-green-50 text-green-600 border-green-100'
+                          : 'bg-gray-100 text-gray-600 border-gray-200'
+                      "
+                    >
+                      <span
+                        class="w-1.5 h-1.5 rounded-full"
+                        [ngClass]="row.status ? 'bg-green-500' : 'bg-gray-500'"
+                      ></span>
+
+                      {{ row.status ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                  <!-- Actions -->
+                  <td class="px-6 py-3.5 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <app-button [variant]="'outline'" size="sm" (action)="editCity(row)">
+                        <app-icon
+                          [src]="img.PENCIL_FILL"
+                          className="w-4 h-4 mt-1"
+                          [color]="'#2563EB'"
+                        ></app-icon>
+                      </app-button>
+
+                      <app-button [variant]="'outline'" size="sm" (action)="toggleCityStatus(row)">
+                        <app-icon
+                          [src]="row.status ? img.BAN : img.RIGHT_HOLOW_ROUND_TICK"
+                          [color]="'#45464F'"
+                          alt="View"
+                          className="w-4 h-4 mt-1"
+                        />
+                      </app-button>
+
+                      <app-button [variant]="'outline'" size="sm" (action)="deleteCity(row)">
+                        <app-icon
+                          [src]="img.DELETE_DUSTBIN"
+                          [color]="'#EF4444'"
+                          className="w-4 h-4 mt-1"
+                        ></app-icon
+                      ></app-button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @else {
+              <tr>
+                <td colspan="6" class="py-16 text-center">
+                  <div class="flex flex-col items-center">
+                    <i class="fa-solid fa-database text-5xl text-slate-300 mb-4"></i>
+                    <h3 class="text-lg font-semibold text-slate-700">No City Found</h3>
+                    <p class="text-sm text-slate-400 mt-2">No records available.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <!-- ============================= -->
+      <!-- Pagination -->
+      <!-- ============================= -->
+
+      <div
+        class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4"
+      >
+        <span class="text-sm text-slate-500">
+          Showing
+          <span class="font-medium text-slate-700">
+            {{ totalRecords() === 0 ? 0 : (page() - 1) * pageSize() + 1 }}
+          </span>
+          -
+          <span class="font-medium text-slate-700">
+            {{ showingTo() }}
+          </span>
+          of
+          <span class="font-medium text-slate-700">
+            {{ totalRecords() }}
+          </span>
+          entries
+        </span>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="page() === 1"
+            class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <app-icon
+              [src]="img.RIGHT_ARROW"
+              className="w-3 h-3 rotate-180 mt-1"
+              [color]="page() === 1 ? '#94A3B8' : '#475569'"
+            ></app-icon>
+          </button>
+
+          <button class="w-8 h-8 rounded-lg bg-blue-600 text-white text-xs font-medium">
+            {{ page() }}
+          </button>
+
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="page() * pageSize() >= totalRecords()"
+            class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <app-icon
+              [src]="img.RIGHT_ARROW"
+              className="w-3 h-3 mt-1 "
+              [color]="page() * pageSize() >= totalRecords() ? '#94A3B8' : '#475569'"
+            ></app-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<app-confirmation-modal></app-confirmation-modal>
+
+<ng-template #deleteCityTemplate let-cfg let-confirm="confirm" let-cancel="cancel">
+  <main
+    class="border-t-4 border-t-[#EF4444] flex flex-col max-w-xl md:max-w-md max-h-[90%] bg-white shadow-[0px_8px_32px_0px_rgba(139,92,246,0.15),0px_32px_80px_0px_rgba(0,0,0,0.70)] backdrop-blur-[32px] overflow-y-auto rounded-2xl"
+  >
+    <div class="relative h-auto flex flex-col">
+      <!-- Top Border -->
+      <!-- <div class="absolute w-[95%] rounded-full top-0 left-3 right-0 h-[3px] bg-[#EF4444]"></div> -->
+
+      <!-- Close -->
+      <button
+        type="button"
+        (click)="cancel()"
+        class="absolute right-7 top-7 z-50 text-[#94A3B8] hover:text-gray-700 transition"
+      >
+        <app-icon [src]="img.CROSS" className="h-3 w-3 mt-1" [color]="'#334155'"></app-icon>
+      </button>
+
+      <div class="p-6 flex flex-col justify-center overflow-y-auto">
+        <!-- Icon -->
+        <div class="relative flex justify-center">
+          <div class="absolute w-[150px] h-[150px] rounded-full bg-red-400/30 blur-[55px]"></div>
+          <div
+            class="flex items-center justify-center w-[98px] h-[98px] rounded-full bg-red-100 border border-5 border-red-50"
+          >
+            <div
+              class="flex justify-center items-center w-[74px] h-[74px] rounded-full border border-3 border-[#EF444426]"
+            >
+              <div
+                class="flex items-center justify-center w-[52px] h-[52px] rounded-full bg-[#FECACA]"
+              >
+                <app-icon
+                  [src]="img.HOLLOW_DELETE"
+                  className="h-6 w-6 mt-1"
+                  [color]="'#E11D48'"
+                ></app-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <h2 class="mt-2 text-center text-lg font-bold text-[#111827]">
+          Delete <span class="text-[#EF4444]">"{{ cfg.data.city_name }}"</span>
+        </h2>
+
+        <!-- Description -->
+        <p class="mt-3 text-center px-4 text-sm leading-6 text-[#64748B]">
+          Are you sure you want to delete the State record
+          <span class="font-semibold text-[#1E293B]">"{{ cfg.data.city_name }}"</span>? This action
+          cannot be undone and will remove all associated data for this location from the hierarchy.
+        </p>
+
+        <!-- Details Card -->
+        <div class="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+          <h5 class="text-xs font-bold tracking-[1px] uppercase text-[#64748B]">Record Details</h5>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div class="flex items-center gap-2">
+              <app-icon
+                [src]="img.BUILDING_FILL"
+                className="h-4 w-4 mt-1"
+                [color]="'#22D3EE'"
+              ></app-icon>
+              <div class="text-xs md:text-sm">
+                <div class="text-slate-500 text-xs">City</div>
+                <div class="font-semibold">{{ cfg.data.city_name }}</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <app-icon
+                [src]="img.LOCATION_FILL"
+                className="h-4 w-4 mt-1"
+                [color]="'#FBBF24'"
+              ></app-icon>
+              <div class="text-xs md:text-sm">
+                <div class="text-slate-500 text-xs">Taluka</div>
+                <div class="font-semibold">{{ getOptionLabel(tehsilOption, cfg.data.tehsil) }}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <app-icon
+                [src]="img.FLAG_LOCATION_FILL"
+                className="h-4 w-4 mt-1"
+                [color]="'#34D399'"
+              ></app-icon>
+              <div class="text-xs md:text-sm">
+                <div class="text-slate-500 text-xs">District</div>
+                <div class="font-semibold">
+                  {{ getOptionLabel(districtOptions, cfg.data.district) }}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <app-icon [src]="img.LABLE" className="h-4 w-4 mt-1" [color]="'#A78BFA'"></app-icon>
+              <div class="text-xs md:text-sm">
+                <div class="text-slate-500 text-xs">Pincode</div>
+                <div class="font-semibold text-slate-900">
+                  {{ cfg.data.pin_code ? cfg.data.pin_code : '-' }}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <app-icon
+                [src]="img.FLAG_FILL_WITHOUTSTIK"
+                className="h-4 w-4 mt-1"
+                [color]="'#60A5FA'"
+              ></app-icon>
+              <div class="text-xs md:text-sm">
+                <div class="text-slate-500 text-xs">State</div>
+                <div class="font-semibold">{{ getOptionLabel(stateOptions, cfg.data.state) }}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div
+                class="w-4 h-4 rounded-full flex items-center justify-center"
+                [ngClass]="cfg.data.status ? 'bg-green-600' : 'bg-gray-600'"
+              >
+                <span class="h-[4px] w-[4px] rounded-full bg-white"></span>
+              </div>
+              <div class="text-xs md:text-sm">
+                <div class="text-slate-500 text-xs">Status</div>
+                <div
+                  class="font-semibold"
+                  [ngClass]="cfg.data.status ? 'text-green-600' : 'text-gray-600'"
+                >
+                  {{ cfg.data.status ? 'Active' : 'Inactive' }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="mt-4 rounded-2xl border border-[#FCA5A5] bg-[#FEE2E2] p-4">
+          <div class="flex gap-3">
+            <app-icon
+              [src]="img.RED_ACTION_REQUIRED"
+              className="h-4 w-4 mt-1"
+              [color]="'#DC2626'"
+            ></app-icon>
+            <p class="text-sm leading-6 text-[#DC2626]">
+              All associated sub-records, PIN codes, and geographic mappings linked to
+              <span class="font-semibold">{{ cfg.data.city_name }}</span>
+              will also be permanently removed from the system.
+            </p>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+          <app-button
+            [variant]="'outline'"
+            [isFullWidth]="true"
+            (action)="cancel()"
+            className=" rounded-xl"
+          >
+            <app-icon
+              [src]="img.CROSS"
+              className="h-2.5 w-2.5 mt-1 mr-1"
+              [color]="'#334155'"
+            ></app-icon>
+            Cancel
+          </app-button>
+
+          <app-button
+            [variant]="'danger'"
+            [isFullWidth]="true"
+            (action)="confirm()"
+            className=" rounded-xl   shadow-[0_10px_25px_rgba(239,35,60,0.45)] hover:bg-[#DC1E37] transition"
+          >
+            <app-icon
+              [src]="img.HOLLOW_DELETE"
+              className="h-3.5 w-3.5 mt-2 mr-1"
+              [color]="'#FFFFFF'"
+            ></app-icon>
+            Yes, Delete City
+          </app-button>
+        </div>
+      </div>
+    </div>
+  </main>
+</ng-template>

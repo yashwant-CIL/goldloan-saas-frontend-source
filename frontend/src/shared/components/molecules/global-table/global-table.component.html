@@ -1,0 +1,1425 @@
+<div
+  class="global-table-wrapper w-full bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col"
+  [class.density-compact]="state.density() === 'compact'"
+  [class.density-standard]="state.density() === 'standard'"
+  [class.density-comfortable]="state.density() === 'comfortable'"
+>
+  <!-- ========================================== -->
+  <!-- 1. TOP TOOLBAR & CONTROLS                  -->
+  <!-- ========================================== -->
+  <div class="px-6 py-4 border-b border-slate-100 flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <!-- Title & Record Count -->
+      <div class="flex items-center gap-3">
+        @if (config.title) {
+          <div>
+            <h2 class="text-base font-semibold text-slate-800 tracking-tight">
+              {{ config.title }}
+            </h2>
+            @if (config.subtitle) {
+              <p class="text-xs text-slate-500 mt-0.5">{{ config.subtitle }}</p>
+            }
+          </div>
+        }
+
+        @if (config.showRecordCount !== false) {
+          <span
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100"
+          >
+            {{ state.effectiveTotalCount() }} Records
+          </span>
+        }
+      </div>
+
+      <!-- Action Buttons & Search -->
+      <div class="flex items-center flex-wrap gap-2.5 ml-auto">
+        <!-- Global Search Box -->
+        @if (config.globalSearch?.enabled !== false) {
+          <div class="relative w-64 md:w-72">
+            <span
+              class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+            </span>
+            <input
+              type="text"
+              class="w-full pl-9 pr-8 py-1.5 text-xs text-slate-700 bg-slate-50/80 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+              [placeholder]="config.globalSearch?.placeholder || 'Search all columns...'"
+              [value]="state.globalSearch()"
+              (input)="state.onGlobalSearchInput($any($event.target).value)"
+            />
+            @if (state.globalSearch()) {
+              <button
+                type="button"
+                class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600"
+                (click)="state.clearGlobalSearch()"
+                title="Clear Search"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Density Switcher -->
+        @if (config.showDensitySwitcher !== false) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-xs"
+            (click)="toggleDensity()"
+            title="Toggle Row Density"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-slate-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+            <span class="capitalize">{{ state.density() }}</span>
+          </button>
+        }
+
+        <!-- Column Visibility Manager -->
+        @if (config.showColumnVisibilityManager !== false) {
+          <div class="relative">
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-xs"
+              (click)="$event.stopPropagation(); showColumnManager = !showColumnManager"
+              title="Manage Column Visibility"
+            >
+              <svg
+                class="w-3.5 h-3.5 text-slate-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"
+                />
+              </svg>
+              <span>Columns</span>
+            </button>
+
+            @if (showColumnManager) {
+              <div
+                class="column-manager-menu absolute right-0 mt-1.5 w-60 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50 animate-fade-in"
+              >
+                <div
+                  class="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between"
+                >
+                  <span class="text-xs font-semibold text-slate-700">Display Columns</span>
+                  <button
+                    type="button"
+                    class="text-[11px] text-blue-600 hover:underline"
+                    (click)="state.resetToDefaultPreferences()"
+                  >
+                    Reset
+                  </button>
+                </div>
+                <div class="max-h-60 overflow-y-auto px-2 py-1 space-y-1">
+                  @for (col of state.allColumns(); track col.key) {
+                    <label
+                      class="flex items-center gap-2 px-2 py-1.5 text-xs text-slate-600 hover:bg-slate-50 rounded-lg cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        [checked]="col.visible !== false"
+                        (change)="state.toggleColumnVisibility(col.key)"
+                      />
+                      <span class="truncate">{{ col.label || col.key }}</span>
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Export Dropdown -->
+        @if (config.showExportButton !== false) {
+          <div class="relative">
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-xs"
+              (click)="$event.stopPropagation(); showExportMenu = !showExportMenu"
+              title="Export Data"
+            >
+              <svg
+                class="w-3.5 h-3.5 text-slate-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                />
+              </svg>
+              <span>Export</span>
+            </button>
+
+            @if (showExportMenu) {
+              <div
+                class="export-menu absolute right-0 mt-1.5 w-44 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 animate-fade-in"
+              >
+                <button
+                  type="button"
+                  class="w-full text-left px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  (click)="triggerExport('csv')"
+                >
+                  <svg
+                    class="w-4 h-4 text-emerald-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                  Export as CSV
+                </button>
+                <button
+                  type="button"
+                  class="w-full text-left px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  (click)="triggerExport('xlsx')"
+                >
+                  <svg
+                    class="w-4 h-4 text-emerald-700"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                  Export as Excel (XLS)
+                </button>
+                <div class="border-t border-slate-100 my-1"></div>
+                <button
+                  type="button"
+                  class="w-full text-left px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  (click)="triggerExport('print')"
+                >
+                  <svg
+                    class="w-4 h-4 text-slate-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+                    />
+                  </svg>
+                  Print / Save PDF
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Active Filter Chips Bar -->
+    @if (state.activeFilterChips().length > 0) {
+      <div class="flex items-center flex-wrap gap-2 pt-1">
+        <span class="text-xs font-medium text-slate-400">Filters:</span>
+        @for (chip of state.activeFilterChips(); track chip.key) {
+          <span
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200"
+          >
+            <span class="font-semibold text-slate-800">{{ chip.columnLabel }}:</span>
+            <span class="text-slate-600">{{ chip.displayValue }}</span>
+            <button
+              type="button"
+              class="text-slate-400 hover:text-rose-600 transition-colors ml-0.5"
+              (click)="removeFilterChip(chip)"
+            >
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </span>
+        }
+        <button
+          type="button"
+          class="text-xs text-rose-600 hover:text-rose-700 font-medium hover:underline ml-1"
+          (click)="clearAllFilters()"
+        >
+          Clear All
+        </button>
+      </div>
+    }
+
+    <!-- Bulk Action Bar (Visible when rows are selected) -->
+    @if (state.selectedRows().length > 0) {
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-lg text-xs animate-fade-in"
+      >
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-blue-900">
+            {{ state.selectedRows().length }} row{{ state.selectedRows().length === 1 ? '' : 's' }}
+            selected
+          </span>
+
+          @if (
+            config.selectAllAcrossPages &&
+            state.isAllCurrentPageSelected() &&
+            !state.isAllSelectedAcrossPages() &&
+            state.effectiveTotalCount() > state.visibleRows().length
+          ) {
+            <span class="text-slate-600">•</span>
+            <button
+              type="button"
+              class="text-blue-700 underline font-medium hover:text-blue-800"
+              (click)="handleSelectAllAcrossPages(true)"
+            >
+              Select all {{ state.effectiveTotalCount() }} rows across all pages
+            </button>
+          }
+
+          @if (state.isAllSelectedAcrossPages()) {
+            <span class="text-blue-700 font-medium">(All pages selected)</span>
+            <button
+              type="button"
+              class="text-slate-600 underline hover:text-slate-800 ml-1"
+              (click)="handleSelectAllAcrossPages(false)"
+            >
+              Clear selection
+            </button>
+          }
+        </div>
+
+        <div class="flex items-center gap-2">
+          @for (bulk of config.bulkActions || []; track bulk.id) {
+            <button
+              type="button"
+              class="px-3 py-1 font-medium rounded-md transition-colors"
+              [class.bg-blue-600]="bulk.variant !== 'danger' && bulk.variant !== 'secondary'"
+              [class.text-white]="bulk.variant !== 'danger' && bulk.variant !== 'secondary'"
+              [class.hover:bg-blue-700]="bulk.variant !== 'danger' && bulk.variant !== 'secondary'"
+              [class.bg-rose-600]="bulk.variant === 'danger'"
+              [class.text-white]="bulk.variant === 'danger'"
+              [class.hover:bg-rose-700]="bulk.variant === 'danger'"
+              [class.bg-white]="bulk.variant === 'secondary'"
+              [class.border]="bulk.variant === 'secondary'"
+              [class.border-slate-300]="bulk.variant === 'secondary'"
+              [class.text-slate-700]="bulk.variant === 'secondary'"
+              (click)="triggerBulkAction(bulk.id)"
+            >
+              {{ bulk.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Top Pagination if position is 'top' or 'both' -->
+  @if (
+    config.pagination &&
+    (config.pagination.position === 'top' || config.pagination.position === 'both')
+  ) {
+    <div
+      class="px-6 py-2.5 border-b border-slate-100 flex items-center justify-between text-xs text-slate-600 bg-slate-50/50"
+    >
+      <div>{{ state.recordRangeText() }}</div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="p-1 rounded border border-slate-200 bg-white disabled:opacity-40"
+          [disabled]="state.pageIndex() === 0"
+          (click)="onPageChange(state.pageIndex() - 1)"
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          class="p-1 rounded border border-slate-200 bg-white disabled:opacity-40"
+          [disabled]="state.pageIndex() >= totalPages() - 1"
+          (click)="onPageChange(state.pageIndex() + 1)"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- 2. MAIN TABLE CONTAINER (OVERFLOW-X-AUTO)  -->
+  <!-- ========================================== -->
+  <div
+    #tableContainer
+    class="overflow-x-auto relative flex-1"
+    [style.max-height]="config.scrollHeight || null"
+  >
+    <!-- Standard HTML Table -->
+    <table class="w-full text-left border-collapse" role="table" aria-label="Data Table">
+      <!-- Table Header -->
+      <thead role="rowgroup">
+        <!-- Optional Grouped Headers Row -->
+        @if (config.columnGroups && config.columnGroups.length > 0) {
+          <tr class="text-xs font-semibold text-slate-600 border-b border-slate-100 bg-slate-50/70">
+            @if (config.selectionMode && config.selectionMode !== 'none') {
+              <th class="px-6 py-2 w-12" rowspan="2"></th>
+            }
+            @if (config.showRowNumbers) {
+              <th class="px-6 py-2 w-12" rowspan="2">#</th>
+            }
+            @for (group of config.columnGroups; track group.id) {
+              <th
+                class="px-6 py-2 border-l border-slate-100 font-semibold"
+                [attr.colspan]="group.colspan || group.children.length"
+                [class.text-center]="group.align === 'center'"
+                [class.text-right]="group.align === 'right'"
+                [class.text-left]="!group.align || group.align === 'left'"
+              >
+                {{ group.label }}
+              </th>
+            }
+            @if (config.rowActions && config.rowActions.length > 0) {
+              <th class="px-6 py-2 w-16 text-right" rowspan="2"></th>
+            }
+          </tr>
+        }
+
+        <!-- Primary Header Row (Exact User Design) -->
+        <tr
+          cdkDropList
+          cdkDropListOrientation="horizontal"
+          (cdkDropListDropped)="onColumnDrop($event)"
+          class="text-xs font-semibold text-slate-600 border-b border-slate-100 bg-slate-50/50"
+          [class.sticky]="config.stickyHeader !== false"
+          [class.top-0]="config.stickyHeader !== false"
+          [class.z-20]="config.stickyHeader !== false"
+          role="row"
+        >
+          <!-- Selection Checkbox Column -->
+          @if (config.selectionMode && config.selectionMode !== 'none') {
+            <th class="px-6 py-3 w-12 text-left" role="columnheader">
+              @if (config.selectionMode === 'multiple') {
+                <input
+                  type="checkbox"
+                  class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  [checked]="state.isAllCurrentPageSelected()"
+                  [indeterminate]="state.isPartiallySelected()"
+                  (change)="handleSelectAllCheckbox($event)"
+                  aria-label="Select all rows on this page"
+                />
+              }
+            </th>
+          }
+
+          <!-- Row Numbering Header (#) -->
+          @if (config.showRowNumbers) {
+            <th class="px-6 py-3 w-12 text-slate-400 font-medium" role="columnheader">#</th>
+          }
+
+          <!-- Expandable toggle column spacer -->
+          @if (config.expandableRows) {
+            <th class="px-3 py-3 w-10" role="columnheader"></th>
+          }
+
+          <!-- Dynamic Columns -->
+          @for (col of state.renderedColumns(); track col.key) {
+            <th
+              cdkDrag
+              [cdkDragDisabled]="!config.reorderableColumns || col.reorderable === false"
+              class="px-6 py-3 relative select-none group transition-colors"
+              [class.text-right]="col.align === 'right' || col.headerAlign === 'right'"
+              [class.text-center]="col.align === 'center' || col.headerAlign === 'center'"
+              [class.text-left]="(!col.align && !col.headerAlign) || col.headerAlign === 'left'"
+              [class.cursor-pointer]="col.sortable !== false"
+              [class.hover:text-blue-600]="col.sortable !== false"
+              [class.pinned-left]="col.pinned === 'left'"
+              [class.pinned-right]="col.pinned === 'right'"
+              [style.width]="getColumnWidthStyle(col)"
+              [style.left]="getStickyLeftStyle(col)"
+              [style.right]="getStickyRightStyle(col)"
+              (click)="handleHeaderSort(col, $event)"
+              role="columnheader"
+              [attr.aria-sort]="
+                getSortDirection(col.key) === 'asc'
+                  ? 'ascending'
+                  : getSortDirection(col.key) === 'desc'
+                    ? 'descending'
+                    : 'none'
+              "
+            >
+              <div
+                class="inline-flex items-center gap-1.5 w-full"
+                [class.justify-end]="col.align === 'right' || col.headerAlign === 'right'"
+                [class.justify-center]="col.align === 'center' || col.headerAlign === 'center'"
+              >
+                <!-- Drag Handle for Reordering -->
+                @if (config.reorderableColumns && col.reorderable !== false) {
+                  <button
+                    type="button"
+                    cdkDragHandle
+                    class="opacity-0 group-hover:opacity-100 cursor-grab text-slate-400 hover:text-slate-600 mr-0.5 p-0 bg-transparent border-0 inline-flex items-center"
+                    (click)="$event.stopPropagation()"
+                    aria-label="Reorder column"
+                  >
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 8h16M4 16h16"
+                      />
+                    </svg>
+                  </button>
+                }
+
+                <!-- Column Header Label -->
+                <span class="truncate">{{ col.label || col.key }}</span>
+
+                <!-- Sort Indicator Icon -->
+                @if (col.sortable !== false) {
+                  @if (!getSortDirection(col.key)) {
+                    <svg
+                      class="w-3.5 h-3.5 text-slate-300 ml-1 transition-colors group-hover:text-slate-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+                      />
+                    </svg>
+                  } @else if (getSortDirection(col.key) === 'asc') {
+                    <svg
+                      class="w-3.5 h-3.5 text-blue-600 ml-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M5 15l7-7 7 7"
+                      />
+                    </svg>
+                  } @else {
+                    <svg
+                      class="w-3.5 h-3.5 text-blue-600 ml-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 9l-7 7-7 7"
+                      />
+                    </svg>
+                  }
+
+                  <!-- Multi-Sort Priority Indicator -->
+                  @if (getSortPriority(col.key)) {
+                    <span
+                      class="inline-flex items-center justify-center w-3.5 h-3.5 text-[9px] font-bold rounded-full bg-blue-100 text-blue-700"
+                    >
+                      {{ getSortPriority(col.key) }}
+                    </span>
+                  }
+                }
+
+                <!-- Column Filter Trigger Button (Always visible when enabled on column) -->
+                @if (isColumnFilterable(col)) {
+                  <button
+                    type="button"
+                    class="p-0.5 ml-auto rounded transition-colors"
+                    [class.text-blue-600]="state.filters()[col.key]"
+                    [class.bg-blue-50]="state.filters()[col.key]"
+                    [class.text-slate-400]="!state.filters()[col.key]"
+                    [class.hover:text-slate-700]="!state.filters()[col.key]"
+                    [class.hover:bg-slate-200/60]="!state.filters()[col.key]"
+                    (click)="openFilterPopover(col, $event)"
+                    [title]="state.filters()[col.key] ? 'Filter active' : 'Filter column'"
+                  >
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                      />
+                    </svg>
+                  </button>
+                }
+              </div>
+
+              <!-- Column Resizer Handle -->
+              @if (config.resizableColumns !== false && col.resizable !== false) {
+                <button
+                  type="button"
+                  class="column-resizer p-0 border-0 bg-transparent"
+                  (mousedown)="onResizeStart(col, $event)"
+                  (click)="$event.stopPropagation()"
+                  aria-label="Resize column"
+                ></button>
+              }
+
+              <!-- Column Filter Popover Modal -->
+              @if (activeFilterColumn?.key === col.key) {
+                <div
+                  class="filter-popover-menu absolute top-full left-0 mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 text-left font-normal animate-fade-in"
+                >
+                  <div class="text-xs font-semibold text-slate-700 mb-2">
+                    Filter: {{ col.label || col.key }}
+                  </div>
+
+                  <!-- Operator Select -->
+                  <div class="mb-2">
+                    <label
+                      [for]="'filter-op-' + col.key"
+                      class="block text-[11px] text-slate-500 mb-1"
+                      >Operator</label
+                    >
+                    <select
+                      [id]="'filter-op-' + col.key"
+                      class="w-full text-xs px-2 py-1.5 border border-slate-200 rounded-md bg-slate-50 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      [(ngModel)]="filterDraftOperator"
+                    >
+                      <option value="contains">Contains</option>
+                      <option value="equals">Equals</option>
+                      <option value="startsWith">Starts With</option>
+                      <option value="endsWith">Ends With</option>
+                      <option value="gt">Greater Than</option>
+                      <option value="lt">Less Than</option>
+                      <option value="between">Between Range</option>
+                    </select>
+                  </div>
+
+                  <!-- Value Input based on filterType -->
+                  <div class="mb-3">
+                    <label
+                      [for]="'filter-val-' + col.key"
+                      class="block text-[11px] text-slate-500 mb-1"
+                      >Value</label
+                    >
+                    @if (col.filterType === 'select') {
+                      <select
+                        [id]="'filter-val-' + col.key"
+                        class="w-full text-xs px-2 py-1.5 border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        [(ngModel)]="filterDraftValue"
+                      >
+                        <option value="">All</option>
+                        @for (opt of col.filterOptions || []; track opt.value) {
+                          <option [value]="opt.value">{{ opt.label }}</option>
+                        }
+                      </select>
+                    } @else if (col.filterType === 'date') {
+                      <input
+                        [id]="'filter-val-' + col.key"
+                        type="date"
+                        class="w-full text-xs px-2 py-1.5 border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        [(ngModel)]="filterDraftValue"
+                      />
+                      @if (filterDraftOperator === 'between') {
+                        <input
+                          type="date"
+                          class="w-full text-xs px-2 py-1.5 border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 mt-1.5"
+                          [(ngModel)]="filterDraftSecondaryValue"
+                          placeholder="End date"
+                        />
+                      }
+                    } @else if (col.filterType === 'number') {
+                      <input
+                        [id]="'filter-val-' + col.key"
+                        type="number"
+                        class="w-full text-xs px-2 py-1.5 border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        [(ngModel)]="filterDraftValue"
+                        placeholder="Filter value..."
+                      />
+                    } @else {
+                      <input
+                        [id]="'filter-val-' + col.key"
+                        type="text"
+                        class="w-full text-xs px-2 py-1.5 border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        [(ngModel)]="filterDraftValue"
+                        placeholder="Filter value..."
+                      />
+                    }
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
+                    <button
+                      type="button"
+                      class="px-2.5 py-1 text-xs text-slate-600 hover:text-slate-800"
+                      (click)="clearFilter(col)"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      type="button"
+                      class="px-3 py-1 text-xs font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                      (click)="applyFilter(col)"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                </div>
+              }
+            </th>
+          }
+
+          <!-- Row Actions Header -->
+          @if (config.rowActions && config.rowActions.length > 0) {
+            <th class="px-6 py-3 w-16 text-right" role="columnheader">
+              <span class="sr-only">Actions</span>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <!-- Table Body (Divide-y divide-slate-100 as in user code) -->
+      <tbody
+        cdkDropList
+        [cdkDropListDisabled]="!config.reorderableRows"
+        (cdkDropListDropped)="onRowDrop($event)"
+        class="text-sm divide-y divide-slate-100"
+        role="rowgroup"
+      >
+        <!-- LOADING SKELETON STATE -->
+        @if (state.loading()) {
+          @for (sk of [1, 2, 3, 4, 5]; track sk) {
+            <tr class="animate-pulse">
+              @if (config.selectionMode && config.selectionMode !== 'none') {
+                <td class="px-6 py-3.5">
+                  <div class="w-4 h-4 bg-slate-200 rounded"></div>
+                </td>
+              }
+              @if (config.showRowNumbers) {
+                <td class="px-6 py-3.5">
+                  <div class="w-6 h-3 bg-slate-200 rounded"></div>
+                </td>
+              }
+              @if (config.expandableRows) {
+                <td class="px-3 py-3.5">
+                  <div class="w-3 h-3 bg-slate-200 rounded"></div>
+                </td>
+              }
+              @for (col of state.renderedColumns(); track col.key) {
+                <td class="px-6 py-3.5">
+                  <div class="h-3.5 bg-slate-200 rounded w-3/4"></div>
+                </td>
+              }
+              @if (config.rowActions && config.rowActions.length > 0) {
+                <td class="px-6 py-3.5 text-right">
+                  <div class="w-6 h-3 bg-slate-200 rounded ml-auto"></div>
+                </td>
+              }
+            </tr>
+          }
+        }
+
+        <!-- ERROR STATE -->
+        @else if (state.error()) {
+          <tr>
+            <td [attr.colspan]="state.renderedColumns().length + 4" class="px-6 py-12 text-center">
+              <div class="max-w-sm mx-auto flex flex-col items-center">
+                <div
+                  class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mb-3"
+                >
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    />
+                  </svg>
+                </div>
+                <h3 class="text-sm font-semibold text-slate-800">
+                  {{ config.errorState?.title || 'Failed to load data' }}
+                </h3>
+                <p class="text-xs text-slate-500 mt-1 mb-4">
+                  {{
+                    state.error() ||
+                      config.errorState?.message ||
+                      'An unexpected error occurred while fetching table records.'
+                  }}
+                </p>
+                @if (config.errorState; as errorState) {
+                  @if (errorState.onRetry) {
+                    <button
+                      type="button"
+                      class="px-4 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                      (click)="onRetryError()"
+                    >
+                      {{ errorState.retryLabel || 'Try Again' }}
+                    </button>
+                  }
+                }
+              </div>
+            </td>
+          </tr>
+        }
+
+        <!-- EMPTY STATE -->
+        @else if (state.visibleRows().length === 0) {
+          <tr>
+            <td [attr.colspan]="state.renderedColumns().length + 4" class="px-6 py-16 text-center">
+              @if (emptyTemplate) {
+                <ng-container [ngTemplateOutlet]="emptyTemplate"></ng-container>
+              } @else {
+                <div class="max-w-sm mx-auto flex flex-col items-center">
+                  <div
+                    class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3"
+                  >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                      />
+                    </svg>
+                  </div>
+                  <h3 class="text-sm font-semibold text-slate-800">
+                    {{ config.emptyState?.title || 'No records found' }}
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-1 mb-4">
+                    {{ config.emptyState?.message || 'There are no items matching your criteria.' }}
+                  </p>
+                  @if (config.emptyState; as emptyState) {
+                    @if (emptyState.actionLabel) {
+                      <button
+                        type="button"
+                        class="px-4 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                        (click)="onEmptyAction()"
+                      >
+                        {{ emptyState.actionLabel }}
+                      </button>
+                    }
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        }
+
+        <!-- DATA ROWS -->
+        @else {
+          @for (
+            row of state.visibleRows();
+            track state.getNestedValue(row, state.rowKeyProp()) || $index;
+            let rowIndex = $index
+          ) {
+            <!-- Main Data Row (hover:bg-blue-50/40 transition-colors & optional alternate bg-slate-50/30) -->
+            <tr
+              cdkDrag
+              [cdkDragDisabled]="!config.reorderableRows"
+              [class]="getRowClasses(row, rowIndex)"
+              (click)="onRowClicked(row, rowIndex, $event)"
+              (dblclick)="onRowDoubleClicked(row, rowIndex, $event)"
+              role="row"
+              [attr.aria-selected]="state.isRowSelected(row)"
+            >
+              <!-- Checkbox Cell -->
+              @if (config.selectionMode && config.selectionMode !== 'none') {
+                <td class="px-6 py-3.5" role="cell" (click)="$event.stopPropagation()">
+                  <input
+                    type="checkbox"
+                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    [checked]="state.isRowSelected(row)"
+                    (change)="handleRowSelectCheckbox(row, $event)"
+                    aria-label="Select row"
+                  />
+                </td>
+              }
+
+              <!-- Row Numbering Cell (#) -->
+              @if (config.showRowNumbers) {
+                <td class="px-6 py-3.5 text-slate-400 font-medium" role="cell">
+                  {{ state.pageIndex() * state.pageSize() + rowIndex + 1 }}
+                </td>
+              }
+
+              <!-- Expand/Collapse Chevron Button -->
+              @if (config.expandableRows) {
+                <td class="px-3 py-3.5 text-center" role="cell" (click)="$event.stopPropagation()">
+                  <button
+                    type="button"
+                    class="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-transform"
+                    (click)="state.toggleRowExpand(row)"
+                    [attr.aria-expanded]="state.isRowExpanded(row)"
+                    title="Expand details"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5 transition-transform"
+                      [class.rotate-90]="state.isRowExpanded(row)"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </button>
+                </td>
+              }
+
+              <!-- Data Cells -->
+              @for (col of state.renderedColumns(); track col.key) {
+                <td
+                  class="px-6 py-3.5 text-slate-700"
+                  [class]="getCellClasses(row, col)"
+                  [class.pinned-left]="col.pinned === 'left'"
+                  [class.pinned-right]="col.pinned === 'right'"
+                  [style.left]="getStickyLeftStyle(col)"
+                  [style.right]="getStickyRightStyle(col)"
+                  (dblclick)="onCellDblClick(row, col, $event)"
+                  role="cell"
+                >
+                  <!-- INLINE EDITING ACTIVE -->
+                  @if (isEditing(state.getNestedValue(row, state.rowKeyProp()), col.key)) {
+                    <div class="cell-editing-active relative flex items-center gap-1">
+                      <input
+                        type="text"
+                        class="cell-edit-input w-full px-2 py-1 text-xs border rounded focus:outline-none focus:ring-1"
+                        [class.border-rose-500]="state.editingCell()?.error"
+                        [class.border-blue-500]="!state.editingCell()?.error"
+                        [value]="state.editingCell()?.currentValue"
+                        (input)="onCellEditInput($event, row, col)"
+                        (keydown.enter)="commitCellEdit(row, col)"
+                        (keydown.escape)="cancelCellEdit()"
+                      />
+                      <button
+                        type="button"
+                        class="p-1 text-emerald-600 hover:text-emerald-700"
+                        (click)="commitCellEdit(row, col)"
+                        title="Save"
+                      >
+                        ✓
+                      </button>
+                      <button
+                        type="button"
+                        class="p-1 text-slate-400 hover:text-rose-600"
+                        (click)="cancelCellEdit()"
+                        title="Cancel"
+                      >
+                        ✕
+                      </button>
+                      @if (state.editingCell()?.error) {
+                        <span
+                          class="absolute -bottom-4 left-0 text-[10px] text-rose-500 whitespace-nowrap"
+                        >
+                          {{ state.editingCell()?.error }}
+                        </span>
+                      }
+                    </div>
+                  } @else {
+                    <!-- NORMAL CELL RENDERERS BY COLUMN TYPE -->
+                    @switch (col.type) {
+                      <!-- Number / Monospace -->
+                      @case ('number') {
+                        <span class="font-mono text-xs text-slate-600">
+                          {{ getFormattedValue(row, col) }}
+                        </span>
+                      }
+
+                      <!-- Date -->
+                      @case ('date') {
+                        <span class="text-slate-600 text-xs">
+                          {{
+                            getDateCellValue(row, col)
+                              | date: col.dateConfig?.format || 'mediumDate'
+                          }}
+                        </span>
+                      }
+
+                      <!-- Currency -->
+                      @case ('currency') {
+                        <span class="font-medium text-slate-700">
+                          {{
+                            getCurrencyCellValue(row, col)
+                              | currency
+                                : col.currencyConfig?.code || 'USD'
+                                : col.currencyConfig?.symbol || 'symbol'
+                                : col.currencyConfig?.digitsInfo || '1.2-2'
+                          }}
+                        </span>
+                      }
+
+                      <!-- Boolean -->
+                      @case ('boolean') {
+                        @if (getCellValue(row, col)) {
+                          <span class="inline-flex items-center text-emerald-600">
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M5 13l4 4L19 7"
+                              />
+                            </svg>
+                          </span>
+                        } @else {
+                          <span class="inline-flex items-center text-slate-300">
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M20 12H4"
+                              />
+                            </svg>
+                          </span>
+                        }
+                      }
+
+                      <!-- Image -->
+                      @case ('image') {
+                        <img
+                          [src]="getCellValue(row, col) || col.imageConfig?.fallbackUrl"
+                          [alt]="col.imageConfig?.altText || 'Thumbnail'"
+                          class="object-cover inline-block"
+                          [class.rounded-full]="col.imageConfig?.rounded !== false"
+                          [class.rounded-md]="col.imageConfig?.rounded === false"
+                          [style.width.px]="col.imageConfig?.width || 32"
+                          [style.height.px]="col.imageConfig?.height || 32"
+                        />
+                      }
+
+                      <!-- Link -->
+                      @case ('link') {
+                        <a
+                          [href]="getLinkUrl(row, col)"
+                          [target]="col.linkConfig?.target || '_blank'"
+                          class="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 text-xs font-medium"
+                          (click)="$event.stopPropagation()"
+                        >
+                          <span>{{ getLinkText(row, col) }}</span>
+                          <svg
+                            class="w-3 h-3 text-slate-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                            />
+                          </svg>
+                        </a>
+                      }
+
+                      <!-- Status / Badge -->
+                      @case ('status') {
+                        @let badge = getBadgeConfig(row, col);
+                        <span
+                          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border"
+                          [class.bg-emerald-50]="badge.variant === 'success'"
+                          [class.text-emerald-700]="badge.variant === 'success'"
+                          [class.border-emerald-200]="badge.variant === 'success'"
+                          [class.bg-amber-50]="badge.variant === 'warning'"
+                          [class.text-amber-700]="badge.variant === 'warning'"
+                          [class.border-amber-200]="badge.variant === 'warning'"
+                          [class.bg-rose-50]="badge.variant === 'danger'"
+                          [class.text-rose-700]="badge.variant === 'danger'"
+                          [class.border-rose-200]="badge.variant === 'danger'"
+                          [class.bg-sky-50]="badge.variant === 'info'"
+                          [class.text-sky-700]="badge.variant === 'info'"
+                          [class.border-sky-200]="badge.variant === 'info'"
+                          [class.bg-slate-100]="badge.variant === 'neutral' || !badge.variant"
+                          [class.text-slate-700]="badge.variant === 'neutral' || !badge.variant"
+                          [class.border-slate-200]="badge.variant === 'neutral' || !badge.variant"
+                          [class.bg-purple-50]="badge.variant === 'purple'"
+                          [class.text-purple-700]="badge.variant === 'purple'"
+                          [class.border-purple-200]="badge.variant === 'purple'"
+                          [class]="badge.customClass || ''"
+                        >
+                          {{ badge.label || getCellValue(row, col) }}
+                        </span>
+                      }
+
+                      <!-- Avatar / User Profile Card (Zero-Template) -->
+                      @case ('avatar') {
+                        @let avatar = getAvatarData(row, col);
+                        <div class="flex items-center gap-3">
+                          @if (!isAvatarImageFailed(avatar.imageUrl)) {
+                            <img
+                              [src]="avatar.imageUrl"
+                              [alt]="avatar.title"
+                              class="object-cover ring-1 ring-slate-200 flex-shrink-0"
+                              [class.rounded-full]="avatar.shape === 'circle'"
+                              [class.rounded-lg]="avatar.shape === 'rounded'"
+                              [class.w-7]="avatar.size === 'sm'"
+                              [class.h-7]="avatar.size === 'sm'"
+                              [class.w-9]="avatar.size === 'md'"
+                              [class.h-9]="avatar.size === 'md'"
+                              [class.w-11]="avatar.size === 'lg'"
+                              [class.h-11]="avatar.size === 'lg'"
+                              (error)="onAvatarError(avatar.imageUrl)"
+                            />
+                          } @else {
+                            <div
+                              class="inline-flex items-center justify-center font-bold uppercase tracking-wider flex-shrink-0 ring-1 ring-slate-200"
+                              [class.rounded-full]="avatar.shape === 'circle'"
+                              [class.rounded-lg]="avatar.shape === 'rounded'"
+                              [class.w-7]="avatar.size === 'sm'"
+                              [class.h-7]="avatar.size === 'sm'"
+                              [class.text-[10px]]="avatar.size === 'sm'"
+                              [class.w-9]="avatar.size === 'md'"
+                              [class.h-9]="avatar.size === 'md'"
+                              [class.text-xs]="avatar.size === 'md'"
+                              [class.w-11]="avatar.size === 'lg'"
+                              [class.h-11]="avatar.size === 'lg'"
+                              [class.text-sm]="avatar.size === 'lg'"
+                              [class]="avatar.initialsColorClass"
+                            >
+                              {{ avatar.initials }}
+                            </div>
+                          }
+                          <div class="flex flex-col min-w-0">
+                            <span class="font-medium text-slate-800 truncate text-xs">{{
+                              avatar.title
+                            }}</span>
+                            @if (avatar.subtitle) {
+                              <span class="text-[11px] text-slate-400 truncate">{{
+                                avatar.subtitle
+                              }}</span>
+                            }
+                          </div>
+                        </div>
+                      }
+
+                      <!-- Progress / Gauge Bar (Zero-Template) -->
+                      @case ('progress') {
+                        @let prog = getProgressData(row, col);
+                        <div class="w-full min-w-[90px] flex items-center gap-2">
+                          <div
+                            class="flex-1 bg-slate-100 rounded-full overflow-hidden"
+                            [style.height.px]="prog.height"
+                          >
+                            <div
+                              class="h-full rounded-full transition-all duration-300"
+                              [style.width.%]="prog.percentage"
+                              [class.bg-emerald-500]="prog.variant === 'success'"
+                              [class.bg-amber-500]="prog.variant === 'warning'"
+                              [class.bg-rose-500]="prog.variant === 'danger'"
+                              [class.bg-sky-500]="prog.variant === 'info'"
+                              [class.bg-blue-600]="prog.variant === 'primary'"
+                            ></div>
+                          </div>
+                          @if (col.progressConfig?.showValue !== false) {
+                            <span class="font-mono text-[11px] text-slate-600 flex-shrink-0">
+                              {{ prog.displayValue }}
+                            </span>
+                          }
+                        </div>
+                      }
+
+                      <!-- Custom ng-template or named slot -->
+                      @case ('custom') {
+                        @if (getCustomTemplate(col)) {
+                          <ng-container
+                            [ngTemplateOutlet]="getCustomTemplate(col)"
+                            [ngTemplateOutletContext]="{
+                              $implicit: row,
+                              value: getCellValue(row, col),
+                              column: col,
+                            }"
+                          ></ng-container>
+                        } @else {
+                          {{ getFormattedValue(row, col) }}
+                        }
+                      }
+
+                      <!-- Default Text -->
+                      @default {
+                        <span class="truncate">{{ getFormattedValue(row, col) }}</span>
+                      }
+                    }
+                  }
+                </td>
+              }
+
+              <!-- Row Action Menu Cell -->
+              @if (config.rowActions && config.rowActions.length > 0) {
+                <td
+                  class="px-6 py-3.5 text-right relative"
+                  role="cell"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button
+                    type="button"
+                    class="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                    (click)="
+                      toggleActionMenu(state.getNestedValue(row, state.rowKeyProp()), $event)
+                    "
+                    title="Row actions"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                      />
+                    </svg>
+                  </button>
+
+                  <!-- Action Menu Dropdown -->
+                  @if (activeActionMenuRowKey === state.getNestedValue(row, state.rowKeyProp())) {
+                    <div
+                      class="absolute right-6 mt-1 w-40 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-left animate-fade-in"
+                    >
+                      @for (act of config.rowActions; track act.id) {
+                        @if (!act.isVisible || act.isVisible(row)) {
+                          <button
+                            type="button"
+                            class="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                            [class.text-rose-600]="act.variant === 'danger'"
+                            [class.hover:bg-rose-50]="act.variant === 'danger'"
+                            [disabled]="act.isDisabled && act.isDisabled(row)"
+                            (click)="handleRowAction(act, row, $event)"
+                          >
+                            <span>{{ act.label }}</span>
+                          </button>
+                        }
+                      }
+                    </div>
+                  }
+                </td>
+              }
+            </tr>
+
+            <!-- Expandable Row Detail Accordion View -->
+            @if (config.expandableRows && state.isRowExpanded(row)) {
+              <tr class="bg-slate-50/70 border-b border-slate-100 animate-fade-in">
+                <td [attr.colspan]="state.renderedColumns().length + 4" class="px-8 py-4">
+                  @if (detailTemplate) {
+                    <ng-container
+                      [ngTemplateOutlet]="detailTemplate"
+                      [ngTemplateOutletContext]="{ $implicit: row, index: rowIndex }"
+                    ></ng-container>
+                  } @else {
+                    <div
+                      class="text-xs text-slate-600 p-2 bg-white rounded border border-slate-200"
+                    >
+                      <pre class="font-mono text-[11px]">{{ row | json }}</pre>
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        }
+      </tbody>
+    </table>
+
+    <!-- Infinite Scroll Bottom Loader -->
+    @if (isInfiniteScroll() && state.inlineLoading()) {
+      <div
+        class="py-4 flex items-center justify-center gap-2 text-xs text-slate-500 bg-slate-50/50"
+      >
+        <svg class="animate-spin w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24">
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+        <span>Loading more records...</span>
+      </div>
+    }
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. BOTTOM PAGINATION & NAVIGATION BAR      -->
+  <!-- ========================================== -->
+  @if (
+    config.pagination &&
+    (config.pagination.position === 'bottom' ||
+      config.pagination.position === 'both' ||
+      !config.pagination.position)
+  ) {
+    <div
+      class="px-6 py-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600 bg-slate-50/30"
+    >
+      <!-- Record Range Display (e.g. Showing 1-25 of 500) -->
+      <div class="font-medium text-slate-500">
+        {{ state.recordRangeText() }}
+      </div>
+
+      <!-- Pagination Buttons & Controls -->
+      <div class="flex items-center flex-wrap gap-3 ml-auto">
+        <!-- Page Size Selector -->
+        @if (config.pagination.showPageSizeSelector !== false) {
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500">Rows per page:</span>
+            <select
+              class="text-xs px-2 py-1 bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+              [value]="state.pageSize()"
+              (change)="onPageSizeChange(+$any($event.target).value)"
+            >
+              @for (size of config.pagination.pageSizeOptions || [10, 25, 50, 100]; track size) {
+                <option [value]="size">{{ size }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        <!-- Jump to Page Input -->
+        @if (config.pagination.showJumpToPage) {
+          <div class="flex items-center gap-1">
+            <span class="text-slate-500">Go to:</span>
+            <input
+              type="number"
+              min="1"
+              [max]="totalPages()"
+              class="w-12 text-center text-xs px-1.5 py-1 bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+              [(ngModel)]="jumpToPageInput"
+              (keydown.enter)="onJumpToPage()"
+            />
+          </div>
+        }
+
+        <!-- Page Number Navigation Buttons -->
+        <div class="inline-flex items-center gap-1">
+          <!-- First Page -->
+          <button
+            type="button"
+            class="px-2 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            [disabled]="state.pageIndex() === 0"
+            (click)="onPageChange(0)"
+            title="First page"
+          >
+            «
+          </button>
+
+          <!-- Prev Page -->
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            [disabled]="state.pageIndex() === 0"
+            (click)="onPageChange(state.pageIndex() - 1)"
+            title="Previous page"
+          >
+            ‹
+          </button>
+
+          <!-- Page Number Chips -->
+          @for (p of pageNumbers(); track $index) {
+            @if (p === '...') {
+              <span class="px-2 py-1 text-slate-400 select-none">...</span>
+            } @else {
+              <button
+                type="button"
+                class="min-w-[28px] px-2 py-1 rounded font-medium transition-colors"
+                [class.bg-blue-600]="state.pageIndex() + 1 === p"
+                [class.text-white]="state.pageIndex() + 1 === p"
+                [class.border]="state.pageIndex() + 1 !== p"
+                [class.border-slate-200]="state.pageIndex() + 1 !== p"
+                [class.bg-white]="state.pageIndex() + 1 !== p"
+                [class.hover:bg-slate-50]="state.pageIndex() + 1 !== p"
+                (click)="onPageChange(+p - 1)"
+              >
+                {{ p }}
+              </button>
+            }
+          }
+
+          <!-- Next Page -->
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            [disabled]="state.pageIndex() >= totalPages() - 1"
+            (click)="onPageChange(state.pageIndex() + 1)"
+            title="Next page"
+          >
+            ›
+          </button>
+
+          <!-- Last Page -->
+          <button
+            type="button"
+            class="px-2 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            [disabled]="state.pageIndex() >= totalPages() - 1"
+            (click)="onPageChange(totalPages() - 1)"
+            title="Last page"
+          >
+            »
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,15 @@
+// Custom styles if needed beyond Tailwind utiltities
+// Currently relying mostly on Tailwind for matching the design exactness
+:host {
+  display: block;
+}
+
+// Override title/icon color for the valuation card
+:host ::ng-deep .valuation-card-custom {
+  h3 {
+    color: currentColor !important;
+  }
+  h3 span {
+    color: currentColor !important;
+  }
+}

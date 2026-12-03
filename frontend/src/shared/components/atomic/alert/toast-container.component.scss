@@ -1,0 +1,166 @@
+// Toast Container Styles - Plain CSS
+
+:host {
+  display: block;
+}
+
+.toast-container {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 1rem;
+  pointer-events: none;
+
+  // When expanded, add gap between toasts
+  &.is-expanded .toast-stack {
+    gap: 0.75rem;
+  }
+}
+
+// Position variants
+.container-top {
+  top: 0;
+}
+
+.container-bottom {
+  bottom: 0;
+}
+
+.container-left {
+  left: 0;
+  align-items: flex-start;
+}
+
+.container-right {
+  right: 0;
+  align-items: flex-end;
+}
+
+.container-center {
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+// Mobile specific
+.container-mobile {
+  left: 0;
+  right: 0;
+  transform: none;
+  padding-left: 1rem;
+  padding-right: 1rem;
+
+  .toast-stack {
+    width: 100%;
+  }
+
+  app-toast {
+    width: 100%;
+  }
+}
+
+// Toast stack container
+.toast-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 24rem;
+  transition: all 0.3s;
+
+  // Stack positioning for collapsed state
+  > app-toast {
+    pointer-events: auto;
+
+    &:not(:first-child) {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+  }
+}
+
+// Queue indicator badge
+.queue-indicator {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: #111827;
+  color: #ffffff;
+  border-radius: 9999px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  pointer-events: auto;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-color-scheme: dark) {
+  .queue-indicator {
+    background-color: #27272a;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+// Entry/exit animations
+@keyframes slideInBottom {
+  from {
+    transform: translateY(100%) scale(0.9);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInTop {
+  from {
+    transform: translateY(-100%) scale(0.9);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+// Animation classes
+.toast-entering {
+  animation: slideInBottom 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.container-top .toast-entering {
+  animation: slideInTop 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-exiting {
+  animation: slideOut 0.2s ease-out forwards;
+}

@@ -1,0 +1,85 @@
+<div class="min-h-screen bg-white text-gray-800 p-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Dashboard Header Section -->
+    <header class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+      <div class="flex flex-col w-[80%]">
+        <h1 class="text-3xl font-bold tracking-tight text-gray-900">System Data Masters</h1>
+        <p class="text-sm text-gray-500 mt-1">
+          Configure and manage all core data entities across the Mastergrid platform.
+        </p>
+      </div>
+      <div class="flex w-[20%]">
+        <app-inputbox
+          [placeholder]="'Search masters...'"
+          [size]="'sm'"
+          [className]="' !w-full !bg-gray-50 '"
+        ></app-inputbox>
+      </div>
+    </header>
+
+    <!-- Categories loop -->
+    @for (group of baseData; track group.category) {
+      <section class="mb-10">
+        <h2 class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-4">
+          {{ group.category }}
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          @for (card of group.items; track card.id) {
+            <div
+              (click)="onCardClick(card.id)"
+              tabindex="0"
+              role="button"
+              (keydown.enter)="onCardClick(card.id)"
+              (keydown.space)="onCardClick(card.id)"
+              class="bg-white border border-gray-200 rounded-xl p-5 transition-all duration-200 hover:-translate-y-0.5 shadow-xs hover:shadow-lg hover:shadow-gray-100 space-y-3 cursor-pointer"
+            >
+              <!-- Card Header with Base Condition Colors Rendered Directly -->
+              <div class="flex justify-between items-center">
+                <div
+                  class="flex items-center justify-center w-10 h-10 rounded-lg text-xl"
+                  [ngClass]="{
+                    'bg-blue-50 text-blue-600': card.theme === 'blue',
+                    'bg-emerald-50 text-emerald-600': card.theme === 'emerald',
+                    'bg-purple-50 text-purple-600': card.theme === 'purple',
+                    'bg-orange-50 text-orange-600': card.theme === 'orange',
+                    'bg-indigo-50 text-indigo-600': card.theme === 'indigo',
+                    'bg-pink-50 text-pink-600': card.theme === 'pink',
+                  }"
+                >
+                  <span>
+                    @if (card.id === 'roles') {
+                      <app-icon [src]="card.icon" className="w-6 h-6 mt-1" [color]="'#4F46E5'" />
+                    } @else if (card.id === 'loan') {
+                      <app-icon [src]="card.icon" className="w-5 h-5" />
+                    } @else {
+                      <app-icon [src]="card.icon" className="w-4 h-4" />
+                    }
+                  </span>
+                </div>
+                <div
+                  class="text-xs font-medium bg-gray-100 text-gray-500 px-2 py-1 text-[#1F2937] rounded-full gap-1 flex items-center"
+                >
+                  <span>{{ card.metricValue | number }}</span>
+                  <span>{{ card.metricLabel }}</span>
+                </div>
+              </div>
+
+              <!-- Card Core Text Content -->
+              <div>
+                <h3 class="text-lg font-semibold text-gray-900">{{ card.title }}</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">{{ card.description }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    } @empty {
+      <div
+        class="flex flex-col items-center justify-center p-12 border-2 border-dashed border-gray-200 rounded-xl text-center"
+      >
+        <p class="text-sm text-gray-500">No system master matching your search terms was found.</p>
+      </div>
+    }
+  </div>
+</div>

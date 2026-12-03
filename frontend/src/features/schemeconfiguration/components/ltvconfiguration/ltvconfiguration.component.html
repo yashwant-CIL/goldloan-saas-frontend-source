@@ -1,0 +1,241 @@
+<div class="flex flex-col gap-6 w-full h-full p-6 md:p-8 overflow-y-auto bg-gray-50">
+  <!-- Main Card -->
+  <app-card
+    title="Loan To Value Configuration(LTV)"
+    subtitle="Configure risk parameters, security requirements, and compliance settings"
+    [formGroup]="ltvForm"
+  >
+    <!-- Header Badge -->
+    <div card-actions class="flex items-center gap-2">
+      <span
+        class="bg-red-50 text-red-600 text-xs font-medium px-3 py-1 rounded-full border border-red-100"
+      >
+        High Priority
+      </span>
+      <img [src]="IMAGES.INFO_GRAY" class="w-4 h-4 cursor-pointer" alt="Info" />
+    </div>
+
+    <div class="flex flex-col gap-8">
+      <!-- Section 1: Risk Parameters -->
+      <div class="bg-white rounded-lg">
+        <div class="flex items-center gap-2 mb-4">
+          <!-- Icon: Shield Alert -->
+          <img [src]="IMAGES.SHIELDCOLOR" alt="Shield Icon" class="w-5 h-5 text-red-500" />
+          <h3 class="text-lg font-bold text-gray-800">Risk Parameters</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <app-inputbox
+            label="Scheme Loan-to-Value Ratio (LTV)"
+            [required]="true"
+            formControlName="schemeLtv"
+            placeholder="75.00"
+            rightIcon="%"
+            helperText="Maximum LTV ratio allowed"
+            [error]="getErrorMessage('schemeLtv')"
+          >
+          </app-inputbox>
+
+          <app-dropdown
+            label="Credit Score Requirement"
+            [options]="creditScoreOptions"
+            formControlName="creditScore"
+            placeholder="Select or enter minimum score"
+            helperText="Minimum credit score for eligibility"
+            [allowCustomValue]="true"
+            [error]="getErrorMessage('creditScore')"
+          >
+          </app-dropdown>
+
+          <app-inputbox
+            label="Debt-to-Income Ratio (DTI)"
+            formControlName="dti"
+            placeholder="40.00"
+            rightIcon="%"
+            helperText="Maximum DTI ratio allowed"
+            [error]="getErrorMessage('dti')"
+          >
+          </app-inputbox>
+
+          <app-dropdown
+            label="Risk Category"
+            [options]="riskCategoryOptions"
+            formControlName="riskCategory"
+            placeholder="Select Risk Category"
+            helperText="Overall risk classification"
+            [error]="getErrorMessage('riskCategory')"
+          >
+          </app-dropdown>
+        </div>
+      </div>
+
+      <!-- Section 2: Security & Compliance -->
+      <div class="bg-white rounded-lg">
+        <div class="flex items-center gap-2 mb-4">
+          <img [src]="IMAGES.LOCKCOLOR" alt="Lock Icon" class="w-5 h-5 text-purple-500" />
+          <h3 class="text-lg font-bold text-gray-800">Security & Compliance</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+          <!-- Left Column -->
+          <div class="flex flex-col gap-6">
+            <app-dropdown
+              label="Gold Purity Type"
+              [required]="true"
+              [options]="goldPurityOptions"
+              formControlName="goldPurity"
+              placeholder="Select or enter Gold Purity type"
+              helperText="Choose allowed purity levels"
+              [allowCustomValue]="true"
+              [error]="getErrorMessage('goldPurity')"
+            >
+            </app-dropdown>
+
+            <app-dropdown
+              label="Hallmark Verification Required"
+              [required]="true"
+              [options]="hallmarkOptions"
+              formControlName="hallmarkRequired"
+              placeholder="Select Option"
+              helperText="Yes/No"
+              [error]="getErrorMessage('hallmarkRequired')"
+            >
+            </app-dropdown>
+
+            <app-inputbox
+              label="Max Ornament Allowed"
+              [required]="true"
+              formControlName="maxOrnament"
+              placeholder="40.00"
+              helperText="Maximum number of separate gold items allowed in one collateral"
+              [error]="getErrorMessage('maxOrnament')"
+            >
+            </app-inputbox>
+
+            <app-dropdown
+              label="Gold Rate Source"
+              [required]="true"
+              [options]="goldRateSourceOptions"
+              formControlName="goldRateSource"
+              placeholder="Select Source"
+              helperText="Live gold price feed: IBJA / MCX / Bank feed / custom spot rat"
+              [error]="getErrorMessage('goldRateSource')"
+            >
+            </app-dropdown>
+          </div>
+
+          <!-- Right Column -->
+          <div class="flex flex-col gap-6">
+            <app-dropdown
+              label="Gold Valuation Source"
+              [required]="true"
+              [options]="valuationSourceOptions"
+              formControlName="valuationSource"
+              placeholder="Select Valuation Source"
+              helperText="Select valuation provider (Bank Assayer / External Appraiser / API Feed)"
+              [error]="getErrorMessage('valuationSource')"
+            >
+            </app-dropdown>
+
+            <app-dropdown
+              label="Rate Basis"
+              [required]="true"
+              [options]="rateBasisOptions"
+              formControlName="rateBasis"
+              placeholder="Select Rate Basis"
+              helperText="Choose rate calculation method (Live /Avg)"
+              [error]="getErrorMessage('rateBasis')"
+            >
+            </app-dropdown>
+
+            <app-inputbox
+              label="Average Period (in Days)"
+              [required]="true"
+              formControlName="avgPeriod"
+              placeholder="15.00"
+              helperText="Number of days to calculate average rate of gold (default 15)"
+              [error]="getErrorMessage('avgPeriod')"
+            >
+            </app-inputbox>
+
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between items-center h-10">
+                <span class="block text-sm font-medium text-gray-700"
+                  >Revaluation on Renewal <span class="text-red-500">*</span></span
+                >
+              </div>
+              <app-toggleswitch formControlName="revaluation" label="Yes"> </app-toggleswitch>
+              <p class="text-xs text-gray-500 mt-1">
+                Whether gold is revalued at renewal / rollover time
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Insurance -->
+      <div class="bg-amber-50 rounded-lg p-6 border border-amber-100">
+        <div class="flex items-center gap-2 mb-4">
+          <!-- Icon: FileText -->
+          <img [src]="IMAGES.INSURANCE" alt="Insurance Icon" class="w-5 h-5 text-amber-500" />
+          <h3 class="text-lg font-bold text-gray-800">Insurance</h3>
+        </div>
+
+        <div class="flex flex-col gap-6">
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between items-center h-10">
+              <span class="block text-sm font-medium text-gray-700"
+                >Insurance Required <span class="text-red-500">*</span></span
+              >
+            </div>
+            <app-toggleswitch formControlName="insuranceRequired" label="Yes"> </app-toggleswitch>
+            <p class="text-xs text-gray-500 mt-1">Optional insurance coverage Option:Yes/No</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-inputbox
+              label="Insurance Premium (% of Loan)"
+              formControlName="insurancePremium"
+              placeholder="0.20"
+              rightIcon="%"
+              helperText="Insurance cost as a percentage of loan amount"
+              [error]="getErrorMessage('insurancePremium')"
+            >
+            </app-inputbox>
+
+            <app-dropdown
+              label="Insurance Provider"
+              [options]="insuranceProviderOptions"
+              formControlName="insuranceProvider"
+              placeholder="Select Insurance Provider"
+              helperText="Select from partnered providers"
+              [isSearchable]="true"
+              [error]="getErrorMessage('insuranceProvider')"
+            >
+            </app-dropdown>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start Footer Actions -->
+    <div class="flex justify-between items-center mt-8 pt-4 border-t border-gray-100">
+      <button
+        type="button"
+        class="bg-white hover:bg-gray-50 text-gray-700 font-medium py-2 px-6 rounded-md border border-gray-300 shadow-sm flex items-center gap-2 transition-colors"
+      >
+        <img [src]="IMAGES.BACK" alt="Back Icon" class="w-4 h-4 text-gray-700" />
+        Back
+      </button>
+
+      <button
+        (click)="onSave()"
+        class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-6 rounded-md shadow-sm flex items-center gap-2 transition-colors"
+      >
+        <img [src]="IMAGES.CHECK_CIRCLE" alt="Save Icon" class="w-5 h-5 text-white" />
+        Save
+      </button>
+    </div>
+    <!-- End Footer Actions -->
+  </app-card>
+</div>

@@ -1,0 +1,568 @@
+<div class="min-h-screen bg-gray-50 font-sans">
+  <!-- HEADER -->
+  <div
+    class="flex flex-col p-3 md:p-6 md:flex-row justify-between items-start md:items-center gap-4"
+  >
+    <div class="flex items-center gap-3">
+      <div class="iconbg p-3 rounded-lg">
+        <img src="assets/SVG/stack.svg" alt="Logo" class="w-6 h-6 brightness-0 invert" />
+      </div>
+      <h1 class="text-2xl font-bold text-gray-900">Pending Applications for Verification</h1>
+      <!-- <p class="text-gray-500 mt-1">Track and manage gold loan applications efficiently</p> -->
+    </div>
+    <div class="flex gap-3">
+      <!-- <app-button (action)="openNewAppModal()" [label]="'New Application'" [icon]="img.PLUS_WHITE">
+      </app-button> -->
+      <app-dateinput placeholder="Date">
+        <!-- <img [src]="img.DOWNLOAD_GRAY" alt="Export" class="w-4 h-4" />
+        Export -->
+      </app-dateinput>
+      <button
+        class="flex items-center gap-2 px-4 py-1.5 bg-white text-sm md:text-base border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+      >
+        <img [src]="img.DOWNLOAD_GRAY" alt="Export" class="w-4 h-4" />
+        Export
+      </button>
+      <button
+        class="flex items-center gap-2 px-4 py-1.5 bg-[#D97706] text-sm md:text-base border border-gray-300 text-white rounded-lg transition-colors"
+      >
+        <img [src]="img.REFRESH" alt="Export" class="w-4 h-4" />
+        Auto-Refresh: ON
+      </button>
+    </div>
+  </div>
+
+  <!-- STATS CARDS -->
+  <div class="bg-gradient-to-r cardbg p-6">
+    @if (statsCards$ | async; as stats) {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        @for (stat of stats; track stat.title) {
+          <app-card>
+            <div class="flex justify-between items-center">
+              <div class="flex flex-col">
+                <span class="text-sm font-medium text-gray-500">
+                  {{ stat.title }}
+                </span>
+
+                <span
+                  class="text-3xl font-bold text-gray-900 mt-1"
+                  [ngClass]="{
+                    'text-gray-600': stat.type === 'pending',
+                    'text-red-600': stat.type === 'slaBreach',
+                    'text-yellow-600': stat.type === 'highValue',
+                    'text-green-600': stat.type === 'myQueue',
+                    'text-blue-600': stat.type === 'completionRate',
+                  }"
+                >
+                  {{ stat.count }}
+                </span>
+
+                @if (stat.type === 'total') {
+                  <span
+                    class="text-xs mt-1"
+                    [ngClass]="{
+                      'text-green-600': stat.count < 150 && stat.status === 'pending',
+                      'text-red-600': stat.count > 150 && stat.status === 'pending',
+                    }"
+                  >
+                    @if (stat.count > 150) {
+                      <img
+                        [src]="img.LEFT_BACK_ARROW"
+                        alt="up"
+                        class="w-3 h-3 inline-block mr-1 rotate-90"
+                      />
+                    } @else if (stat.count < 150) {
+                      <img
+                        [src]="img.LEFT_BACK_ARROW"
+                        alt="down"
+                        class="w-3 h-3 inline-block mr-1 -rotate-90 text-red"
+                      />
+                    }
+                    <!-- {{ stat.trend }}% from last week -->
+                    {{ stat.subtext }}
+                  </span>
+                }
+                @if (stat.type === 'slaBreach') {
+                  <span
+                    class="text-xs mt-1 text-red-600"
+                    [ngClass]="{
+                      'text-green-600': stat.count < 20 && stat.status === 'not-urgent',
+                      'text-red-600': stat.count > 20 && stat.status === 'urgent',
+                    }"
+                  >
+                    @if (stat.count > 20) {
+                      <img
+                        src="assets/SVG/RedActionRequired.svg"
+                        alt="up"
+                        class="w-3 h-3 inline-block mr-1"
+                      />
+                    } @else if (stat.count < 20) {
+                      <img
+                        [src]="img.LEFT_BACK_ARROW"
+                        alt="down"
+                        class="w-3 h-3 inline-block mr-1"
+                      />
+                    }
+                    <!-- {{ stat.trend }}% from last week -->
+                    {{ stat.subtext }}
+                  </span>
+                }
+
+                @if (stat.type === 'highValue') {
+                  <span
+                    class="text-xs mt-1 text-yellow-600"
+                    [ngClass]="{
+                      'text-green-600': stat.count > 20 && stat.status === 'low',
+                      'text-yellow-600': stat.count < 20 && stat.status === 'high',
+                    }"
+                  >
+                    @if (stat.count < 20) {
+                      <img [src]="img.DIAMOND_YELLOW" alt="up" class="w-3 h-3 inline-block mr-1" />
+                    } @else if (stat.count > 20) {
+                      <img
+                        [src]="img.LEFT_BACK_ARROW"
+                        alt="down"
+                        class="w-3 h-3 inline-block mr-1"
+                      />
+                    }
+                    <!-- {{ stat.trend }}% from last week -->
+                    {{ stat.subtext }}
+                  </span>
+                }
+
+                @if (stat.type === 'myQueue') {
+                  <span
+                    class="text-xs mt-1 text-green-600"
+                    [ngClass]="{
+                      'text-green-600': stat.count < 40 && stat.status === 'assigned',
+                      'text-red-600': stat.count > 40 && stat.status === 'overloaded',
+                    }"
+                  >
+                    @if (stat.count < 40) {
+                      <img [src]="img.PROFILE_PLUSE" alt="up" class="w-3 h-3 inline-block mr-1" />
+                    } @else if (stat.count > 40) {
+                      <img
+                        [src]="img.LEFT_BACK_ARROW"
+                        alt="down"
+                        class="w-3 h-3 inline-block mr-1"
+                      />
+                    }
+                    <!-- {{ stat.trend }}% from last week -->
+                    {{ stat.subtext }}
+                  </span>
+                }
+                @if (stat.type === 'completionRate') {
+                  <span
+                    class="text-xs mt-1 text-blue-600"
+                    [ngClass]="{
+                      'text-blue-600': stat.count > 90 && stat.status === 'good',
+                      'text-red-600': stat.count < 90 && stat.status === 'poor',
+                    }"
+                  >
+                    @if (stat.count > 90) {
+                      <img [src]="img.GRAPH_BLUE" alt="up" class="w-3 h-3 inline-block mr-1" />
+                    } @else if (stat.count < 90) {
+                      <img
+                        [src]="img.LEFT_BACK_ARROW"
+                        alt="down"
+                        class="w-3 h-3 inline-block mr-1"
+                      />
+                    }
+                    <!-- {{ stat.trend }}% from last week -->
+                    {{ stat.subtext }}
+                  </span>
+                }
+              </div>
+
+              <!-- ICON -->
+              <div
+                class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                [ngClass]="{
+                  'bg-gray-100': stat.type === 'total',
+                  'bg-red-100': stat.type === 'slaBreach',
+                  'bg-orange-100': stat.type === 'highValue',
+                  'bg-green-100': stat.type === 'myQueue',
+                  'bg-blue-100': stat.type === 'completionRate',
+                }"
+              >
+                @if (stat.type === 'total') {
+                  <img [src]="img.COUNDOWN" alt="total" class="w-5 h-5" />
+                }
+
+                @if (stat.type === 'slaBreach') {
+                  <img
+                    src="assets/SVG/clock-pending.svg"
+                    alt="SLA Breach"
+                    class="w-5 h-5 filter invert-[18%] sepia-[94%] saturate-[6800%] hue-rotate-[352deg] brightness-[94%] contrast-[116%]"
+                  />
+                }
+
+                @if (stat.type === 'highValue') {
+                  <img [src]="img.STAR_SINGLE" alt="High Value" class="w-5 h-5" />
+                }
+
+                @if (stat.type === 'myQueue') {
+                  <img src="assets/SVG/manager-yellow.svg" alt="My Queue" class="w-5 h-5" />
+                }
+
+                @if (stat.type === 'completionRate') {
+                  <img src="assets/SVG/trophy.svg" alt="Completion Rate" class="w-5 h-5" />
+                }
+              </div>
+            </div>
+          </app-card>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="space-y-6 p-3 md:p-6">
+    <!-- SEARCH & FILTER -->
+    <app-card custom-card>
+      <!-- <div  class="border border-gray-300 p-4 rounded-xl shadow-md"> -->
+
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-lg font-bold text-gray-900">Search & Filter Applications</h2>
+        <button
+          class="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+        >
+          <span class="text-xl leading-none">×</span> Clear All Filters
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 mb-8 gap-6">
+        <!-- Status -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Application Status"
+            [options]="statusOptions || []"
+            placeholder="Select Occupation Type"
+          ></app-dropdown>
+        </div>
+
+        <!-- From Date -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox type="date" label="From Date" placeholder="dd-mm-yy"></app-inputbox>
+        </div>
+
+        <!-- To Date -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox type="date" label="To Date" placeholder="dd-mm-yy"></app-inputbox>
+        </div>
+
+        <!-- Assigned Staff -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Assigned Staff"
+            [options]="staffOptions || []"
+            placeholder="Select Occupation Type"
+          ></app-dropdown>
+        </div>
+        <!-- Min Amount -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox type="number" label="Min Amount" placeholder="₹0"></app-inputbox>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Max Amount -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox type="number" label="Max Amount" placeholder="₹10,00,000"></app-inputbox>
+        </div>
+
+        <!-- Customer Type -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Customer Type"
+            [options]="customerTypeOptions || []"
+            placeholder="All Types"
+          ></app-dropdown>
+        </div>
+
+        <!-- Priority Level -->
+        <div class="flex flex-col gap-2">
+          <app-dropdown
+            label="Priority Level"
+            [options]="customerTypeOptions || []"
+            placeholder="All Priorities"
+          ></app-dropdown>
+        </div>
+
+        <!-- Application ID Search (Full Width of Grid row but logically here) -->
+        <div class="flex flex-col gap-2">
+          <app-inputbox
+            type="number"
+            label="Application ID"
+            placeholder="Search by ID..."
+          ></app-inputbox>
+        </div>
+      </div>
+
+      <!-- </div>             -->
+    </app-card>
+
+    <app-card>
+      <div class="flex items-center justify-between">
+        <!-- LEFT SECTION -->
+        <div class="flex items-center gap-4">
+          <!-- Select All -->
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
+            <input type="checkbox" class="w-4 h-4 accent-blue-600" (change)="toggleSelectAll()" />
+            <span> Select All ({{ totalApplications }} items) </span>
+          </label>
+
+          <!-- Divider -->
+          <div class="h-5 w-px bg-gray-300"></div>
+
+          <!-- Selected Count -->
+          <span class="text-sm text-gray-600"> {{ selectedCount }} selected </span>
+        </div>
+
+        <!-- RIGHT ACTION BUTTONS -->
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            (click)="assignSelectedToMe()"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50 cursor-pointer"
+          >
+            <img [src]="img.PROFILE_PLUSE" alt="Assign to Me" class="w-4 h-4" />
+            Assign to Me
+          </button>
+
+          <button
+            type="button"
+            (click)="markSelectedDocsPending()"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50 cursor-pointer"
+          >
+            <img src="assets/SVG/SingelPage.svg" alt="mark doc pending" class="w-4 h-4" />
+            Mark Docs Pending
+          </button>
+
+          <button
+            type="button"
+            (click)="exportApplicationsCsv('pdf')"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50 cursor-pointer"
+          >
+            <img [src]="img.PDF_GRAY" alt="export pdf" class="w-4 h-4" />
+            Export PDF
+          </button>
+
+          <button
+            type="button"
+            (click)="exportApplicationsCsv('excel')"
+            class="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50 cursor-pointer"
+          >
+            <img [src]="img.EXCEL_GRAY" alt="export excel" class="w-4 h-4" />
+            Export Excel
+          </button>
+        </div>
+      </div>
+    </app-card>
+    <!-- APPLICATION LIST -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-300 overflow-hidden mt-6">
+      <!-- HEADER -->
+      <div
+        class="p-6 border-b border-gray-100 flex flex-wrap justify-between items-center bg-white"
+      >
+        <h2 class="text-lg font-bold text-gray-900 sm:w-full md:flex-1">Application List</h2>
+
+        <div
+          class="text-sm text-gray-500 flex items-center sm:w-full sm:mt-2 md:justify-end md:flex-1 gap-2"
+        >
+          Showing 1-10 of 48 applications
+          <span class="ml-2 text-gray-400">Show:</span>
+
+          <select class="bg-gray-100 border-none rounded px-2 py-1 text-xs">
+            <option>10</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+
+      @if (recentApplications$ | async; as rows) {
+        <app-ci-table
+          [columns]="tableColumns"
+          [rows]="rows"
+          [colTemplates]="{
+            selectTpl: selectTpl,
+            appIdTpl: appIdTpl,
+            customerTpl: customerTpl,
+            statusTpl: statusTpl,
+            staffTpl: staffTpl,
+            amountTpl: amountTpl,
+            priorityTpl: priorityTpl,
+            actionsTpl: actionsTpl,
+            dateTpl: dateTpl,
+          }"
+          [config]="{
+            zebra: false,
+            stickyHeader: false,
+          }"
+        >
+        </app-ci-table>
+      }
+
+      <!-- APPLICATION ID -->
+
+      <ng-template #selectTpl let-row>
+        <input type="checkbox" class="w-4 h-4 accent-blue-600 cursor-pointer" />
+      </ng-template>
+
+      <ng-template #appIdTpl let-appId>
+        <span class="text-blue-600 font-semibold text-sm cursor-pointer hover:underline">
+          {{ appId }}
+        </span>
+      </ng-template>
+
+      <!-- CUSTOMER -->
+
+      <ng-template #customerTpl let-name let-row="row">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden shrink-0">
+            @if (row.customerImg) {
+              <img [src]="row.customerImg" alt="{{ name }}" class="w-full h-full object-cover" />
+            } @else {
+              <div
+                class="w-full h-full flex items-center justify-center bg-teal-500 text-white text-xs font-bold"
+              >
+                {{ name.charAt(0) }}
+              </div>
+            }
+          </div>
+
+          <div>
+            <div class="font-semibold text-gray-900 text-sm">
+              {{ name }}
+            </div>
+
+            <div class="text-xs text-gray-500">
+              {{ row.customerPhone }}
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- DATE -->
+
+      <ng-template #dateTpl let-date>
+        <span class="text-sm text-gray-700">
+          {{ date }}
+        </span>
+      </ng-template>
+
+      <!-- STATUS -->
+
+      <ng-template #statusTpl let-status>
+        <span
+          class="px-3 py-1 rounded-full text-xs font-semibold"
+          [ngClass]="{
+            'bg-yellow-100 text-yellow-800': status === 'Pending Review',
+            'bg-blue-100 text-blue-800': status === 'In Review',
+            'bg-green-100 text-green-800': status === 'Approved',
+            'bg-red-100 text-red-800': status === 'Rejected',
+          }"
+        >
+          {{ status }}
+        </span>
+      </ng-template>
+
+      <!-- STAFF -->
+
+      <ng-template #staffTpl let-staff>
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-full overflow-hidden bg-gray-200">
+            <img
+              [src]="'https://i.pravatar.cc/150?u=' + staff"
+              alt="{{ staff }}"
+              class="w-full h-full object-cover"
+            />
+          </div>
+
+          <span class="text-sm text-gray-700">
+            {{ staff }}
+          </span>
+        </div>
+      </ng-template>
+
+      <!-- AMOUNT -->
+
+      <ng-template #amountTpl let-amount>
+        <span class="font-semibold text-gray-900 text-sm">
+          {{ amount }}
+        </span>
+      </ng-template>
+
+      <!-- PRIORITY -->
+
+      <ng-template #priorityTpl let-priority>
+        <span
+          class="px-3 py-1 rounded-md text-xs font-medium"
+          [ngClass]="{
+            'bg-red-100 text-red-700': priority === 'High',
+            'bg-yellow-100 text-yellow-700': priority === 'Medium',
+            'bg-green-100 text-green-700': priority === 'Low',
+          }"
+        >
+          {{ priority }}
+        </span>
+      </ng-template>
+
+      <!-- ACTIONS -->
+
+      <ng-template #actionsTpl let-row="row">
+        <button
+          class="flex items-center gap-1 review-btn hover:bg-orange-600 text-white text-xs px-3 py-1.5 rounded-md font-medium"
+          (click)="goToReview(row.appId)"
+        >
+          <img [src]="img.SEARCH_ICON" alt="search" class="brightness-0 invert" />
+          Review Now
+        </button>
+      </ng-template>
+
+      <!-- PAGINATION -->
+
+      <div class="p-4 border-t border-gray-100 flex flex-wrap justify-between items-center">
+        <div class="text-sm text-gray-500 md:flex-1 sm:w-full">Showing 1 to 5 of 48 results</div>
+
+        <div class="flex md:flex-1 md:justify-end sm:w-full gap-2 sm:mt-2">
+          <button
+            class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:bg-gray-50"
+          >
+            <
+          </button>
+
+          <button class="w-8 h-8 flex items-center justify-center rounded bg-blue-600 text-white">
+            1
+          </button>
+
+          <button
+            class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+          >
+            2
+          </button>
+
+          <button
+            class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+          >
+            3
+          </button>
+
+          <span class="flex items-end px-1"> ... </span>
+
+          <button
+            class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+          >
+            10
+          </button>
+
+          <button
+            class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:bg-gray-50"
+          >
+            >
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,212 @@
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6 bg-white min-h-screen">
+  <!-- Verification Checklist -->
+
+  <app-card
+    [title]="'Verification Checklist'"
+    [subtitle]="'Complete verification tasks for this application'"
+  >
+    <div class="space-y-3">
+      @for (item of checklist; track $index) {
+        <div
+          class="flex items-center justify-between p-4 rounded-lg border border-gray-200"
+          [ngClass]="{
+            'bg-green-50 text-green-700 border-green-200': item.status === 'Complete',
+            'bg-yellow-50 text-yellow-700 border-yellow-200': item.status === 'Pending',
+            'bg-blue-50 text-blue-700 border-blue-200': item.status === 'Verify',
+            'bg-gray-50 text-gray-600 border-gray-200': item.status === 'Waiting',
+          }"
+        >
+          <div class="flex items-start items-center gap-4">
+            <div class="w-8 h-full flex items-center justify-center my-auto">
+              <div
+                class="w-6 h-6 flex items-center justify-center rounded-full"
+                [ngClass]="{
+                  'bg-green-500': item.status === 'Complete',
+                  'bg-yellow-500': item.status === 'Pending',
+                  'bg-blue-500': item.status === 'Verify',
+                  'bg-gray-400': item.status === 'Waiting',
+                }"
+              >
+                @if (item.status === 'Complete') {
+                  <img
+                    [src]="img.CHECK"
+                    alt="check"
+                    class="p-1 object-contain [filter:brightness(0)_invert(1)]"
+                  />
+                }
+                @if (item.status === 'Pending') {
+                  <img
+                    src="assets/SVG/clock-pending.svg"
+                    alt="warning"
+                    class="p-1 [filter:brightness(0)_invert(1)]"
+                  />
+                }
+                @if (item.status === 'Verify') {
+                  <img [src]="img.LANDLINE_FILL_WHITE" class="text-white" alt="info" class="p-1" />
+                }
+                @if (item.status === 'Waiting') {
+                  <img
+                    [src]="img.ENVELOPE"
+                    alt="hourglass"
+                    class="p-1 object-contain [filter:brightness(0)_invert(1)]"
+                  />
+                }
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div
+                class="font-medium text-gray-800"
+                [ngClass]="{
+                  'text-green-600': item.status === 'Complete',
+                  'text-yellow-600': item.status === 'Pending',
+                  'text-blue-600': item.status === 'Verify',
+                  'text-gray-600': item.status === 'Waiting',
+                }"
+              >
+                {{ item.title }}
+              </div>
+
+              <div
+                class="text-sm text-gray-500"
+                [ngClass]="{
+                  'text-green-600': item.status === 'Complete',
+                  'text-yellow-600': item.status === 'Pending',
+                  'text-blue-600': item.status === 'Verify',
+                  'text-gray-600': item.status === 'Waiting',
+                }"
+              >
+                {{ item.description }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="markVerified(item.title, 'CHECKLIST')"
+            class="text-sm px-3 py-1 rounded-full font-medium cursor-pointer"
+            [ngClass]="{
+              'bg-green-100 text-green-700': item.status === 'Complete',
+              'bg-yellow-100 text-yellow-700': item.status === 'Pending',
+              'bg-blue-100 text-blue-700': item.status === 'Verify',
+              'bg-gray-200 text-gray-600': item.status === 'Waiting',
+            }"
+          >
+            {{ item.status }}
+          </button>
+        </div>
+      }
+    </div>
+  </app-card>
+
+  <!-- Right Side -->
+  <div class="space-y-6">
+    <!-- Risk Assessment -->
+    <app-card title="Risk Assessment">
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-600">Overall Risk Score</span>
+
+          <div class="flex items-center gap-3">
+            <div class="w-40 h-2 bg-gray-200 rounded">
+              <div class="h-2 bg-green-500 w-1/4 rounded"></div>
+            </div>
+
+            <span class="text-green-600 text-sm font-medium"> Low (25%) </span>
+          </div>
+        </div>
+
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-600">Document Authenticity</span>
+          <span class="text-green-600 font-medium">High Confidence</span>
+        </div>
+
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-600">Data Consistency</span>
+          <span class="text-blue-600 font-medium">Good</span>
+        </div>
+
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-600">Fraud Indicators</span>
+          <span class="text-green-600 font-medium">None Detected</span>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- External Verification -->
+    <app-card [title]="'  External Verifications'">
+      <div class="space-y-3">
+        @for (check of externalChecks; track $index) {
+          <div
+            class="flex justify-between items-center p-3 rounded-lg"
+            [ngClass]="{
+              'bg-green-50 text-green-700': check.status === 'Passed',
+              'bg-blue-50 text-blue-700': check.status === 'Run Check',
+              'bg-yellow-50 text-yellow-700': check.status === 'In Progress',
+            }"
+          >
+            <div class="flex justify-center items-center gap-1">
+              <div class="flex items-center justify-center h-4 w-4">
+                <img
+                  [src]="
+                    check.status === 'Passed'
+                      ? 'assets/SVG/security.svg'
+                      : check.status === 'Run Check'
+                        ? img.SEARCH_ICON
+                        : 'assets/SVG/RedActionRequired.svg'
+                  "
+                  alt="status"
+                />
+              </div>
+              <span
+                class="text-gray-700 font-medium"
+                [ngClass]="{
+                  'text-green-600 text-green-700': check.status === 'Passed',
+                  'text-blue-600 text-blue-700': check.status === 'Run Check',
+                  'text-yellow-600 text-yellow-700': check.status === 'In Progress',
+                }"
+              >
+                {{ check.title }}
+              </span>
+            </div>
+            <button
+              type="button"
+              (click)="markVerified(check.title, 'EXTERNAL')"
+              class="text-sm px-3 py-1 font-medium cursor-pointer"
+              [ngClass]="{
+                'text-green-700': check.status === 'Passed',
+                ' text-blue-700': check.status === 'Run Check',
+                ' text-yellow-700': check.status === 'In Progress',
+              }"
+            >
+              {{ check.status }}
+            </button>
+          </div>
+        }
+      </div>
+    </app-card>
+
+    <!-- Actions -->
+    <app-card>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <app-button
+          [isFullWidth]="true"
+          [variant]="'danger'"
+          [size]="'sm'"
+          (action)="handleAssessment('INCORRECT')"
+          className=" !bg-white !text-red-500 !border border-red-500 "
+        >
+          <img [src]="img.CROSS_ROUND_HOLLOW" alt="mark as Incorrect" class="pr-1" />
+          Mark as Incorrect
+        </app-button>
+        <app-button [isFullWidth]="true" [variant]="'outline'" [size]="'sm'" (action)="handleAssessment('SUGGEST')">
+          <img [src]="img.EDIT_DASH" alt="Suggest Changes" class="pr-1" />
+          Suggest Changes
+        </app-button>
+        <app-button [isFullWidth]="true" [variant]="'success'" [size]="'sm'" (action)="handleAssessment('APPROVED')">
+          <img [src]="img.SAVE_ROUND_TICK" alt=" Approve Assessment" class="pr-1" />
+          Approve Assessment
+        </app-button>
+      </div>
+    </app-card>
+  </div>
+</div>

@@ -1,0 +1,379 @@
+<div class="space-y-6">
+  <!-- Top Banner & Quick Presets -->
+  <div
+    class="p-5 bg-gradient-to-r from-purple-50/80 via-indigo-50/50 to-white rounded-xl border border-purple-100 flex flex-col md:flex-row md:items-center justify-between gap-4"
+  >
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="text-xl">👥</span>
+        <h2 class="text-base md:text-lg font-bold text-slate-800">
+          Key Contacts, Nodal & Compliance Officers
+        </h2>
+      </div>
+      <p class="text-xs text-slate-500 mt-1">
+        Appoint statutory officers (Compliance, Nodal, DPO, Signatory) and borrower support channels
+      </p>
+    </div>
+
+    <!-- Quick Add Shortcuts -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold text-slate-500 mr-1">Quick Add:</span>
+      <button
+        type="button"
+        (click)="addContact('COMPLIANCE')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-purple-500 hover:text-purple-600 shadow-xs transition-all cursor-pointer"
+      >
+        + Compliance
+      </button>
+      <button
+        type="button"
+        (click)="addContact('AUTHORISED_SIGNATORY')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-purple-500 hover:text-purple-600 shadow-xs transition-all cursor-pointer"
+      >
+        + Signatory
+      </button>
+      <button
+        type="button"
+        (click)="addContact('GRIEVANCE_OFFICER')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-purple-500 hover:text-purple-600 shadow-xs transition-all cursor-pointer"
+      >
+        + Grievance
+      </button>
+      <button
+        type="button"
+        (click)="addContact('DPO')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-purple-500 hover:text-purple-600 shadow-xs transition-all cursor-pointer"
+      >
+        + DPO
+      </button>
+      <button
+        type="button"
+        (click)="addContact('CUSTOMER_CARE')"
+        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-purple-500 hover:text-purple-600 shadow-xs transition-all cursor-pointer"
+      >
+        + Support Desk
+      </button>
+    </div>
+  </div>
+
+  <!-- Dynamic Contacts List -->
+  <div class="space-y-6">
+    @for (contact of contactsArray.controls; track $index; let i = $index) {
+      <app-card
+        [className]="'shadow-sm border border-slate-200 bg-white rounded-xl p-5 md:p-6 transition-all hover:border-purple-300'"
+      >
+        <div [formGroup]="getFormGroup(i)" class="space-y-5">
+          <!-- Card Header -->
+          <div
+            class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3 gap-3"
+          >
+            <div class="flex items-center gap-3">
+              <span
+                class="w-7 h-7 rounded-full bg-purple-100 text-purple-800 text-xs font-bold flex items-center justify-center"
+              >
+                {{ i + 1 }}
+              </span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                  <span>{{
+                    getFormGroup(i).get('contact_display_name')?.value || 'Officer / Channel'
+                  }}</span>
+                  @if (getFormGroup(i).get('is_primary')?.value) {
+                    <span
+                      class="px-2 py-0.5 text-xs bg-amber-100 text-amber-800 font-semibold rounded-full border border-amber-300"
+                    >
+                      ★ Primary Contact
+                    </span>
+                  }
+                  <span
+                    class="px-2 py-0.5 text-xs rounded-full font-medium"
+                    [ngClass]="{
+                      'bg-purple-50 text-purple-700 border border-purple-200':
+                        getFormGroup(i).get('data_classification')?.value === 'PUBLIC',
+                      'bg-blue-50 text-blue-700 border border-blue-200':
+                        getFormGroup(i).get('data_classification')?.value === 'CONFIDENTIAL',
+                      'bg-rose-50 text-rose-700 border border-rose-200':
+                        getFormGroup(i).get('data_classification')?.value === 'RESTRICTED',
+                    }"
+                  >
+                    {{ getFormGroup(i).get('data_classification')?.value }}
+                  </span>
+                </h3>
+                <p class="text-xs text-slate-500">
+                  {{ getFormGroup(i).get('contact_type')?.value }} •
+                  {{ getFormGroup(i).get('contact_kind')?.value }}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <app-toggleswitch
+                formControlName="is_primary"
+                label="Mark as Primary"
+                size="sm"
+                (change)="setPrimary(i)"
+              ></app-toggleswitch>
+
+              @if (contactsArray.length > 1) {
+                <button
+                  type="button"
+                  (click)="removeContact(i)"
+                  class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer"
+                  title="Remove this contact"
+                >
+                  <span class="text-base leading-none">✕</span>
+                  <span class="hidden sm:inline">Delete</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Subsection 1: Purpose, Kind & Role Display Name -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 1. contact_type -->
+            <div>
+              <app-dropdown
+                label="Contact Type / Purpose *"
+                [options]="contactTypeOptions"
+                formControlName="contact_type"
+                placeholder="Select contact type"
+                helperText="COMPLIANCE, DPO, NODAL_OFFICER, etc."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- 2. contact_kind -->
+            <div>
+              <app-dropdown
+                label="Contact Kind *"
+                [options]="contactKindOptions"
+                formControlName="contact_kind"
+                placeholder="Select kind"
+                helperText="NAMED_PERSON, ROLE_MAILBOX, SERVICE_DESK, TOLL_FREE."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- 3. contact_display_name -->
+            <div>
+              <app-inputbox
+                label="Contact Display Name *"
+                formControlName="contact_display_name"
+                placeholder="e.g. Chief Compliance Office"
+                helperText="Non-sensitive label safe for internal display."
+                [required]="true"
+              ></app-inputbox>
+            </div>
+          </div>
+
+          <!-- Subsection 2: Officer Particulars -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 4. person_name_public -->
+            <div>
+              <app-inputbox
+                label="Officer Name (Public)"
+                formControlName="person_name_public"
+                placeholder="e.g. Rajesh Sharma"
+                helperText="Clear name when publication is authorised."
+              ></app-inputbox>
+            </div>
+
+            <!-- employee_reference_id -->
+            <div>
+              <app-inputbox
+                label="Employee Ref / HR ID"
+                formControlName="employee_reference_id"
+                placeholder="e.g. EMP-1001"
+                helperText="Internal HR/ERP employee ID."
+              ></app-inputbox>
+            </div>
+
+            <!-- 6. designation -->
+            <div>
+              <app-inputbox
+                label="Official Designation"
+                formControlName="designation"
+                placeholder="e.g. Chief Compliance Officer"
+                helperText="Official title."
+              ></app-inputbox>
+            </div>
+
+            <!-- 7. department -->
+            <div>
+              <app-inputbox
+                label="Department"
+                formControlName="department"
+                placeholder="e.g. Regulatory Compliance & Legal"
+              ></app-inputbox>
+            </div>
+          </div>
+
+          <!-- Subsection 3: Communication Channels & Security -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 8. data_classification -->
+            <div>
+              <app-dropdown
+                label="Data Classification *"
+                [options]="dataClassificationOptions"
+                formControlName="data_classification"
+                helperText="PUBLIC, CONFIDENTIAL, or RESTRICTED."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- 9. email_public -->
+            <div>
+              <app-inputbox
+                label="Official Email Address *"
+                type="email"
+                formControlName="email_public"
+                placeholder="e.g. compliance@mulyankbank.in"
+                helperText="Generic corporate or published email."
+                [required]="true"
+              ></app-inputbox>
+            </div>
+
+            <!-- mobile_public_e164 -->
+            <div>
+              <app-inputbox
+                label="Public Business Mobile (E.164)"
+                formControlName="mobile_public_e164"
+                placeholder="e.g. +919876500001"
+                helperText="Published mobile in E.164 format."
+              ></app-inputbox>
+            </div>
+          </div>
+
+          <!-- Subsection 4: Telephony & PBX (11, 12, 13, 14, 15) -->
+          <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+              Corporate Telephony, PBX & Toll-Free Helpline
+            </h4>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+              <!-- 11. landline_country_code -->
+              <div>
+                <app-inputbox
+                  label="Country Code"
+                  formControlName="landline_country_code"
+                  placeholder="+91"
+                ></app-inputbox>
+              </div>
+
+              <!-- 12. landline_std_code -->
+              <div>
+                <app-inputbox
+                  label="STD Code"
+                  formControlName="landline_std_code"
+                  placeholder="022"
+                ></app-inputbox>
+              </div>
+
+              <!-- 13. landline_number -->
+              <div class="col-span-2 md:col-span-1">
+                <app-inputbox
+                  label="Landline Number"
+                  formControlName="landline_number"
+                  placeholder="68901234"
+                ></app-inputbox>
+              </div>
+
+              <!-- 14. extension_number -->
+              <div>
+                <app-inputbox
+                  label="PBX Ext."
+                  formControlName="extension_number"
+                  placeholder="401"
+                ></app-inputbox>
+              </div>
+
+              <!-- 15. toll_free_number -->
+              <div>
+                <app-inputbox
+                  label="Toll-Free Number"
+                  formControlName="toll_free_number"
+                  placeholder="1800-200-8800"
+                ></app-inputbox>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subsection 5: Availability, Public Display & Preferences -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-1 items-center">
+            <!-- 16. preferred_channel -->
+            <div>
+              <app-dropdown
+                label="Preferred Channel *"
+                [options]="preferredChannelOptions"
+                formControlName="preferred_channel"
+                helperText="EMAIL, MOBILE, LANDLINE, PORTAL, POSTAL."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- preferred_language_tag -->
+            <div>
+              <app-dropdown
+                label="Preferred Language *"
+                [options]="languageOptions"
+                formControlName="preferred_language_tag"
+                placeholder="Select Language"
+                helperText="BCP 47 tag for official dispatches."
+                [required]="true"
+              ></app-dropdown>
+            </div>
+
+            <!-- 17. availability_text -->
+            <div>
+              <app-inputbox
+                label="Operating Hours & Timezone"
+                formControlName="availability_text"
+                placeholder="Mon–Sat 09:30–18:00 Asia/Kolkata"
+                helperText="Human-readable service hours."
+              ></app-inputbox>
+            </div>
+
+            <!-- 19. publication_basis -->
+            <div>
+              <app-dropdown
+                label="Publication Basis"
+                [options]="publicationBasisOptions"
+                formControlName="publication_basis"
+                helperText="Legal basis for publishing."
+              ></app-dropdown>
+            </div>
+
+            <!-- 18. public_display_flag -->
+            <div
+              class="md:col-span-2 lg:col-span-4 p-3 bg-purple-50/50 rounded-lg border border-purple-100 flex items-center justify-between"
+            >
+              <div>
+                <span class="text-xs font-bold text-slate-800">Public Display Authorization</span>
+                <p class="text-xs text-slate-500">
+                  Allow approved customer-facing portals and loan borrower apps to display this
+                  contact info
+                </p>
+              </div>
+              <app-toggleswitch
+                formControlName="public_display_flag"
+                size="sm"
+                label="Public Display"
+              ></app-toggleswitch>
+            </div>
+          </div>
+        </div>
+      </app-card>
+    }
+  </div>
+
+  <!-- Add Another Contact Button -->
+  <div class="flex justify-center pt-2">
+    <button
+      type="button"
+      (click)="addContact()"
+      class="px-5 py-2.5 rounded-xl border-2 border-dashed border-purple-300 hover:border-purple-600 bg-purple-50/50 hover:bg-purple-50 text-purple-700 font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+    >
+      <span class="text-lg leading-none">+</span>
+      <span>Add Another Key Contact / Nodal Officer</span>
+    </button>
+  </div>
+</div>

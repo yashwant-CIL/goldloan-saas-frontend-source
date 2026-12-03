@@ -1,0 +1,307 @@
+<section
+  class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-6 border-b border-gray-200"
+>
+  <div class="flex gap-4">
+    <!-- <div class="iconbg p-3 rounded-lg">
+        <img src="assets/SVG/stack.svg" alt="Logo" class="w-6 h-6 brightness-0 invert" />
+      </div> -->
+    <h1 class="text-xl md:text-3xl font-semibold text-gray-900">Follow-Up Manager</h1>
+    <app-dateinput placeholder="This Month"> [icon] </app-dateinput>
+  </div>
+  <div class="flex gap-3">
+    <!-- <app-button [label]="'New Application'" [icon]="img.PLUS_WHITE">
+      </app-button> -->
+    <app-dropdown
+      [leftIcon]="img.FILTER_GRAY"
+      [leftIconColor]="'#6B7280'"
+      [options]="[]"
+      placeholder="All Type"
+    ></app-dropdown>
+    <app-button
+      [icon]="img.PLUS_WHITE"
+      [iconColor]="'#FFFFFF'"
+      [label]="'Add Follow-Up'"
+      className=" !bg-[#2F9D66] "
+    >
+    </app-button>
+  </div>
+</section>
+
+<section class="flex flex-col p-6">
+  <app-rec-summury-card [cards]="cardsData()" [columns]="4"></app-rec-summury-card>
+</section>
+<div class="grid grid-cols-4 grid-cols-1">
+  <section class="overflow-hidden border border-gray-200 shadow-sm md:col-span-3">
+    <!-- TABS -->
+    <app-dashboard-tab
+      [tabs]="tabs()"
+      [activeTabId]="activeTabId()"
+      (tabChange)="setActiveTab($event)"
+    ></app-dashboard-tab>
+
+    <div class="overflow-y-auto max-h-[720px]" (scroll)="onScroll($event)">
+      <app-dashboard-list
+        [items]="selectedItems()"
+        [config]="config"
+        (actionClick)="onAction($event)"
+      />
+
+      <!-- Bottom loader -->
+      @if (taskTabs()[activeTabId()].loading) {
+        <div class="flex justify-center py-4">
+          <span class="text-sm text-gray-400">Loading...</span>
+        </div>
+      }
+      @if (!taskTabs()[activeTabId()].hasMore && taskTabs()[activeTabId()].initialized) {
+        <div class="flex justify-center py-4">
+          <span class="text-sm text-gray-400">All records loaded</span>
+        </div>
+      }
+      <!-- End of list -->
+    </div>
+  </section>
+  <section>
+    <div class="w-full h-full bg-white p-4">
+      <!-- HEADER -->
+      <div class="mb-5 flex items-center gap-2">
+        <!-- <div
+          class="flex h-9 w-9 items-center justify-center rounded-lg bg-green-100"
+          > -->
+        <app-icon [src]="img.ROBOT_HEAD_FILL" [color]="'#2F9D66'"></app-icon>
+        <!-- </div> -->
+        <h1 class="text-lg font-semibold tracking-tight text-slate-800">Smart Assistant</h1>
+      </div>
+      <!-- LOADER -->
+      @if (loading()) {
+        <div class="space-y-3">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="h-28 animate-pulse rounded-xl bg-slate-100"></div>
+          }
+        </div>
+      }
+      <!-- CONTENT -->
+      @if (!loading()) {
+        <!-- ALERT CARDS -->
+        <div class="space-y-3">
+          @for (card of cards(); track card.id) {
+            <div class="rounded-xl border p-4" [ngClass]="card.wrapperClass">
+              <div class="flex gap-3">
+                <!-- ICON -->
+                <div
+                  [ngClass]="
+                    card.iconClass
+                      ? [
+                          card.iconClass,
+                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+                        ]
+                      : ''
+                  "
+                >
+                  <app-icon
+                    [src]="
+                      card.title === 'Upcoming Reminder'
+                        ? 'assets/SVG/BellOrange.svg'
+                        : card.title === 'Missed Follow-Ups'
+                          ? img.ERROR
+                          : card.title === 'Auto-Sync Active'
+                            ? img.REFRESH
+                            : card.title === 'AI Suggestion'
+                              ? img.BULB_ORANGE
+                              : ''
+                    "
+                    [color]="
+                      card.title === 'Upcoming Reminder'
+                        ? '#D97706 '
+                        : card.title === 'Missed Follow-Ups'
+                          ? '#B45309'
+                          : card.title === 'Auto-Sync Active'
+                            ? '#2563EB'
+                            : card.title === 'AI Suggestion'
+                              ? '#217D51'
+                              : '#1E40AF'
+                    "
+                    [className]="'h-5 w-5 mt-1 '"
+                  ></app-icon>
+                </div>
+                <!-- CONTENT -->
+                <div class="min-w-0 flex-1">
+                  <!-- TITLE -->
+                  <h3
+                    class="text-sm md:text-base font-semibold leading-5"
+                    [ngClass]="card.textClass"
+                  >
+                    {{ card.title }}
+                  </h3>
+                  <!-- DESCRIPTION -->
+                  <p
+                    class="mt-1 text-xs md:text-sm leading-5 opacity-90"
+                    [ngClass]="card.textClass"
+                  >
+                    {{ card.description }}
+                  </p>
+                  <!-- BUTTON -->
+                  @if (card.buttons?.length) {
+                    <div class="mt-1 flex flex-wrap gap-2">
+                      @for (button of card.buttons; track button.id) {
+                        @if (button.visible !== false) {
+                          <button
+                            type="button"
+                            class="flex items-center gap-2 rounded-md mt-2 text-sm font-medium transition"
+                            [ngClass]="button.class"
+                            (click)="onButtonClick(button.action, card)"
+                          >
+                            <span class="text-xs md:text-sm">{{ button.label }}</span>
+
+                            <app-icon
+                              [src]="img.RIGHT_NEXT_ARROW"
+                              [color]="
+                                button.label === 'View All'
+                                  ? ' #B91C1C '
+                                  : button.label === 'Reminde Me'
+                                    ? '#B45309'
+                                    : '#1E40AF'
+                              "
+                              [className]="'h-3 w-3 mt-1 '"
+                            ></app-icon>
+                          </button>
+                        }
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+        <!-- DIVIDER -->
+        <div class="my-6 border-t border-slate-200"></div>
+        <!-- QUICK ACTIONS -->
+        <div>
+          <h2 class="mb-4 text-lg font-semibold text-slate-800">Quick Actions</h2>
+          <div class="w-full flex flex-col space-y-4">
+            <app-button
+              [isFullWidth]="true"
+              [variant]="'outline'"
+              className=" !border-none !bg-gray-50 !justify-start"
+            >
+              <app-icon [src]="img.PLUS" className="w-4 h-4 mr-2 mt-1 " color="#6B7280" />
+              Schedule Follow-Up
+            </app-button>
+
+            <!-- Send Email -->
+
+            <app-button
+              [isFullWidth]="true"
+              [variant]="'outline'"
+              className=" !border-none !bg-gray-50 !justify-start"
+            >
+              <app-icon
+                [src]="img.FILE_WITH_ARROW"
+                className="w-4 h-4 mr-2 mt-1 "
+                color="#6B7280"
+              />
+              Export Today's Log
+            </app-button>
+
+            <!-- Add Comment -->
+
+            <app-button
+              [isFullWidth]="true"
+              [variant]="'outline'"
+              className=" !border-none !bg-gray-50 !flex  !justify-start"
+            >
+              <app-icon [src]="img.FILTER_GRAY" className="w-4 h-4 mr-2 mt-1 " color="#6B7280" />
+              Custom Filter
+            </app-button>
+
+            <!-- Schedule Meeting -->
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- MAIN WRAPPER -->
+<div class="w-full border border-gray-200 mt-6 bg-white px-6 py-4 shadow-sm">
+  <div class="flex items-center justify-between gap-6">
+    <!-- LEFT CARD -->
+    <div class="flex items-center gap-4">
+      <!-- ICON -->
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50">
+        <svg
+          class="h-6 w-6 text-green-600"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l3-3 3 2 4-5" />
+        </svg>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="flex flex-col">
+        <div class="flex items-center gap-4">
+          <p class="text-sm font-medium text-gray-500">Today's Completion Rate</p>
+
+          <div class="flex items-center gap-1 text-sm font-semibold text-green-600">
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+            </svg>
+
+            <span>+12%</span>
+          </div>
+        </div>
+
+        <h2 class="text-[32px] font-bold leading-none text-gray-900">67%</h2>
+      </div>
+    </div>
+
+    <!-- RIGHT CARD -->
+    <div class="flex items-center gap-4">
+      <!-- ICON -->
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50">
+        <svg
+          class="h-6 w-6 text-blue-600"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3" />
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="flex flex-col">
+        <div class="flex items-center gap-4">
+          <p class="text-sm font-medium text-gray-500">Average Delay</p>
+
+          <div class="flex items-center gap-1 text-sm font-semibold text-red-500">
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+
+            <span>-5%</span>
+          </div>
+        </div>
+
+        <h2 class="text-[32px] font-bold leading-none text-gray-900">45 mins</h2>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,125 @@
+@if (modalService.isOpen() && modalService.config(); as cfg) {
+  <!-- Backdrop Overlay Wrapper -->
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 animate-fade-in"
+    [ngClass]="cfg.overlayClass"
+  >
+    @if (cfg.template) {
+      <!-- Fully custom design, provided by whoever called modalService.open().
+           NOTE: consumers must never bind raw HTML strings via [innerHTML] inside
+           their custom template — always use interpolation / structural bindings. -->
+      <ng-container
+        [ngTemplateOutlet]="cfg.template"
+        [ngTemplateOutletContext]="{
+          $implicit: cfg,
+          confirm: onConfirmClick.bind(this, cfg.confirmationPhrase),
+          cancel: onCancelClick.bind(this),
+        }"
+      >
+      </ng-container>
+    } @else {
+      <!-- Default Modal Content Container Box -->
+      <div
+        class="relative w-full max-w-sm transform overflow-hidden rounded-xl bg-white p-6 text-center shadow-2xl transition-all border border-slate-100"
+        [ngClass]="cfg.containerClass"
+      >
+        <!-- Top Right Close X Button Element -->
+        <button
+          (click)="onCancelClick()"
+          type="button"
+          [disabled]="modalService.isProcessing()"
+          class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          aria-label="Close modal"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <!-- Status Icon Frame -->
+        @if (cfg.icon) {
+          <div
+            [ngClass]="cfg.iconClass || 'text-red-500 bg-red-100'"
+            class="mx-auto flex h-12 w-12 items-center justify-center rounded-full mb-4 transition-colors"
+          >
+            <app-icon [src]="cfg.icon" className="w-4 h-4 "></app-icon>
+          </div>
+        }
+
+        <!-- Component Headline -->
+        <h3 class="text-xl font-semibold text-slate-900 mb-3" [ngClass]="cfg.titleClass">
+          {{ cfg.title }}
+        </h3>
+
+        <!-- Details Content Area paragraph description text -->
+        <p class="text-sm leading-relaxed text-slate-500 px-4 mb-4">
+          @if (cfg.subtitle) {
+            <span>{{ cfg.subtitle }}</span>
+          }
+          @if (cfg.highlitedsubtitle) {
+            <span [ngClass]="'font-medium text-gray-700 ' + (cfg.highlitedsubtitleClass || '')">{{
+              cfg.highlitedsubtitle
+            }}</span>
+          }
+        </p>
+
+        <!-- Type-to-confirm guard for destructive/high-risk actions -->
+        @if (cfg.confirmationPhrase) {
+          <div class="px-4 mb-4 text-left">
+            <label
+              class="block text-xs font-medium text-slate-500 mb-1.5"
+              [for]="cfg.confirmationPhraseLabel"
+            >
+              {{
+                cfg.confirmationPhraseLabel || 'Type "' + cfg.confirmationPhrase + '" to confirm'
+              }}
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="typedPhrase"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="modalService.isProcessing()"
+              autocomplete="off"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:bg-slate-50"
+            />
+          </div>
+        }
+
+        <!-- Interaction Action Layout Container Stack -->
+        <div class="flex flex-col gap-2.5 sm:px-4">
+          <!-- Execution Processing Trigger Element -->
+          <button
+            (click)="onConfirmClick(cfg.confirmationPhrase)"
+            type="button"
+            [disabled]="modalService.isProcessing() || !isPhraseValid(cfg.confirmationPhrase)"
+            [ngClass]="cfg.confirmButtonClass || 'bg-rose-800 hover:bg-red-700 focus:ring-red-500'"
+            class="w-full inline-flex justify-center items-center rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (modalService.isProcessing()) {
+              <span>Processing…</span>
+            } @else {
+              <span>{{ cfg.confirmLabel || 'Confirm Delete' }}</span>
+            }
+          </button>
+
+          <!-- Rejection Element Control Link Wrapper -->
+          <button
+            (click)="onCancelClick()"
+            type="button"
+            [disabled]="modalService.isProcessing()"
+            [ngClass]="cfg.cancelButtonClass"
+            class="w-full inline-flex justify-center items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {{ cfg.cancelLabel || 'Cancel' }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

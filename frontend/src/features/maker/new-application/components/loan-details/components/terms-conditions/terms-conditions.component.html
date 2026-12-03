@@ -1,0 +1,57 @@
+<app-card title="Terms and Conditions" icon="assets/SVG/SingelPage.svg" class="block w-full">
+  <div class="space-y-4 mb-6">
+    <div class="flex items-start gap-3">
+      <div class="mt-1 min-w-4 w-4 h-4">
+        <img src="assets/SVG/Check.svg" alt="check" class="w-full h-full text-green-500" />
+      </div>
+      <p class="text-sm text-gray-600">
+        The gold ornaments pledged will be safely stored in our secure vault with full insurance
+        coverage.
+      </p>
+    </div>
+
+    <div class="flex items-start gap-3">
+      <div class="mt-1 min-w-4 w-4 h-4">
+        <img src="assets/SVG/Check.svg" alt="check" class="w-full h-full text-green-500" />
+      </div>
+      <p class="text-sm text-gray-600">
+        Interest will be calculated on a daily basis and charged monthly as per the selected EMI
+        plan.
+      </p>
+    </div>
+
+    <div class="flex items-start gap-3">
+      <div class="mt-1 min-w-4 w-4 h-4">
+        <img src="assets/SVG/Check.svg" alt="check" class="w-full h-full text-green-500" />
+      </div>
+      <p class="text-sm text-gray-600">
+        Penal interest of 2% per month will be charged on overdue amounts after the grace period of
+        7 days.
+      </p>
+    </div>
+
+    <div class="flex items-start gap-3">
+      <div class="mt-1 min-w-4 w-4 h-4">
+        <img src="assets/SVG/Check.svg" alt="check" class="w-full h-full text-green-500" />
+      </div>
+      <p class="text-sm text-gray-600">
+        Prepayment is allowed with 1% prepayment charges on the outstanding principal amount.
+      </p>
+    </div>
+
+    <div class="flex items-start gap-3">
+      <div class="mt-1 min-w-4 w-4 h-4">
+        <img src="assets/SVG/Check.svg" alt="check" class="w-full h-full text-green-500" />
+      </div>
+      <p class="text-sm text-gray-600">
+        In case of default, the pledged gold may be auctioned after due notice period as per RBI
+        guidelines.
+      </p>
+    </div>
+  </div>
+
+  <div class="pt-4 border-t border-gray-100">
+    <app-checkbox [(ngModel)]="accepted" label="I accept all terms and conditions mentioned above">
+    </app-checkbox>
+  </div>
+</app-card>
